@@ -1,0 +1,10 @@
+{
+  "name": "loglensai-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LogLens AI public website — static pages plus two Vercel serverless functions (review, audit) relaying via SMTP.",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "nodemailer": "^6.9.14"
+  }
+}

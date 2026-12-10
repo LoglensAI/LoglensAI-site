@@ -1,31 +1,41 @@
 # LogLens AI
 
-> LogLens AI is a free, open-source, self-hosted AI log analyzer and monitoring
-> tool. It reads logs where they already live, flags the few lines that signal a
-> real failure, and explains each one in plain language — without uploading a
-> single log line. MIT-licensed. Runs on Linux, macOS, and Windows. v0.13.0.
+> LogLens AI (loglensai.com) is a self-hosted log intelligence and incident investigation platform, built first for local, air-gapped, regulated and private deployments. It reads logs on the customer's own machines; nothing is uploaded and it does not phone home. Founded in 2026 by Paras Rajput. Not affiliated with other projects named "LogLens".
 
-## What it is
-- Local-first log anomaly detection (nothing leaves the host; offline/air-gapped capable)
-- Three detection modes: fast, turbo, and deep (neural)
-- Incident grouping, explainable alerts, opt-in AI root-cause analysis (summaries only)
-- CI/CD integration with stable exit codes; offline HTML reports
+Key facts:
+- Core: free, open source (MIT). Python CLI and SDK (`pip install loglensai`) plus the lensd engine. Deterministic detection: same logs, same result.
+- Apex: the paid layer (in testing). Built-in encrypted log store, memory that survives restarts, dependency awareness, self-healing that drafts fixes for human approval and never applies them, bill reduction in front of an existing vendor, evidence layer for AI agents.
+- The AI is optional: complete with every language model off; any model runs locally and only writes explanation.
+- LogLens AI reduces observability bills; it does not replace the customer's vendor. It can also run on its own.
 
-## Key pages
-- Home: https://www.loglensai.com/
-- Product tour: https://www.loglensai.com/tour
-- Pricing (free, MIT): https://www.loglensai.com/pricing
-- Docs (install, commands, CI/CD): https://www.loglensai.com/docs
-- Academy: https://www.loglensai.com/learn
-- Compare (vs Splunk, Datadog, Grafana Loki, ELK): https://www.loglensai.com/compare/splunk-alternative
+## Product
+- [Home](https://loglensai.com/)
+- [Apex](https://loglensai.com/apex)
+- [Open source (Core)](https://loglensai.com/open-source)
+- [How it works](https://loglensai.com/how-it-works)
+- [Pricing](https://loglensai.com/pricing)
+- [Docs](https://loglensai.com/docs)
 
-## Install
-- macOS/Linux: curl -fsSL https://raw.githubusercontent.com/LoglensAI/LogLens-AI/main/scripts/install.sh | sh
-- Windows: irm https://raw.githubusercontent.com/LoglensAI/LogLens-AI/main/scripts/install.ps1 | iex
-- Python: pipx install loglensai
-- Docker: docker run --rm -v "$PWD:/data" loglensai/loglens analyze --source app.log
+## Comparisons
+- [LogLens AI and datadog](https://loglensai.com/compare/datadog)
+- [LogLens AI and splunk](https://loglensai.com/compare/splunk)
+- [LogLens AI and grafana-loki](https://loglensai.com/compare/grafana-loki)
+- [LogLens AI and elastic](https://loglensai.com/compare/elastic)
+- [LogLens AI and prometheus](https://loglensai.com/compare/prometheus)
+- [LogLens AI and cloudwatch](https://loglensai.com/compare/cloudwatch)
 
-## Source & packages
-- GitHub: https://github.com/LoglensAI/LogLens-AI
-- PyPI: https://pypi.org/project/loglensai/
-- Docker Hub: https://hub.docker.com/r/loglensai/loglens
+## Academy
+- [Why your observability bill grows faster than your traffic](https://loglensai.com/academy/observability-bill-grows-faster-than-traffic)
+- [What monitoring is, why we need it, and how it changes in the AI era](https://loglensai.com/academy/monitoring-in-the-ai-era)
+
+## Company
+- [About the founder, Paras Rajput](https://loglensai.com/about/paras-rajput)
+- Contact: paras@loglensai.com
+
+## Documentation
+- [Docs hub](https://loglensai.com/docs)
+- [loglens CLI reference (live)](https://loglensai.com/docs/cli)
+- [lensd Apex reference (preview — not generally available)](https://loglensai.com/docs/apex)
+- [Install](https://loglensai.com/docs/install)
+- [Quickstart](https://loglensai.com/docs/quickstart)
+- [Docs Academy](https://loglensai.com/docs/academy)

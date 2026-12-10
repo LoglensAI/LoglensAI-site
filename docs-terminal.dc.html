@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<figure ref="{{ rootRef }}" style="margin:0; border-radius:14px; border:1px solid var(--border2); background:#07090d; overflow:hidden; color:#E8ECF4;">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 10px 8px 14px; border-bottom:1px solid #262C38; flex-wrap:wrap;">
+    <span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.08em; color:{{ labelInk }};">{{ label }}</span>
+    <div style="display:flex; gap:6px;">
+      <sc-if value="{{ canSkip }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ skip }}" style="min-height:36px; padding:0 12px; border-radius:8px; border:1px solid #3a4456; background:transparent; color:#E8ECF4; font:500 13px 'Hanken Grotesk', sans-serif; cursor:pointer;">Skip to end</button></sc-if>
+      <sc-if value="{{ canReplay }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ replay }}" style="min-height:36px; padding:0 12px; border-radius:8px; border:1px solid #3a4456; background:transparent; color:#E8ECF4; font:500 13px 'Hanken Grotesk', sans-serif; cursor:pointer;">Replay</button></sc-if>
+      <button type="button" onClick="{{ copy }}" aria-label="{{ copyAria }}" style="position:relative; min-height:36px; min-width:72px; padding:0 12px; border-radius:8px; border:1px solid {{ copyBorder }}; background:transparent; color:#E8ECF4; font:500 13px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ copyLabel }}<span aria-hidden="true" style="position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%; border:1.5px solid #4DA3FF; pointer-events:none; transform:scale({{ ringScale }}); opacity:{{ ringOpacity }}; transition:transform .6s cubic-bezier(.2,.8,.2,1), opacity .6s;"></span></button>
+    </div>
+  </div>
+  <pre aria-live="off" style="margin:0; padding:14px 16px; min-height:{{ minH }}; font-family:'JetBrains Mono', monospace; font-size:13px; line-height:1.65; overflow-x:auto; white-space:pre;"><span style="color:#4DA3FF; user-select:none;" aria-hidden="true">$ </span><span>{{ typed }}</span><span aria-hidden="true" style="display:{{ caretShow }}; color:#4DA3FF;">▍</span>
+<sc-for list="{{ shown }}" as="l" hint-placeholder-count="0"><span style="display:block; color:{{ l.ink }};">{{ l.t }}</span></sc-for></pre>
+</figure>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:640,&quot;height&quot;:280},&quot;cmd&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;loglens analyze --source app.log&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;lines&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string[] | null&quot;},&quot;still&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  rootRef = React.createRef();
+  state = { chars: 0, lines: 0, started: false, copied: false };
+  full() { const lines = this.props.lines; return { cmd: this.props.cmd || '', lines: Array.isArray(lines) ? lines : null }; }
+  componentDidMount() {
+    const still = this.props.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { this.finish(); return; }
+    this.io = new IntersectionObserver((es) => { if (es[0].isIntersecting && !this.state.started) { this.start(); } }, { threshold: 0.4 });
+    if (this.rootRef.current) this.io.observe(this.rootRef.current);
+  }
+  componentDidUpdate() {
+    if (this.props.cmd !== this._cmd) { this._cmd = this.props.cmd; if (this._init) { this.stop(); this.props.still ? this.finish() : this.start(); } this._init = true; }
+    if (this.props.still && this.state.started && !this.done()) this.finish();
+  }
+  componentWillUnmount() { this.stop(); if (this.io) this.io.disconnect(); clearTimeout(this.ct); }
+  done() { const f = this.full(); return this.state.chars >= f.cmd.length && this.state.lines >= (f.lines ? f.lines.length : 1); }
+  stop() { clearInterval(this.t); this.t = null; }
+  start() {
+    this.stop();
+    this.setState({ started: true, chars: 0, lines: 0 });
+    this.t = setInterval(() => {
+      const f = this.full(), s = this.state, n = f.lines ? f.lines.length : 1;
+      if (s.chars < f.cmd.length) this.setState({ chars: Math.min(f.cmd.length, s.chars + 2) });
+      else if (s.lines < n) { this.tick = (this.tick || 0) + 1; if (this.tick % 6 === 0) this.setState({ lines: s.lines + 1 }); }
+      else this.stop();
+    }, 40);
+  }
+  finish() { this.stop(); const f = this.full(); this.setState({ started: true, chars: f.cmd.length, lines: f.lines ? f.lines.length : 1 }); }
+  renderVals() {
+    const f = this.full(), s = this.state;
+    const out = f.lines ? f.lines : ['[recording pending — replace with real recorded output]'];
+    const isDone = s.started && this.done();
+    return {
+      rootRef: this.rootRef,
+      label: f.lines ? 'RECORDED OUTPUT — SAMPLE DATA' : 'COMMAND · OUTPUT NOT YET RECORDED',
+      labelInk: f.lines ? '#A9B1C3' : '#8A93A6',
+      typed: f.cmd.slice(0, s.chars), caretShow: !isDone && s.started ? 'inline' : 'none',
+      shown: out.slice(0, s.lines).map((t) => ({ t, ink: /CRITICAL|FATAL/.test(t) ? '#FF5C6C' : /\bERROR\b/.test(t) ? '#FF8A3D' : /\bWARN\b/.test(t) ? '#F2C14E' : /^\[/.test(t) ? '#8A93A6' : /^\s+reason/.test(t) ? '#A9B1C3' : '#E8ECF4' })),
+      minH: f.lines ? (Math.min(out.length, 10) * 21 + 34) + 'px' : '56px',
+      canSkip: s.started && !isDone, canReplay: isDone && !this.props.still && !!f.lines,
+      skip: () => this.finish(), replay: () => this.start(),
+      copy: () => {
+        const clean = f.cmd.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+        try { navigator.clipboard.writeText(clean); } catch (e) {}
+        this.setState({ copied: true }); clearTimeout(this.ct); this.ct = setTimeout(() => this.setState({ copied: false }), 1400);
+      },
+      copyLabel: s.copied ? 'Copied' : 'Copy', copyAria: 'Copy command: ' + f.cmd, copyBorder: s.copied ? '#4DA3FF' : '#3a4456',
+      ringScale: s.copied ? 1.3 : 0.5, ringOpacity: s.copied ? 0.9 : 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

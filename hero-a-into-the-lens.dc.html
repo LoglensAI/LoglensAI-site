@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>LogLens AI — Self-hosted log intelligence</title>
+<meta name="description" content="LogLens AI is self-hosted log intelligence: deterministic anomaly detection and incident investigation that runs on your own machines, fully offline.">
+
+<style>
+html,body{margin:0;background:#0B0D12;color:#E8ECF4;-webkit-font-smoothing:antialiased}
+a{color:#4DA3FF;text-decoration:none}
+a:hover{color:#8EC4FF}
+:focus-visible{outline:2px solid #4DA3FF;outline-offset:3px;border-radius:4px}
+::selection{background:#4DA3FF;color:#0B0D12}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; min-height:100vh; background:#0B0D12; color:#E8ECF4; font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <a href="#main" style="position:fixed; left:-9999px; top:12px; z-index:50; background:#4DA3FF; color:#0B0D12; padding:10px 16px; border-radius:8px; font-weight:600;" style-focus="left:16px;">Skip the 3D scene</a>
+
+  <div aria-hidden="true" style="position:fixed; inset:0; z-index:0; overflow:hidden; background:radial-gradient(60% 55% at 62% 42%, #13233d 0%, #0B0D12 70%);">
+    <div style="position:absolute; left:62%; top:42%; width:38vmin; height:38vmin; transform:translate(-50%,-50%); border-radius:50%; border:1px solid #4DA3FF66; box-shadow:0 0 80px #4DA3FF22 inset, 0 0 60px #4DA3FF18;"></div>
+    <canvas ref="{{ canvasRef }}" style="position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity 1.4s ease;"></canvas>
+    <div style="position:absolute; inset:0; background:radial-gradient(120% 90% at 60% 40%, transparent 45%, #0B0D12cc 100%);"></div>
+  </div>
+  <p style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Background scene: thousands of thin luminous log lines stream through a dark space toward a large optical lens made of thin concentric rings. Past the lens, the stream converges into four bright points — incidents — coloured by severity. A faint enclosure surrounds everything; nothing crosses it.</p>
+
+  <header style="position:fixed; top:0; left:0; right:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:16px clamp(20px, 4vw, 56px); background:linear-gradient(#0B0D12f2, #0B0D1200);">
+    <a href="#" aria-label="LogLens AI home" style="display:flex; align-items:center; gap:10px; color:#E8ECF4; font-weight:600; font-size:17px; letter-spacing:-0.01em; min-height:44px;">
+      <img src="/assets/logo-ring-64.png" alt="" width="28" height="28" style="mix-blend-mode:screen; display:block;">
+      <span>LogLens AI</span>
+    </a>
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Primary" style="display:flex; gap:28px; font-size:14.5px;">
+        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Apex</a>
+        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Open source</a>
+        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">How it works</a>
+        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Compare</a>
+        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Pricing</a>
+        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Academy</a>
+        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">About</a>
+      </nav>
+    </sc-if>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <a href="#" style="display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border-radius:999px; background:#E8ECF4; color:#0B0D12; font-weight:600; font-size:14px;" style-hover="background:#ffffff; color:#0B0D12;">Start free</a>
+    </div>
+  </header>
+
+  <main id="main" style="position:relative; z-index:1;">
+    <section data-station="hero" aria-labelledby="h-hero" style="position:relative; min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px) clamp(28px, 5vh, 56px);">
+      <div aria-hidden="true" style="position:absolute; inset:0; background:linear-gradient(to top, #0B0D12 0%, #0B0D12d9 26%, #0B0D1200 62%), linear-gradient(to right, #0B0D12b3 0%, #0B0D1200 55%); pointer-events:none;"></div>
+      <div style="position:relative; display:flex; flex-direction:column; gap:28px; max-width:880px;">
+        <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:#A9B1C3; display:flex; align-items:center; gap:10px;"><span style="width:8px; height:8px; border-radius:50%; border:1.5px solid #4DA3FF; display:inline-block;"></span>Self-hosted log intelligence · Open-source core</p>
+        <h1 id="h-hero" style="margin:0; font-weight:500; font-size:clamp(42px, 6.4vw, 108px); line-height:0.98; letter-spacing:-0.035em; text-wrap:balance;">Thousands of log lines in. <span style="color:#7f8aa3;">A handful of incidents out.</span></h1>
+        <p style="margin:0; max-width:600px; font-size:clamp(17px, 1.35vw, 20px); line-height:1.55; color:#A9B1C3; text-wrap:pretty;">LogLens AI reads your logs on your own machines, folds the noise into a few incidents, and explains each one in plain language. Nothing is uploaded. Nothing phones home.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <a href="#" style="display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:0 26px; border-radius:999px; background:#4DA3FF; color:#06101f; font-weight:600; font-size:16px;" style-hover="background:#78b8ff; color:#06101f;">Start free <span style="font-family:'JetBrains Mono', monospace; font-size:13px; opacity:0.75;">pip install loglensai</span></a>
+          <a href="#" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; border:1px solid #3a4456; color:#E8ECF4; font-weight:600; font-size:16px; background:#0B0D1299;" style-hover="border-color:#4DA3FF; color:#E8ECF4;">See Apex</a>
+        </div>
+      </div>
+      <div style="position:relative; margin-top:clamp(36px, 7vh, 72px); padding-top:20px; border-top:1px solid #262C38; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px 48px;">
+        <div style="display:flex; gap:14px; align-items:flex-start;">
+          <span aria-hidden="true" style="flex:none; margin-top:4px; width:14px; height:14px; border-radius:50%; border:1.5px solid #4DA3FF; box-shadow:0 0 12px #4DA3FF66;"></span>
+          <p style="margin:0; font-size:15px; line-height:1.5; color:#A9B1C3;"><strong style="color:#E8ECF4; font-weight:600;">Detection is deterministic.</strong> The same logs give the same result, every time — an auditor can re-run last Tuesday and get exactly what you got.</p>
+        </div>
+        <div style="display:flex; gap:14px; align-items:flex-start;">
+          <span aria-hidden="true" style="flex:none; margin-top:4px; width:14px; height:14px; border-radius:50%; border:1.5px dashed #A78BFA;"></span>
+          <p style="margin:0; font-size:15px; line-height:1.5; color:#A9B1C3;"><strong style="color:#E8ECF4; font-weight:600;">The AI is optional.</strong> Complete with every language model off. When enabled, models run on your hardware and only write explanation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section data-station="boundary" aria-labelledby="h-boundary" style="min-height:130svh; display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
+      <div style="max-width:520px; display:flex; flex-direction:column; gap:22px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, #0B0D12e6 40%, #0B0D1200 100%);">
+        <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:#4DA3FF;">The boundary</p>
+        <h2 id="h-boundary" style="margin:0; font-weight:500; font-size:clamp(34px, 4vw, 64px); line-height:1.02; letter-spacing:-0.03em; text-wrap:balance;">Your logs never leave your machines.</h2>
+        <p style="margin:0; font-size:18px; line-height:1.6; color:#A9B1C3; text-wrap:pretty;">Everything LogLens AI does happens inside the line you draw. It installs without an internet connection, verifies its licence offline, and makes no network calls at runtime. Built first for air-gapped, regulated and private environments.</p>
+        <ul style="list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; border-top:1px solid #262C38; font-family:'JetBrains Mono', monospace; font-size:14px; color:#E8ECF4;">
+          <li style="display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid #262C38;"><span>Data uploaded</span><span style="color:#4DA3FF;">none</span></li>
+          <li style="display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid #262C38;"><span>Runtime network calls</span><span style="color:#4DA3FF;">none</span></li>
+          <li style="display:flex; justify-content:space-between; gap:16px; padding:14px 0; border-bottom:1px solid #262C38;"><span>Licence verification</span><span style="color:#4DA3FF;">offline</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div aria-live="polite" style="position:fixed; right:16px; bottom:14px; z-index:20; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#8A93A6; padding:6px 10px; border:1px solid #262C38; border-radius:6px; background:#0B0D12cc; white-space:nowrap;">Render tier · {{ tier }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;tier&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;full&quot;,&quot;reduced&quot;,&quot;static&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;'auto'|'full'|'reduced'|'static'&quot;,&quot;section&quot;:&quot;3D world&quot;}}">
+class Component extends DCLogic {
+  canvasRef = React.createRef();
+  rootRef = React.createRef();
+  state = { tier: 'loading', wide: true };
+  componentDidMount() {
+    this.onResize = () => this.setState({ wide: innerWidth >= 1040 });
+    this.onResize();
+    addEventListener('resize', this.onResize);
+    this.onScroll = () => {
+      const w = this.world, root = this.rootRef.current;
+      if (!w || !root) return;
+      w.setDepth(scrollY / innerHeight);
+      const mid = innerHeight / 2;
+      for (const s of root.querySelectorAll('[data-station]')) {
+        const r = s.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) { w.goTo(s.dataset.station); break; }
+      }
+    };
+    addEventListener('scroll', this.onScroll, { passive: true });
+    this.boot();
+  }
+  boot() {
+    import('/world.js').then((m) => {
+      const c = this.canvasRef.current;
+      if (!c) return;
+      const w = m.createWorld(c, { tier: this.props.tier ?? 'auto', station: 'hero' });
+      this.world = w;
+      window.__llWorld = w;
+      if (!w) { this.setState({ tier: 'css fallback' }); return; }
+      this.setState({ tier: w.tier + (w.still ? ' · still' : '') });
+      requestAnimationFrame(() => { c.style.opacity = '1'; });
+      this.onScroll();
+    }).catch((e) => { console.warn('3D world unavailable', e); this.setState({ tier: 'css fallback' }); });
+  }
+  teardown() {
+    if (this.io) this.io.disconnect();
+    if (this.world) this.world.dispose();
+    this.world = null;
+  }
+  componentDidUpdate(pp) { if (pp.tier !== this.props.tier) { this.teardown(); this.boot(); } }
+  componentWillUnmount() {
+    this.teardown();
+    removeEventListener('resize', this.onResize);
+    removeEventListener('scroll', this.onScroll);
+  }
+  renderVals() {
+    return { canvasRef: this.canvasRef, rootRef: this.rootRef, tier: this.state.tier, wide: this.state.wide };
+  }
+}
+</script>
+</body>
+</html>

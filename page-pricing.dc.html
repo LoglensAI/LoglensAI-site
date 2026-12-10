@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="LogLens AI pricing: Core is free and MIT-licensed. Apex adds the log store, memory and drafted remediation. Enterprise adds deployment help for regulated environments.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I have to replace my observability vendor?","acceptedAnswer":{"@type":"Answer","text":"No. LogLens AI Apex sits in front of the vendor you already run and sends it less. You can also run LogLens AI on its own."}},{"@type":"Question","name":"Does LogLens AI need an internet connection?","acceptedAnswer":{"@type":"Answer","text":"No. It installs and runs offline, makes no runtime network calls, and verifies the Apex licence offline."}},{"@type":"Question","name":"What happens to detection if my Apex licence lapses?","acceptedAnswer":{"@type":"Answer","text":"Detection never stops. Core detection keeps running, licensed or not."}},{"@type":"Question","name":"Is a language model required?","acceptedAnswer":{"@type":"Answer","text":"No. The product is complete with every model off. An optional local model can write a cited narrative."}},{"@type":"Question","name":"Can I use Core commercially?","acceptedAnswer":{"@type":"Answer","text":"Yes. Core is MIT-licensed."}}]}</script>
+</helmet>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <section data-station="pricing" aria-labelledby="h-price" style="position:relative; min-height:100svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 64px; display:flex; flex-direction:column; gap:48px;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px;">
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI · Pricing</p>
+      <h1 id="h-price" style="margin:0; font-weight:500; font-size:clamp(38px, 5vw, 84px); line-height:1; letter-spacing:-0.035em; text-wrap:balance; max-width:16ch;">Free to detect. Paid to remember.</h1>
+      <p style="margin:0; max-width:600px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">Detection never stops, licensed or not. Every tier runs on your machines, offline.</p>
+    </div>
+
+    <div ref="{{ stageRef }}" onPointerMove="{{ tilt }}" onPointerLeave="{{ untilt }}" style="perspective:1800px; perspective-origin:50% 30%; --rx:0deg; --ry:0deg;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:20px; align-items:stretch; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .5s cubic-bezier(.2,.7,.2,1);">
+        <article data-tilt="7" aria-labelledby="t-core" style="transform:{{ zCore }}; transition:transform .6s cubic-bezier(.2,.7,.2,1); padding:28px; border-radius:20px; border:1px solid var(--border2); background:rgba(var(--scrim),.92); display:flex; flex-direction:column; gap:20px; box-shadow:0 30px 60px rgba(0,0,0,.35);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <h2 id="t-core" style="margin:0; font-size:22px; font-weight:600;">Core</h2>
+            <span style="display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 10px; border:1px solid var(--border2); border-radius:999px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);"><span style="width:8px; height:8px; border-radius:50%; background:var(--accent);"></span>SHIPPING</span>
+          </div>
+          <p style="margin:0; display:flex; align-items:baseline; gap:10px;"><span style="font-family:'JetBrains Mono', monospace; font-size:44px; font-weight:500; letter-spacing:-0.03em;">$0</span><span style="color:var(--ink2);">MIT, forever</span></p>
+          <p style="margin:0; font-size:15.5px; line-height:1.55; color:var(--ink2);">The open-source engine. Complete on its own.</p>
+          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.45;">
+            <li>· Template mining and every detector</li><li>· Incident grouping, eight-state lifecycle</li><li>· Plain-language, deterministic explanation</li><li>· Python CLI and SDK, Docker image</li><li>· Runs fully offline</li>
+          </ul>
+          <a href="#/open-source" style="margin-top:auto; display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">pip install loglensai</a>
+        </article>
+
+        <article data-tilt="7" aria-labelledby="t-apex" style="transform:{{ zApex }}; transition:transform .6s cubic-bezier(.2,.7,.2,1); padding:28px; border-radius:20px; border:2px solid var(--accent); background:rgba(var(--scrim),.95); display:flex; flex-direction:column; gap:20px; box-shadow:0 40px 90px rgba(0,0,0,.45), 0 0 80px rgba(77,163,255,.18);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <h2 id="t-apex" style="margin:0; font-size:22px; font-weight:600;">Apex</h2>
+            <span style="display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 10px; border:1px solid var(--border2); border-radius:999px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);"><span style="width:8px; height:8px; border-radius:50%; border:1.5px solid var(--accent); background:linear-gradient(90deg, var(--accent) 50%, transparent 50%); box-sizing:border-box;"></span>IN TESTING</span>
+          </div>
+          <p style="margin:0; display:flex; flex-direction:column; gap:6px;"><span style="font-family:'JetBrains Mono', monospace; font-size:36px; font-weight:500; letter-spacing:-0.03em;">$[—]<span style="font-size:16px; color:var(--ink2);"> / [unit] / month</span></span><span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3); border:1px dashed var(--border2); border-radius:6px; padding:4px 8px; align-self:flex-start;">placeholder · price not yet set</span></p>
+          <p style="margin:0; font-size:15.5px; line-height:1.55; color:var(--ink2);">Everything in Core, plus the layer that remembers and acts. One key, verified offline.</p>
+          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.45;">
+            <li>· Built-in encrypted log store</li><li>· Memory that survives restarts</li><li>· Bill reduction in front of your vendor</li><li>· Evidence layer and ranked investigation</li><li style="color:var(--ink2);">· Dependencies, self-healing drafts, integrations <span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em;">COMING</span></li>
+          </ul>
+          <a href="mailto:paras@loglensai.com?subject=Apex%20design%20partner" style="margin-top:auto; display:flex; align-items:center; justify-content:center; min-height:52px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Become a design partner</a>
+        </article>
+
+        <article data-tilt="7" aria-labelledby="t-ent" style="transform:{{ zEnt }}; transition:transform .6s cubic-bezier(.2,.7,.2,1); padding:28px; border-radius:20px; border:1px solid var(--border); background:rgba(var(--scrim),.88); display:flex; flex-direction:column; gap:20px; box-shadow:0 20px 50px rgba(0,0,0,.3);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <h2 id="t-ent" style="margin:0; font-size:22px; font-weight:600;">Enterprise</h2>
+          </div>
+          <p style="margin:0; display:flex; align-items:baseline; gap:10px;"><span style="font-size:32px; font-weight:500; letter-spacing:-0.02em;">Talk to us</span></p>
+          <p style="margin:0; font-size:15.5px; line-height:1.55; color:var(--ink2);">Apex for regulated and air-gapped organisations.</p>
+          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.45;">
+            <li>· Everything in Apex</li><li>· Help planning air-gapped and regulated installs</li><li>· Volume and multi-tenant licensing</li><li>· Security and procurement review support</li><li style="color:var(--ink3);">· [Support terms — to be defined]</li>
+          </ul>
+          <a href="mailto:paras@loglensai.com?subject=Enterprise" style="margin-top:auto; display:flex; align-items:center; justify-content:center; min-height:52px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Get in touch</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section data-station="pricing" aria-labelledby="h-matrix" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:64px clamp(20px, 5vw, 72px);">
+    <h2 id="h-matrix" style="margin:0 0 24px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">Compare tiers</h2>
+    <div style="overflow-x:auto; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.92);">
+      <table style="width:100%; min-width:640px; border-collapse:collapse; font-size:15px;">
+        <thead>
+          <tr style="text-align:left; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink3);">
+            <th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Capability</th>
+            <th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Core</th>
+            <th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Apex</th>
+            <th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+            <tr>
+              <th scope="row" style="padding:14px 20px; border-bottom:1px solid var(--border); text-align:left; font-weight:500;">{{ r.name }}</th>
+              <td style="padding:14px 20px; border-bottom:1px solid var(--border); font-family:'JetBrains Mono', monospace; color:{{ r.coreInk }};">{{ r.core }}</td>
+              <td style="padding:14px 20px; border-bottom:1px solid var(--border); font-family:'JetBrains Mono', monospace;">{{ r.apex }}</td>
+              <td style="padding:14px 20px; border-bottom:1px solid var(--border); font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em; color:var(--ink2);">{{ r.status }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-faq" style="box-sizing:border-box; max-width:960px; margin:0 auto; padding:64px clamp(20px, 5vw, 72px) 140px; display:flex; flex-direction:column; gap:20px;">
+    <h2 id="h-faq" style="margin:0 0 8px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">Questions</h2>
+    <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="5">
+      <details style="border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.9); padding:0 20px;">
+        <summary style="min-height:60px; display:flex; align-items:center; cursor:pointer; font-size:17px; font-weight:600; list-style:none;">{{ f.q }}</summary>
+        <p style="margin:0 0 20px; font-size:16px; line-height:1.6; color:var(--ink2);">{{ f.a }}</p>
+      </details>
+    </sc-for>
+    <p style="margin:12px 0 0; font-size:15px; color:var(--ink2);">Unsure what you would save? <a href="#/audit">Get a free log-cost audit</a> · <a href="#/about">Who builds LogLens AI</a></p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const ROWS = [
+  ['Template mining & all detectors', '✓', '✓', 'SHIPPING'], ['Incident grouping & explanation', '✓', '✓', 'SHIPPING'], ['Offline install & runtime', '✓', '✓', 'SHIPPING'],
+  ['Built-in log store', '—', '✓', 'IN TESTING'], ['Memory that survives restarts', '—', '✓', 'IN TESTING'], ['Bill reduction & forwarding audit', '—', '✓', 'IN TESTING'],
+  ['Evidence layer for AI agents', '—', '✓', 'IN TESTING'], ['Ranked investigation', '—', '✓', 'IN TESTING'], ['Dependency awareness', '—', '✓', 'COMING'],
+  ['Self-healing drafts (human-approved)', '—', '✓', 'COMING'], ['Slack, Teams, Jira, Bitbucket, GitHub Actions', '—', '✓', 'COMING'], ['Optional local language model', '✓', '✓', 'OFF BY DEFAULT'],
+];
+const FAQS = [
+  ['Do I have to replace my observability vendor?', 'No. Apex sits in front of the vendor you already run and sends it less, while the complete record stays on your disk. If you have no vendor, LogLens AI is complete on its own.'],
+  ['Does LogLens AI need an internet connection?', 'No. It installs and runs offline, makes no runtime network calls, and the Apex licence is verified offline.'],
+  ['What happens if my Apex licence lapses?', 'Detection never stops. Core keeps detecting and explaining incidents, licensed or not.'],
+  ['Is a language model required?', 'No. Every feature works with all models off. An optional local model can add a cited narrative; it never makes the decision.'],
+  ['Can I use Core commercially?', 'Yes. Core is MIT-licensed — use it in production, commercially, anywhere.'],
+];
+class Component extends DCLogic {
+  stageRef = React.createRef();
+  state = { flat: false };
+  componentDidMount() {
+    this.onResize = () => this.setState({ flat: innerWidth < 1000 || matchMedia('(prefers-reduced-motion: reduce)').matches });
+    this.onResize(); addEventListener('resize', this.onResize);
+  }
+  componentWillUnmount() { removeEventListener('resize', this.onResize); }
+  renderVals() {
+    const flat = this.state.flat;
+    return {
+      stageRef: this.stageRef,
+      zCore: flat ? 'none' : 'translateZ(0px) rotateY(10deg)',
+      zApex: flat ? 'none' : 'translateZ(110px) translateY(-14px)',
+      zEnt: flat ? 'none' : 'translateZ(-140px) rotateY(-10deg)',
+      tilt: (e) => {
+        if (flat || e.pointerType === 'touch') return;
+        const el = this.stageRef.current; if (!el) return;
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
+      },
+      untilt: () => { const el = this.stageRef.current; if (el) { el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); } },
+      rows: ROWS.map(([name, core, apex, status]) => ({ name, core, apex, status, coreInk: core === '—' ? 'var(--ink3)' : 'var(--ink)' })),
+      faqs: FAQS.map(([q, a]) => ({ q, a })),
+    };
+  }
+}
+</script>
+</body>
+</html>

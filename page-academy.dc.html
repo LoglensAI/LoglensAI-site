@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="LogLens AI Academy: free lessons on log analysis, anomaly detection, observability cost and monitoring in regulated and air-gapped environments.">
+</helmet>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <section data-station="academy" aria-labelledby="h-acad" style="position:relative; min-height:80svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 48px; display:flex; flex-direction:column; justify-content:flex-end; gap:24px;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+    <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI Academy</p>
+    <h1 id="h-acad" style="margin:0; font-weight:500; font-size:clamp(38px, 5.2vw, 88px); line-height:1; letter-spacing:-0.035em; max-width:14ch; text-wrap:balance;">Learn to read logs like evidence.</h1>
+    <p style="margin:0; max-width:620px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2); text-wrap:pretty;">Free lessons on log analysis as a subject. LogLens AI appears as a worked example, not as the point. Written by <a href="#/about">Paras Rajput</a>.</p>
+    <div role="group" aria-label="Filter lessons" style="display:flex; flex-wrap:wrap; gap:6px;">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
+        <button type="button" onClick="{{ f.go }}" aria-pressed="{{ f.pressed }}" style="min-height:44px; padding:0 16px; border-radius:999px; border:1px solid {{ f.border }}; background:{{ f.bg }}; color:{{ f.ink }}; font:500 14px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ f.label }}</button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section data-station="academy" aria-label="Lessons" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:16px clamp(20px, 5vw, 72px) 140px;">
+    <ol style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap:14px;">
+      <sc-for list="{{ lessons }}" as="l" hint-placeholder-count="9">
+        <li style="display:flex;">
+          <a data-tilt="" href="{{ l.href }}" aria-disabled="{{ l.disabled }}" style="flex:1; display:flex; flex-direction:column; gap:14px; padding:24px; border-radius:18px; border:1px {{ l.borderStyle }} var(--border); background:rgba(var(--scrim),.9); color:var(--ink); min-height:220px; box-sizing:border-box;" style-hover="border-color:var(--accent); color:var(--ink);">
+            <div style="display:flex; justify-content:space-between; gap:12px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);"><span>{{ l.n }} · {{ l.level }}</span><span>{{ l.meta }}</span></div>
+            <div aria-hidden="true" style="position:relative; height:46px;">
+              <span style="position:absolute; left:0; top:50%; width:46px; height:46px; transform:translateY(-50%); border-radius:50%; border:1.5px solid {{ l.ring }};"></span>
+              <span style="position:absolute; left:14px; top:50%; width:18px; height:18px; transform:translateY(-50%); border-radius:50%; border:1px solid var(--border2);"></span>
+            </div>
+            <span style="font-size:21px; font-weight:600; line-height:1.25; letter-spacing:-0.01em; text-wrap:balance;">{{ l.title }}</span>
+            <span style="margin-top:auto; font-weight:600; color:{{ l.ctaInk }};">{{ l.cta }}</span>
+          </a>
+        </li>
+      </sc-for>
+        <li data-rise="" style="display:flex;"><a data-tilt="" href="mailto:paras@loglensai.com?subject=Academy%20lesson%20idea" style="flex:1; display:flex; flex-direction:column; gap:14px; padding:24px; border-radius:18px; border:1.5px dashed var(--accent); background:linear-gradient(160deg, rgba(77,163,255,.10), rgba(var(--scrim),.92) 55%); color:var(--ink); min-height:220px; box-sizing:border-box;" style-hover="color:var(--ink);">
+          <span style="display:flex; justify-content:space-between; align-items:center;"><span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--accent);">MORE · IN WRITING</span><span aria-hidden="true" style="width:30px; height:30px; border-radius:50%; border:1.5px solid var(--accent); box-shadow:0 0 18px rgba(77,163,255,.35);"></span></span>
+          <span style="font-size:21px; font-weight:600; line-height:1.25;">More lessons on the way</span>
+          <span style="font-size:14.5px; line-height:1.55; color:var(--ink2);">Next up: writing logs that are easy to analyse · sampling versus filtering · log retention and legal hold · blameless incident review.</span>
+          <span style="margin-top:auto; font-weight:600; color:var(--accent);">Suggest a topic →</span>
+        </a></li>
+    </ol>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { cat: [], filter: 'All' };
+  componentDidMount() { import('/lessons.js').then((m) => this.setState({ cat: m.CATALOGUE })); }
+  renderVals() {
+    const { cat, filter } = this.state;
+    const levels = ['All', ...new Set(cat.map((l) => l.level))];
+    return {
+      filters: levels.map((f) => ({ label: f, go: () => this.setState({ filter: f }), pressed: f === filter ? 'true' : 'false', border: f === filter ? 'var(--accent)' : 'var(--border2)', bg: f === filter ? 'rgba(77,163,255,.12)' : 'transparent', ink: f === filter ? 'var(--ink)' : 'var(--ink2)' })),
+      lessons: cat.map((l, i) => ({ ...l, n: String(i + 1).padStart(2, '0') })).filter((l) => filter === 'All' || l.level === filter).map((l) => ({
+        ...l, href: l.ready ? '#/academy/' + l.slug : '#/academy', disabled: l.ready ? undefined : 'true',
+        meta: l.ready ? l.mins + ' min read' : 'in writing', borderStyle: l.ready ? 'solid' : 'dashed',
+        ring: l.ready ? 'var(--accent)' : 'var(--border2)', cta: l.ready ? 'Read the lesson →' : 'Coming soon', ctaInk: l.ready ? 'var(--accent)' : 'var(--ink3)',
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="How LogLens AI works: logs go in, a deterministic engine mines templates and detects anomalies, evidence becomes incidents — all inside your own boundary.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How LogLens AI works","about":"Self-hosted log anomaly detection architecture","author":{"@id":"https://loglensai.com/about/paras-rajput#person"},"publisher":{"@id":"https://loglensai.com/#org"}}</script>
+</helmet>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+
+  <section data-station="hwOverview" aria-labelledby="h-how" style="position:relative; min-height:100svh; box-sizing:border-box; padding:clamp(120px, 18vh, 170px) clamp(20px, 5vw, 72px) 48px; display:flex; flex-direction:column; justify-content:space-between; gap:40px;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+    <div aria-hidden="true" onPointerDown="{{ padDown }}" onPointerMove="{{ padMove }}" onPointerUp="{{ padUp }}" onPointerCancel="{{ padUp }}" style="position:absolute; inset:0; cursor:grab; touch-action:pan-y;"></div>
+    <div style="position:relative; width:100%; max-width:1440px; margin:0 auto; display:flex; flex-direction:column; gap:22px; pointer-events:none;">
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI · Architecture</p>
+      <h1 id="h-how" style="margin:0; font-weight:500; font-size:clamp(40px, 5.4vw, 92px); line-height:0.98; letter-spacing:-0.035em; max-width:13ch; text-wrap:balance;">How LogLens AI works.</h1>
+      <p style="margin:0; max-width:560px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2); text-wrap:pretty;">This is the model you have been flying through. Five stages; four of them live inside the boundary you control. Drag the space to rotate it.</p>
+    </div>
+    <div style="position:relative; width:100%; max-width:1440px; margin:0 auto; display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px 22px; font-size:13.5px; color:var(--ink2);">
+        <span style="display:flex; align-items:center; gap:8px;"><span aria-hidden="true" style="width:16px; height:10px; border:1.5px solid var(--accent); border-radius:2px;"></span>Inside your boundary</span>
+        <span style="display:flex; align-items:center; gap:8px;"><span aria-hidden="true" style="width:16px; height:10px; border:1.5px dashed var(--ink3); border-radius:2px;"></span>Outside — optional, only if you connect it</span>
+      </div>
+      <nav aria-label="Architecture stages" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap:8px;">
+        <sc-for list="{{ stages }}" as="s" hint-placeholder-count="5">
+          <button type="button" onClick="{{ s.go }}" aria-current="{{ s.current }}" style="min-height:64px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; padding:10px 16px; border-radius:14px; border:1.5px {{ s.borderStyle }} {{ s.border }}; background:rgba(var(--scrim),.86); color:var(--ink); cursor:pointer; text-align:left;"><span style="font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink3);">{{ s.n }}</span><span style="font:600 16px 'Hanken Grotesk', sans-serif;">{{ s.name }}</span></button>
+        </sc-for>
+      </nav>
+    </div>
+  </section>
+
+  <sc-for list="{{ stageList }}" as="s" hint-placeholder-count="5">
+    <section id="{{ s.id }}" data-station="{{ s.station }}" aria-labelledby="{{ s.hid }}" style="min-height:115svh; display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
+      <article style="max-width:580px; display:flex; flex-direction:column; gap:20px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--accent);">{{ s.n }}</span>
+          <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">{{ s.name }}</p>
+          <span style="display:inline-flex; align-items:center; height:26px; padding:0 10px; border:1px {{ s.tagStyle }} var(--border2); border-radius:999px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);">{{ s.where }}</span>
+        </div>
+        <h2 id="{{ s.hid }}" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">{{ s.claim }}</h2>
+        <p style="margin:0; font-size:clamp(17px, 1.25vw, 19px); line-height:1.6; color:var(--ink2); text-wrap:pretty;">{{ s.body }}</p>
+        <dl style="margin:0; display:grid; grid-template-columns:minmax(110px, auto) 1fr; border-top:1px solid var(--border); font-size:15px;">
+          <sc-for list="{{ s.facts }}" as="f" hint-placeholder-count="3">
+            <dt style="padding:12px 16px 12px 0; border-bottom:1px solid var(--border); font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink3);">{{ f.k }}</dt>
+            <dd style="margin:0; padding:12px 0; border-bottom:1px solid var(--border); line-height:1.5;">{{ f.v }}</dd>
+          </sc-for>
+        </dl>
+      </article>
+    </section>
+  </sc-for>
+
+  <section data-station="outro" aria-labelledby="h-det" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px) 60px; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap:16px;">
+    <div style="grid-column:1 / -1; display:flex; flex-direction:column; gap:14px; max-width:760px; margin-bottom:16px;">
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Two properties, everywhere</p>
+      <h2 id="h-det" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em;">Same logs, same answer. AI only if you want it.</h2>
+    </div>
+    <article data-tilt="" data-rise="" style="padding:28px; border-radius:18px; border:1px solid var(--border); background:rgba(var(--scrim),.9); display:flex; flex-direction:column; gap:16px;">
+      <div aria-hidden="true" style="display:flex; align-items:center; gap:10px; font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink2);">
+        <span style="padding:6px 10px; border:1px solid var(--border2); border-radius:8px;">logs · Tue 14:00–15:00</span><span>→</span><span style="padding:6px 10px; border:1px solid var(--accent); border-radius:8px; color:var(--ink);">INC-0412 · 0.91</span>
+      </div>
+      <div aria-hidden="true" style="display:flex; align-items:center; gap:10px; font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink2);">
+        <span style="padding:6px 10px; border:1px solid var(--border2); border-radius:8px;">same logs · re-run Friday</span><span>→</span><span style="padding:6px 10px; border:1px solid var(--accent); border-radius:8px; color:var(--ink);">INC-0412 · 0.91</span>
+      </div>
+      <h3 style="margin:0; font-size:22px; font-weight:600;">Detection is deterministic</h3>
+      <p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">There is no sampling, no model temperature, no training run that drifts. An auditor can re-run last Tuesday and get exactly what you got, line for line. Cloud ML services cannot promise that.</p>
+    </article>
+    <article data-tilt="" data-rise="" style="padding:28px; border-radius:18px; border:1px dashed var(--ai); background:rgba(var(--scrim),.9); display:flex; flex-direction:column; gap:16px;">
+      <div role="group" aria-label="Language model switch (illustration)" style="display:flex; align-items:center; gap:14px;">
+        <button type="button" onClick="{{ toggleAi }}" aria-pressed="{{ aiPressed }}" style="width:64px; height:36px; border-radius:999px; border:1.5px solid {{ aiBorder }}; background:{{ aiBg }}; position:relative; cursor:pointer; padding:0;"><span style="position:absolute; top:4px; left:{{ aiKnob }}; width:24px; height:24px; border-radius:50%; background:var(--ink); transition:left .25s;"></span></button>
+        <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink2);">local model: <strong style="color:var(--ink); font-weight:500;">{{ aiState }}</strong></span>
+      </div>
+      <h3 style="margin:0; font-size:22px; font-weight:600;">The AI is optional</h3>
+      <p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">{{ aiText }}</p>
+    </article>
+  </section>
+
+  <section aria-labelledby="h-next" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:60px clamp(20px, 5vw, 72px) 140px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;">
+    <h2 id="h-next" style="margin:0; font-weight:500; font-size:clamp(26px, 2.6vw, 40px); letter-spacing:-0.02em;">See it on your own logs.</h2>
+    <div style="display:flex; flex-wrap:wrap; gap:12px;">
+      <a href="#/open-source" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Start free</a>
+      <a href="#/apex" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">What Apex adds</a>
+      <a href="#/academy" style="display:inline-flex; align-items:center; min-height:52px; padding:0 18px; color:var(--ink2); font-weight:600;" style-hover="color:var(--ink);">Learn the concepts →</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const STAGES = [
+  { id: 'sources', station: 'hwSources', n: '01', name: 'Sources', where: 'INSIDE', claim: 'Your logs, where they already live.',
+    body: 'LogLens AI reads files, live streams and application logging directly on your machines. JSON, logfmt, plain text and syslog arrive mixed; nothing is reformatted first and nothing is shipped anywhere to be parsed.',
+    facts: [{ k: 'CLI', v: 'loglens analyze --source app.log' }, { k: 'Python', v: 'analyze(), LogLensHandler for the logging module, LiveDetector for streams' }, { k: 'Container', v: 'Docker image loglensai/loglens' }] },
+  { id: 'engine', station: 'hwEngine', n: '02', name: 'Engine', where: 'INSIDE', claim: 'The lens: templates first, then anomalies.',
+    body: 'Every line is reduced to its template — the fixed shape with the variables taken out. Detection runs on templates, not raw text, which is why it is fast, deterministic and readable.',
+    facts: [{ k: 'Volume', v: 'Spikes and drops per template' }, { k: 'Novelty', v: 'Rare and never-seen-before templates' }, { k: 'Absence', v: 'Silence, crash and restart, missing operations, broken sequences' }, { k: 'Numbers', v: 'Degradation in numeric fields such as latency' }] },
+  { id: 'evidence', station: 'hwEvidence', n: '03', name: 'Evidence', where: 'INSIDE', claim: 'Every finding points at a line.',
+    body: 'Detections keep their receipts: the exact source lines, timestamps and templates that triggered them. Nothing is a score without a reason you can open and read.',
+    facts: [{ k: 'Traceable', v: 'file:line for every signal' }, { k: 'Replayable', v: 'Same input window, same findings' }, { k: 'Compact', v: 'Apex serves a cited digest to your own AI tools' }] },
+  { id: 'incident', station: 'hwIncident', n: '04', name: 'Incident', where: 'INSIDE', claim: 'Hundreds of signals, one incident.',
+    body: 'Related anomalies are grouped into a single incident with an eight-state lifecycle, explained in plain language. Apex adds ranked root-cause hypotheses, each with the evidence for and against.',
+    facts: [{ k: 'Grouping', v: 'Related anomalies across services fold into one' }, { k: 'Explanation', v: 'Deterministic, plain language, cited' }, { k: 'Hypotheses', v: 'Ranked, with supporting and contradicting lines (Apex)' }] },
+  { id: 'vendor', station: 'hwVendor', n: '05', name: 'Your vendor', where: 'OUTSIDE · OPTIONAL', claim: 'Keep it. Send it less.',
+    body: 'If you already run Datadog, Splunk, Grafana or Elastic, Apex can sit in front of it and forward a fraction of the volume while the complete record stays on your disk. If you run nothing else, skip this stage — LogLens AI is complete on its own.',
+    facts: [{ k: 'Default', v: 'Off. Nothing crosses the boundary unless you configure it.' }, { k: 'Kept locally', v: 'The complete record, in the Apex log store' }, { k: 'Audit', v: 'What was sent, what was held back, and why' }] },
+];
+
+class Component extends DCLogic {
+  ptrs = new Map();
+  state = { cur: null, ai: false };
+  componentDidMount() {
+    this.onScroll = () => { const w = window.__llWorld; if (w) { const i = STAGES.findIndex((s) => s.station === w.station); if (i !== this.state.cur) this.setState({ cur: i }); } };
+    addEventListener('scroll', this.onScroll, { passive: true });
+  }
+  componentWillUnmount() { removeEventListener('scroll', this.onScroll); }
+  renderVals() {
+    const st = this.state;
+    return {
+      stages: STAGES.map((s, i) => ({
+        n: s.n, name: s.name, current: st.cur === i ? 'step' : undefined,
+        border: st.cur === i ? 'var(--accent)' : i === 4 ? 'var(--ink3)' : 'var(--border2)', borderStyle: i === 4 ? 'dashed' : 'solid',
+        go: () => { const el = document.getElementById(s.id); if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY + 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+      })),
+      stageList: STAGES.map((s) => ({ ...s, hid: 'h-' + s.id, tagStyle: s.id === 'vendor' ? 'dashed' : 'solid' })),
+      padDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); this.ptrs.set(e.pointerId, [e.clientX, e.clientY]); },
+      padMove: (e) => { const p = this.ptrs.get(e.pointerId); if (!p) return; this.ptrs.set(e.pointerId, [e.clientX, e.clientY]); const w = window.__llWorld; if (w) w.orbit(e.clientX - p[0], e.clientY - p[1]); },
+      padUp: (e) => this.ptrs.delete(e.pointerId),
+      toggleAi: () => this.setState({ ai: !st.ai }), aiPressed: st.ai ? 'true' : 'false',
+      aiBorder: st.ai ? 'var(--ai)' : 'var(--border2)', aiBg: st.ai ? 'rgba(167,139,250,.25)' : 'var(--surface)', aiKnob: st.ai ? '34px' : '4px',
+      aiState: st.ai ? 'on · narrative only' : 'off (default)',
+      aiText: st.ai
+        ? 'With a local model on, incidents gain a cited narrative written on your own hardware and marked in violet. Detection, grouping and ranking are unchanged — the model explains; it never decides.'
+        : 'With every language model off, LogLens AI is still complete: detection, incidents, explanation and investigation all work. Turning a model on adds a narrative, nothing more.',
+    };
+  }
+}
+</script>
+</body>
+</html>

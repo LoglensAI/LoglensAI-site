@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div ref="{{ rootRef }}" aria-hidden="true" onPointerEnter="{{ enter }}" onPointerLeave="{{ leave }}" onClick="{{ enter }}" style="display:{{ disp }}; position:relative; width:{{ size }}; aspect-ratio:1; margin:0 auto; perspective:900px; cursor:crosshair;">
+  <div ref="{{ spinRef }}" style="position:absolute; inset:0; transform-style:preserve-3d;">
+    <div data-ring="0" style="position:absolute; inset:0%; border-radius:50%; border:1.5px solid rgba(77,163,255,.85); box-shadow:0 0 24px rgba(77,163,255,.35), inset 0 0 18px rgba(77,163,255,.18); transform-style:preserve-3d;"></div>
+    <div data-ring="1" style="position:absolute; inset:9%; border-radius:50%; border:1px solid rgba(232,236,244,.55); transform-style:preserve-3d;"></div>
+    <div data-ring="2" style="position:absolute; inset:18%; border-radius:50%; border:2px dashed rgba(77,163,255,.6); transform-style:preserve-3d;"></div>
+    <div data-ring="3" style="position:absolute; inset:27%; border-radius:50%; border:1px solid rgba(167,139,250,.55); transform-style:preserve-3d;"></div>
+    <div data-ring="4" style="position:absolute; inset:-8%; border-radius:50%; border:1px dotted rgba(140,170,220,.45); transform-style:preserve-3d;"></div>
+    <div style="position:absolute; inset:41%; border-radius:50%; background:radial-gradient(circle, #ffffff 0%, rgba(120,184,255,.9) 30%, rgba(77,163,255,0) 72%); filter:blur(.5px);"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:320,&quot;height&quot;:320},&quot;size&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;180px&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;speed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:3,&quot;step&quot;:0.1,&quot;default&quot;:1,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  rootRef = React.createRef(); spinRef = React.createRef();
+  focus = 0; tFocus = 0; t = Math.random() * 10; px = 0; py = 0;
+  state = { vw: typeof innerWidth === 'number' ? innerWidth : 1440 };
+  componentDidMount() {
+    this.onResize = () => this.setState({ vw: innerWidth });
+    addEventListener('resize', this.onResize);
+    this.rings = [...this.rootRef.current.querySelectorAll('[data-ring]')];
+    this.reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.onMove = (e) => { const r = this.rootRef.current.getBoundingClientRect(); this.px = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / innerWidth * 2)); this.py = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / innerHeight * 2)); };
+    addEventListener('pointermove', this.onMove, { passive: true });
+    this.io = new IntersectionObserver((es) => { this.visible = es[0].isIntersecting; if (this.visible && !this.raf) this.raf = requestAnimationFrame(this.loop); }, { rootMargin: '100px' });
+    this.io.observe(this.rootRef.current);
+    this.paint(0.016);
+  }
+  componentWillUnmount() { removeEventListener('resize', this.onResize); cancelAnimationFrame(this.raf); removeEventListener('pointermove', this.onMove); this.io.disconnect(); clearTimeout(this.ft); }
+  loop = (now) => {
+    const dt = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now;
+    this.paint(dt);
+    this.raf = this.visible ? requestAnimationFrame(this.loop) : 0;
+    if (!this.raf) this.last = 0;
+  };
+  paint(dt) {
+    const sp = (this.props.speed ?? 1) * (this.reduce ? 0 : 1);
+    this.t += dt * sp;
+    this.focus += (this.tFocus - this.focus) * (1 - Math.exp(-dt * 3.2));
+    const u = 1 - this.focus, t = this.t;
+    const R = [
+      `rotateX(${(68 * u).toFixed(2)}deg) rotateZ(${(t * 22).toFixed(2)}deg)`,
+      `rotateY(${((t * 48) % 360 * u).toFixed(2)}deg) rotateX(${(20 * u).toFixed(2)}deg)`,
+      `rotateX(${((t * 36) % 360 * u).toFixed(2)}deg) rotateY(${(40 * u).toFixed(2)}deg) rotateZ(${(-t * 30).toFixed(2)}deg)`,
+      `rotateY(${(70 * u).toFixed(2)}deg) rotateX(${((t * -55) % 360 * u).toFixed(2)}deg)`,
+      `rotateX(${(78 * u).toFixed(2)}deg) rotateZ(${(-t * 8).toFixed(2)}deg)`,
+    ];
+    this.rings.forEach((r, i) => { r.style.transform = R[i]; });
+    if (this.spinRef.current) this.spinRef.current.style.transform = `rotateX(${(-this.py * 18).toFixed(2)}deg) rotateY(${(this.px * 24).toFixed(2)}deg)`;
+  }
+  renderVals() {
+    return {
+      rootRef: this.rootRef, spinRef: this.spinRef, size: this.props.size ?? '180px',
+      disp: this.state.vw < (+this.props.minVw || 0) ? 'none' : 'block',
+      enter: () => { this.tFocus = 1; clearTimeout(this.ft); this.ft = setTimeout(() => { this.tFocus = 0; }, 2600); if (this.reduce) { this.focus = 1; this.paint(0); } },
+      leave: () => { clearTimeout(this.ft); this.ft = setTimeout(() => { this.tFocus = 0; }, 400); },
+    };
+  }
+}
+</script>
+</body>
+</html>

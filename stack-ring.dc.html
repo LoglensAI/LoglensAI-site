@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div ref="{{ rootRef }}" aria-hidden="true" onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="position:relative; height:200px; perspective:1500px; perspective-origin:50% 30%; overflow:hidden; cursor:grab; touch-action:pan-y; -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%); mask-image:linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);">
+  <div ref="{{ scaleRef }}" style="position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d;">
+    <div ref="{{ drumRef }}" style="position:absolute; left:0; top:0; transform-style:preserve-3d;">
+      <sc-for list="{{ items }}" as="it" hint-placeholder-count="16">
+        <div data-chip="1" style="position:absolute; left:-84px; top:-24px; width:168px; height:48px; display:flex; align-items:center; justify-content:center; border-radius:12px; border:1px solid var(--border2); background:rgba(var(--scrim),.92); font-family:'JetBrains Mono', monospace; font-size:14px; color:var(--ink); backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:{{ it.t }};">{{ it.name }}</div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="position:absolute; left:50%; bottom:22px; width:min(70%, 620px); height:1px; transform:translateX(-50%); background:linear-gradient(90deg, transparent, var(--accent), transparent); opacity:.5;"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:900,&quot;height&quot;:220},&quot;items&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string[]&quot;}}">
+const DEFAULT = ['Datadog', 'Splunk', 'Grafana', 'Elastic', 'Prometheus', 'OpenTelemetry', 'Kubernetes', 'Docker', 'Hadoop', 'syslog', 'Slack', 'Microsoft Teams', 'Jira', 'Bitbucket', 'GitHub Actions', 'log files'];
+class Component extends DCLogic {
+  rootRef = React.createRef(); drumRef = React.createRef(); scaleRef = React.createRef();
+  a = 0; v = 0; drag = null;
+  list() { return Array.isArray(this.props.items) && this.props.items.length ? this.props.items : DEFAULT; }
+  radius() { const n = this.list().length; return Math.round(90 / Math.tan(Math.PI / n)); }
+  componentDidMount() {
+    this.reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.chips = [...this.rootRef.current.querySelectorAll('[data-chip]')];
+    this.ro = new ResizeObserver(() => { const w = this.rootRef.current.clientWidth; const s = Math.min(1, w / (this.radius() * 2.1)); if (this.scaleRef.current) this.scaleRef.current.style.transform = `scale(${s.toFixed(3)}) rotateX(-14deg)`; });
+    this.ro.observe(this.rootRef.current);
+    this.io = new IntersectionObserver((es) => { this.vis = es[0].isIntersecting; if (this.vis && !this.raf) this.raf = requestAnimationFrame(this.loop); });
+    this.io.observe(this.rootRef.current);
+    this.paint();
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.ro.disconnect(); this.io.disconnect(); }
+  loop = (now) => {
+    const dt = Math.min(0.05, (now - (this.last || now)) / 1000); this.last = now;
+    if (!this.drag) { this.v += ((this.reduce ? 0 : -9) - this.v) * (1 - Math.exp(-dt * 1.2)); this.a += this.v * dt; }
+    this.paint();
+    this.raf = this.vis ? requestAnimationFrame(this.loop) : 0; if (!this.raf) this.last = 0;
+  };
+  paint() {
+    if (this.drumRef.current) this.drumRef.current.style.transform = `translateZ(${-this.radius()}px) rotateY(${this.a.toFixed(2)}deg)`;
+    const n = this.chips.length;
+    this.chips.forEach((c, i) => { const ang = ((i * 360 / n + this.a) % 360 + 540) % 360 - 180; const f = Math.cos(ang * Math.PI / 180); c.style.opacity = (0.25 + 0.75 * Math.max(0, f)).toFixed(2); c.style.borderColor = f > 0.96 ? 'var(--accent)' : ''; });
+  }
+  renderVals() {
+    const L = this.list(), n = L.length, R = this.radius();
+    return {
+      rootRef: this.rootRef, drumRef: this.drumRef, scaleRef: this.scaleRef,
+      items: L.map((name, i) => ({ name, t: `rotateY(${(i * 360 / n).toFixed(2)}deg) translateZ(${R}px)` })),
+      down: (e) => { this.drag = { x: e.clientX, a: this.a, t: performance.now() }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.style.cursor = 'grabbing'; },
+      move: (e) => { if (!this.drag) return; const na = this.drag.a + (e.clientX - this.drag.x) * 0.25; const now = performance.now(); this.v = (na - this.a) / Math.max(0.008, (now - (this.drag.t2 || now - 16)) / 1000); this.drag.t2 = now; this.a = na; this.paint(); },
+      up: (e) => { this.drag = null; e.currentTarget.style.cursor = 'grab'; this.v = Math.max(-240, Math.min(240, this.v)); },
+    };
+  }
+}
+</script>
+</body>
+</html>

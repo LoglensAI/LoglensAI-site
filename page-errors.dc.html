@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <sc-if value="{{ isIndex }}" hint-placeholder-val="{{ false }}">
+    <section data-station="hwEngine" aria-labelledby="h-errs" style="position:relative; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 140px; display:flex; flex-direction:column; gap:28px;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI · Error explainers</p>
+      <h1 id="h-errs" style="margin:0; font-weight:500; font-size:clamp(36px, 4.6vw, 76px); line-height:1; letter-spacing:-0.035em; max-width:16ch;">What that log line actually means.</h1>
+      <p style="margin:0; max-width:620px; font-size:18px; line-height:1.6; color:var(--ink2);">Plain-language explanations of common errors in production logs: what triggers them, how to confirm the cause, and how to fix it.</p>
+      <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap:12px;">
+        <sc-for list="{{ all }}" as="e" hint-placeholder-count="4">
+          <li style="display:flex;"><a href="{{ e.href }}" style="flex:1; display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.92); color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);"><code style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ e.line }}</code><span style="font-size:18px; font-weight:600;">{{ e.title }}</span><span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">{{ e.source }}</span></a></li>
+        </sc-for>
+      </ul>
+      <p style="margin:0; font-size:14px; color:var(--ink3);">[Existing /errors pages migrate into this template at export — one entry per current slug.]</p>
+    </section>
+  </sc-if>
+  <sc-if value="{{ isEntry }}" hint-placeholder-val="{{ true }}">
+    <article data-station="hwIncident" aria-labelledby="h-err" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 140px;">
+      <div data-tilt="" data-rise="" style="max-width:780px; margin:0 auto; padding:clamp(20px, 3vw, 44px); border-radius:22px; background:rgba(var(--scrim),.95); border:1px solid var(--border); display:flex; flex-direction:column; gap:24px;">
+        <nav aria-label="Breadcrumb" style="font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/" style="color:var(--ink3);">Home</a><span>/</span><a href="#/errors" style="color:var(--ink3);">Errors</a><span>/</span><span style="color:var(--ink2);">{{ e.source }}</span></nav>
+        <h1 id="h-err" style="margin:0; font-weight:500; font-size:clamp(30px, 3.6vw, 52px); line-height:1.05; letter-spacing:-0.03em; text-wrap:balance;">{{ e.title }}</h1>
+        <pre style="margin:0; padding:16px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.6; overflow-x:auto; white-space:pre-wrap; word-break:break-word;"><span style="color:var(--crit);">▲</span> {{ e.line }}</pre>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:1px; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:var(--border);">
+          <div style="padding:14px 16px; background:var(--surface); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">SOURCE</span><span>{{ e.source }}</span></div>
+          <div style="padding:14px 16px; background:var(--surface); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">TYPICAL SEVERITY</span><span style="display:flex; align-items:center; gap:8px;"><span style="width:9px; height:9px; border-radius:50%; background:{{ e.sevColor }};"></span>{{ e.sev }}</span></div>
+          <div style="padding:14px 16px; background:var(--surface); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">TEMPLATE</span><code style="font-family:'JetBrains Mono', monospace; font-size:12.5px; word-break:break-word;">{{ e.template }}</code></div>
+        </div>
+        <section style="display:flex; flex-direction:column; gap:10px;"><h2 style="margin:0; font-size:22px; font-weight:600;">What it means</h2><p style="margin:0; font-size:17px; line-height:1.7;">{{ e.means }}</p></section>
+        <section style="display:flex; flex-direction:column; gap:10px;"><h2 style="margin:0; font-size:22px; font-weight:600;">Common causes</h2>
+          <ol style="margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; font-size:16.5px; line-height:1.6;"><sc-for list="{{ e.causes }}" as="c" hint-placeholder-count="3"><li>{{ c }}</li></sc-for></ol></section>
+        <section style="display:flex; flex-direction:column; gap:10px;"><h2 style="margin:0; font-size:22px; font-weight:600;">How to fix it</h2>
+          <ol style="margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; font-size:16.5px; line-height:1.6;"><sc-for list="{{ e.fixes }}" as="c" hint-placeholder-count="3"><li>{{ c }}</li></sc-for></ol></section>
+        <aside style="padding:20px; border-radius:14px; border:1.5px solid var(--accent); background:rgba(77,163,255,.06); display:flex; flex-direction:column; gap:8px;">
+          <h2 style="margin:0; font-size:15px; font-family:'JetBrains Mono', monospace; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); font-weight:500;">How LogLens AI handles it</h2>
+          <p style="margin:0; font-size:16px; line-height:1.6;">{{ e.loglens }}</p>
+          <a href="#/open-source" style="font-weight:600;">Try it on your own logs, free →</a>
+        </aside>
+        <p style="margin:0; font-size:15px; color:var(--ink2);">Related: <a href="#/academy/observability-bill-grows-faster-than-traffic">Why your observability bill outgrows your traffic</a> · <a href="#/about">About the author</a></p>
+      </div>
+    </article>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const ERRS = {
+  'postgres-remaining-connection-slots-reserved': { source: 'PostgreSQL', sev: 'Critical', sevColor: 'var(--crit)', title: 'PostgreSQL: "remaining connection slots are reserved"',
+    line: 'FATAL:  remaining connection slots are reserved for non-replication superuser connections', template: 'FATAL: remaining connection slots are reserved for <*>',
+    means: 'The database has reached max_connections minus the slots kept back for superusers. Every new ordinary connection is refused until one is released. Usually this is the symptom, not the cause: something upstream is opening connections faster than it closes them.',
+    causes: ['A connection leak on an error path — a connection acquired but never released when a call fails', 'Pool sizes across many service replicas add up to more than max_connections', 'A slow query or lock holds connections for far longer than normal'],
+    fixes: ['Find which service holds the connections: query pg_stat_activity grouped by application_name and state', 'Release connections in a finally block (or a context manager) on every exit path', 'Put a pooler such as PgBouncer in front, and size pools against max_connections'],
+    loglens: 'LogLens AI groups the FATAL lines and every downstream error they cause into one incident, and ranks the service whose errors began first as the likely origin, with the source lines cited.' },
+  'kubernetes-oomkilled': { source: 'Kubernetes', sev: 'High', sevColor: 'var(--high)', title: 'Kubernetes: container OOMKilled (exit code 137)',
+    line: 'Last State: Terminated  Reason: OOMKilled  Exit Code: 137', template: 'Reason: OOMKilled Exit Code: <*>',
+    means: 'The container used more memory than its limit and the kernel killed it. Kubernetes then restarts it, which can turn into a crash loop.',
+    causes: ['Memory limit set below real peak usage', 'A memory leak that grows with uptime or traffic', 'A single large request or batch that loads too much into memory'],
+    fixes: ['Compare the limit with observed peak usage over a full traffic cycle', 'Look for steady growth between restarts — a leak — versus spikes tied to specific requests', 'Stream large payloads instead of loading them whole'],
+    loglens: 'LogLens AI detects the crash-and-restart pattern and the silence between restarts, and ties them to the last lines the container wrote before each kill.' },
+};
+class Component extends DCLogic {
+  renderVals() {
+    const slug = this.props.slug;
+    const e = ERRS[slug];
+    return {
+      isIndex: !e, isEntry: !!e,
+      all: Object.entries(ERRS).map(([k, v]) => ({ href: '#/errors/' + k, title: v.title, line: v.line, source: v.source })),
+      e: e || { causes: [], fixes: [] },
+    };
+  }
+}
+</script>
+</body>
+</html>

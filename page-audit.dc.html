@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="Free observability cost audit from LogLens AI. Find out where your log volume and spend come from — no log uploads, no obligation.">
+</helmet>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <section data-station="audit" aria-labelledby="h-audit" style="position:relative; min-height:100svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(110px, 15vh, 150px) clamp(16px, 5vw, 72px) 120px; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:40px clamp(32px, 5vw, 96px); align-items:start;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+    <div style="display:flex; flex-direction:column; gap:22px; position:sticky; top:120px;">
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Free · No obligation</p>
+      <h1 id="h-audit" style="margin:0; font-weight:500; font-size:clamp(36px, 4.6vw, 76px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">A free log-cost audit. Your logs stay home.</h1>
+      <p style="margin:0; font-size:clamp(17px, 1.25vw, 19px); line-height:1.6; color:var(--ink2); text-wrap:pretty;">LogLens AI will help you find where your observability volume and spend actually come from, and what you could stop sending without losing evidence. You keep your vendor.</p>
+      <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; border-top:1px solid var(--border); font-size:16px;">
+        <li style="display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--border);"><span style="font-family:'JetBrains Mono', monospace; color:var(--accent);">01</span>We never ask you to upload logs.</li>
+        <li style="display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--border);"><span style="font-family:'JetBrains Mono', monospace; color:var(--accent);">02</span>You run Core locally; we read the template summary you choose to share.</li>
+        <li style="display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--border);"><span style="font-family:'JetBrains Mono', monospace; color:var(--accent);">03</span>You get a written report: top templates by bytes, failure amplification, options.</li>
+      </ul>
+    </div>
+
+    <div style="border-radius:24px; border:1px solid var(--border2); background:rgba(var(--scrim),.94); box-shadow:0 40px 100px rgba(0,0,0,.35); overflow:hidden;">
+      <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ submit }}" novalidate="" aria-label="Request a free log-cost audit" style="padding:clamp(20px, 3vw, 36px); display:flex; flex-direction:column; gap:20px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap:16px;">
+            <sc-for list="{{ textFields }}" as="f" hint-placeholder-count="3">
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:14.5px; font-weight:600;">{{ f.label }}
+                <input type="{{ f.type }}" value="{{ f.value }}" onChange="{{ f.set }}" autocomplete="{{ f.ac }}" required="" style="min-height:48px; padding:0 14px; border-radius:12px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font:400 16px 'Hanken Grotesk', sans-serif;">
+              </label>
+            </sc-for>
+            <label style="display:flex; flex-direction:column; gap:6px; font-size:14.5px; font-weight:600;">Current observability vendor
+              <select value="{{ vendor }}" onChange="{{ setVendor }}" style="min-height:48px; padding:0 12px; border-radius:12px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font:400 16px 'Hanken Grotesk', sans-serif;">
+                <sc-for list="{{ vendors }}" as="v" hint-placeholder-count="8"><option value="{{ v }}">{{ v }}</option></sc-for>
+              </select>
+            </label>
+          </div>
+
+          <fieldset style="border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;">
+            <legend style="font-size:14.5px; font-weight:600; margin-bottom:8px;">Estimated monthly logging spend</legend>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <sc-for list="{{ spends }}" as="o" hint-placeholder-count="5">
+                <button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="min-height:44px; padding:0 14px; border-radius:999px; border:1px solid {{ o.border }}; background:{{ o.bg }}; color:var(--ink); font:500 14px 'JetBrains Mono', monospace; cursor:pointer;">{{ o.label }}</button>
+              </sc-for>
+            </div>
+          </fieldset>
+          <fieldset style="border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;">
+            <legend style="font-size:14.5px; font-weight:600; margin-bottom:8px;">Deployment environment</legend>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <sc-for list="{{ envs }}" as="o" hint-placeholder-count="4">
+                <button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="min-height:44px; padding:0 14px; border-radius:999px; border:1px solid {{ o.border }}; background:{{ o.bg }}; color:var(--ink); font:500 14.5px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ o.label }}</button>
+              </sc-for>
+            </div>
+          </fieldset>
+          <fieldset style="border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;">
+            <legend style="font-size:14.5px; font-weight:600; margin-bottom:8px;">Primary goal</legend>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <sc-for list="{{ goals }}" as="o" hint-placeholder-count="4">
+                <button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="min-height:44px; padding:0 14px; border-radius:999px; border:1px solid {{ o.border }}; background:{{ o.bg }}; color:var(--ink); font:500 14.5px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ o.label }}</button>
+              </sc-for>
+            </div>
+          </fieldset>
+
+          <details style="border-radius:12px; border:1px solid var(--border); padding:0 16px;">
+            <summary style="min-height:48px; display:flex; align-items:center; cursor:pointer; font-size:14.5px; font-weight:600;">Optional details</summary>
+            <div style="display:flex; flex-direction:column; gap:14px; padding-bottom:16px;">
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:14.5px; font-weight:600;">Approximate log volume per day
+                <input type="text" value="{{ volume }}" onChange="{{ setVolume }}" placeholder="e.g. 200 GB" style="min-height:48px; padding:0 14px; border-radius:12px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font:400 16px 'Hanken Grotesk', sans-serif;">
+              </label>
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:14.5px; font-weight:600;">Anything else we should know
+                <textarea rows="4" value="{{ notes }}" onChange="{{ setNotes }}" style="padding:12px 14px; border-radius:12px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font:400 16px/1.5 'Hanken Grotesk', sans-serif; resize:vertical;"></textarea>
+              </label>
+            </div>
+          </details>
+          <div aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"><label>Website<input type="text" tabindex="-1" autocomplete="off" value="{{ hp }}" onChange="{{ setHp }}"></label></div>
+
+          <p role="alert" style="margin:0; min-height:22px; font-size:15px; color:var(--crit);">{{ error }}</p>
+          <button type="submit" style="min-height:56px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:600 17px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ btn }}</button>
+          <p style="margin:0; font-size:13.5px; line-height:1.5; color:var(--ink3);">Your details go only to paras@loglensai.com and are used only to arrange the audit.</p>
+        </form>
+      </sc-if>
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+        <div aria-live="polite" style="padding:clamp(32px, 5vw, 64px); display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px;">
+          <div aria-hidden="true" style="width:120px; height:120px; border-radius:50%; border:2px solid var(--accent); box-shadow:0 0 0 14px rgba(77,163,255,.06), 0 0 80px rgba(77,163,255,.35);"></div>
+          <h2 style="margin:0; font-size:clamp(26px, 2.6vw, 36px); font-weight:500; letter-spacing:-0.02em;">Request received.</h2>
+          <p style="margin:0; max-width:440px; font-size:17px; line-height:1.6; color:var(--ink2);">{{ doneText }}</p>
+          <a href="#/open-source" style="display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Install Core while you wait</a>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const VENDORS = ['None yet', 'Datadog', 'Splunk', 'Grafana / Loki', 'Elastic', 'CloudWatch', 'New Relic', 'Other'];
+const SPENDS = ['< $1k', '$1k–10k', '$10k–50k', '$50k+', 'Not sure'];
+const ENVS = ['Cloud', 'On-premise', 'Hybrid', 'Air-gapped'];
+const GOALS = ['Cost reduction', 'Anomaly detection', 'Compliance or privacy'];
+class Component extends DCLogic {
+  state = { name: '', email: '', company: '', vendor: 'None yet', spend: '', env: '', goal: '', volume: '', notes: '', hp: '', error: '', done: false, sending: false, sent: true };
+  t0 = Date.now();
+  async send() {
+    const s = this.state;
+    if (s.hp) { this.setState({ done: true }); return; }
+    this.setState({ sending: true });
+    let ok = false;
+    try { const r = await fetch('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: s.name, email: s.email, company: s.company, vendor: s.vendor, spend: s.spend, environment: s.env, goal: s.goal, volume: s.volume, notes: s.notes, website: s.hp, elapsedMs: Date.now() - this.t0 }) }); ok = r.ok; } catch (e) {}
+    const preview = !/loglensai\.com$/.test(location.hostname);
+    if (!ok && !preview) { this.setState({ sending: false, error: 'Could not send. Please try again, or email paras@loglensai.com.' }); return; }
+    this.setState({ done: true, sending: false, sent: ok });
+    const w = window.__llWorld; if (w) w.burst();
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (k) => (e) => this.setState({ [k]: e.target.value, error: '' });
+    const chips = (list, key) => list.map((label) => ({ label, pressed: s[key] === label ? 'true' : 'false', border: s[key] === label ? 'var(--accent)' : 'var(--border2)', bg: s[key] === label ? 'rgba(77,163,255,.16)' : 'transparent', pick: () => this.setState({ [key]: label, error: '' }) }));
+    return {
+      notDone: !s.done, done: s.done,
+      textFields: [['name', 'Name', 'text', 'name'], ['email', 'Work email', 'email', 'email'], ['company', 'Company', 'text', 'organization']].map(([k, label, type, ac]) => ({ label, type, ac, value: s[k], set: set(k) })),
+      vendors: VENDORS, vendor: s.vendor, setVendor: set('vendor'),
+      spends: chips(SPENDS, 'spend'), envs: chips(ENVS, 'env'), goals: chips(GOALS, 'goal'),
+      volume: s.volume, setVolume: set('volume'), notes: s.notes, setNotes: set('notes'), hp: s.hp, setHp: set('hp'),
+      error: s.error, btn: s.sending ? 'Sending…' : 'Request my free audit',
+      submit: (e) => {
+        e.preventDefault(); if (s.sending) return;
+        let err = '';
+        if (!s.name.trim()) err = 'Please add your name.';
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) err = 'Please add a valid work email.';
+        else if (!s.company.trim()) err = 'Please add your company.';
+        else if (!s.spend) err = 'Please pick an approximate monthly spend.';
+        else if (!s.env) err = 'Please pick your deployment environment.';
+        else if (!s.goal) err = 'Please pick your primary goal.';
+        if (err) { this.setState({ error: err }); return; }
+        this.send();
+      },
+      doneText: 'Paras will reply personally, usually within two working days, with the next step. Nothing to upload.' + (s.sent ? '' : ' (Preview: nothing was actually sent.)'),
+    };
+  }
+}
+</script>
+</body>
+</html>

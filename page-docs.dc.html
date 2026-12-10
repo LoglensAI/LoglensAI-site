@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div ref="{{ rootRef }}" onKeyDown="{{ rootKey }}" style="position:relative; padding-top:78px; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif; background:{{ wrapBg }}; min-height:100vh;">
+
+  <div style="position:sticky; top:72px; z-index:30; padding:0 clamp(12px, 3vw, 40px);">
+    <div role="toolbar" aria-label="Documentation tools" style="max-width:1680px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 12px; border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.96);">
+      <a href="#/docs" style="display:flex; align-items:center; gap:10px; min-height:40px; padding:0 8px; color:var(--ink); font-weight:600;"><span aria-hidden="true" style="width:14px; height:14px; border-radius:50%; border:1.5px solid var(--accent);"></span>Docs <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3); font-weight:400;">{{ version }}</span></a>
+      <div role="group" aria-label="Map view" style="display:inline-flex; padding:3px; border-radius:999px; border:1px solid var(--border); background:var(--surface);">
+        <a href="#/docs" aria-current="{{ mapCur }}" style="display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:999px; font-size:14px; font-weight:600; background:{{ mapBg }}; color:{{ mapInk }};">Constellation</a>
+        <a href="#/docs/pipeline" aria-current="{{ pipeCur }}" style="display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:999px; font-size:14px; font-weight:600; background:{{ pipeBg }}; color:{{ pipeInk }};">Pipeline</a>
+      </div>
+      <button type="button" onClick="{{ openSearch }}" aria-keyshortcuts="Control+K Meta+K" style="flex:1 1 150px; max-width:420px; white-space:nowrap; overflow:hidden; min-height:40px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 12px; border-radius:10px; border:1px solid var(--border2); background:var(--surface); color:var(--ink2); font:400 14.5px 'Hanken Grotesk', sans-serif; cursor:pointer;">Search commands, flags, lessons<span style="font-family:'JetBrains Mono', monospace; font-size:12px; padding:2px 6px; border-radius:6px; border:1px solid var(--border2);">{{ kbd }} K</span></button>
+      <sc-if value="{{ wideBar }}" hint-placeholder-val="{{ true }}"><a href="#/docs/academy" style="display:inline-flex; align-items:center; min-height:40px; padding:0 12px; border-radius:10px; color:var(--ink2); font-size:14.5px; font-weight:600; white-space:nowrap;" style-hover="color:var(--ink);">Docs Academy</a></sc-if>
+      <button type="button" onClick="{{ toggleFocus }}" aria-pressed="{{ focusPressed }}" aria-keyshortcuts="F" title="Focus mode: no 3D, no motion. Press F." style="margin-left:auto; min-height:40px; display:flex; align-items:center; gap:10px; padding:0 14px; border-radius:999px; border:1.5px solid {{ focusBorder }}; background:{{ focusBg }}; color:{{ focusInk }}; font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer; white-space:nowrap;"><span aria-hidden="true" style="width:12px; height:12px; border-radius:50%; border:2px solid currentColor; background:{{ focusDot }};"></span>Focus<span style="font-family:'JetBrains Mono', monospace; font-size:12px; padding:1px 6px; border-radius:5px; border:1px solid currentColor;">F</span></button>
+    </div>
+  </div>
+
+  <div style="max-width:1680px; margin:0 auto; padding:16px clamp(12px, 3vw, 40px) 120px; display:grid; grid-template-columns:{{ cols }}; gap:20px; align-items:start;">
+
+    <sc-if value="{{ showTreeCol }}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Documentation map" style="position:sticky; top:150px; max-height:calc(100vh - 170px); overflow:auto; padding:10px; border-radius:16px; border:1px solid var(--border); background:{{ panelBg }};">
+        <div role="tree" aria-label="Commands and guides" onKeyDown="{{ treeKey }}" style="display:flex; flex-direction:column; gap:1px;">
+          <sc-for list="{{ tree }}" as="t" hint-placeholder-count="14">
+            <div id="{{ t.domId }}" role="treeitem" aria-level="{{ t.level }}" aria-expanded="{{ t.expanded }}" aria-selected="{{ t.selected }}" tabindex="{{ t.tab }}" onClick="{{ t.act }}" onFocus="{{ t.onFocus }}" style="display:flex; align-items:center; gap:8px; min-height:36px; padding:0 8px 0 {{ t.indent }}; border-radius:8px; cursor:pointer; background:{{ t.bg }}; color:{{ t.ink }}; font-size:{{ t.size }}; font-weight:{{ t.weight }}; font-family:{{ t.font }};" style-hover="background:rgba(127,140,170,.12);">
+              <span aria-hidden="true" style="flex:none; width:10px; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--ink3);">{{ t.caret }}</span>
+              <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ t.label }}</span>
+              <sc-if value="{{ t.learned }}" hint-placeholder-val="{{ false }}"><span aria-label="learned" style="flex:none; width:8px; height:8px; border-radius:50%; background:var(--accent);"></span></sc-if>
+              <sc-if value="{{ t.chip }}" hint-placeholder-val="{{ false }}"><span style="flex:none; font-family:'JetBrains Mono', monospace; font-size:9.5px; letter-spacing:0.08em; padding:2px 5px; border-radius:4px; border:1px {{ t.chipStyle }} var(--border2); color:var(--ink2);">{{ t.chip }}</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin:10px 8px 4px; font-size:12px; line-height:1.5; color:var(--ink3);">↑↓ move · → open · ← close · Enter go · Esc map</p>
+      </nav>
+    </sc-if>
+
+    <main style="min-width:0; display:flex; flex-direction:column; gap:20px;">
+      <sc-if value="{{ showTreeToggle }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" onClick="{{ toggleMobileTree }}" aria-expanded="{{ mobileTreeOpen }}" style="flex:1; min-height:48px; border-radius:12px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ mobileTreeLabel }}</button>
+          <sc-if value="{{ canOpenMap }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ openMap }}" style="min-height:48px; padding:0 16px; border-radius:12px; border:1px solid var(--accent); background:transparent; color:var(--ink); font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">Open 3D map</button></sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ v.hub }}" hint-placeholder-val="{{ true }}">
+        <section aria-labelledby="h-docs" style="display:flex; flex-direction:column; gap:18px;">
+          <sc-if value="{{ showMapStage }}" hint-placeholder-val="{{ false }}">
+            <div ref="{{ stageRef }}" style="position:relative; height:calc(100vh - 190px); min-height:380px; border-radius:18px; border:1px solid var(--border); overflow:hidden;">
+              <div aria-hidden="true" onPointerDown="{{ padDown }}" onPointerMove="{{ padMove }}" onPointerUp="{{ padUp }}" onPointerCancel="{{ padUp }}" onWheel="{{ padWheel }}" style="position:absolute; inset:0; cursor:grab; touch-action:none;"></div>
+              <div style="position:absolute; left:12px; top:12px; right:12px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; pointer-events:none;">
+                <label style="pointer-events:auto; display:flex; align-items:center; gap:8px; padding:4px 4px 4px 12px; border-radius:12px; border:1px solid var(--border2); background:rgba(var(--scrim),.9); font-size:13px; color:var(--ink2);">Filter map
+                  <input type="search" value="{{ mapQ }}" onChange="{{ setMapQ }}" placeholder="e.g. store, --turbo" style="width:180px; min-height:36px; padding:0 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font:400 14px 'JetBrains Mono', monospace;">
+                </label>
+                <div style="display:flex; gap:14px; align-items:center; padding:8px 12px; border-radius:12px; border:1px solid var(--border); background:rgba(var(--scrim),.9); font-size:12.5px; color:var(--ink2);">
+                  <span style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; border-radius:50%; background:#c2dcff; box-shadow:0 0 8px #4DA3FF;"></span>loglens · live</span>
+                  <span style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; transform:rotate(45deg); border:1px solid #8fb3e0;"></span>lensd · preview</span>
+                  <span style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; border-radius:50%; border:1.5px solid var(--accent);"></span>learned</span>
+                </div>
+              </div>
+              <p style="position:absolute; left:12px; bottom:10px; margin:0; font-size:12.5px; color:var(--ink3); pointer-events:none;">Drag to rotate · scroll-wheel with Ctrl to zoom · flags appear as you get closer · {{ mapCount }}</p>
+            </div>
+          </sc-if>
+          <div style="display:flex; flex-direction:column; gap:12px; max-width:760px; padding:4px 4px 0;">
+            <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI Documentation</p>
+            <h1 id="h-docs" style="margin:0; font-weight:500; font-size:clamp(32px, 3.6vw, 56px); line-height:1.02; letter-spacing:-0.03em; text-wrap:balance;">Every command, as a map.</h1>
+            <p style="margin:0; font-size:17px; line-height:1.6; color:var(--ink2); text-wrap:pretty;">Two engines. <code style="font-family:'JetBrains Mono', monospace; color:var(--ink);">loglens</code> is open source and runs today. <code style="font-family:'JetBrains Mono', monospace; color:var(--ink);">lensd</code> is the Apex engine, documented ahead of release. Need one flag fast? Press <strong>F</strong> for Focus mode, or <strong>{{ kbd }} K</strong> to search.</p>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap:10px;">
+            <sc-for list="{{ starts }}" as="s" hint-placeholder-count="6">
+              <a href="{{ s.href }}" style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:14px; border:1px {{ s.style }} var(--border); background:{{ panelBg }}; color:var(--ink); min-height:96px; box-sizing:border-box;" style-hover="border-color:var(--accent); color:var(--ink);">
+                <span style="display:flex; justify-content:space-between; gap:8px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em; color:var(--ink3);"><span>{{ s.kicker }}</span><span>{{ s.chip }}</span></span>
+                <span style="font-size:17px; font-weight:600;">{{ s.title }}</span>
+                <span style="font-size:14px; line-height:1.5; color:var(--ink2);">{{ s.sub }}</span>
+              </a>
+            </sc-for>
+          </div>
+          <p style="margin:0; font-size:14px; color:var(--ink2);">Learned so far: <strong style="color:var(--ink);">{{ learnedCount }}</strong> of {{ cmdCount }} commands. Lessons in the <a href="#/docs/academy">Docs Academy</a> light them up on the map. Full text index: <a href="#/docs/cli">all commands</a>.</p>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ v.pipeline }}" hint-placeholder-val="{{ false }}">
+        <section aria-labelledby="h-pipe" style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; flex-direction:column; gap:10px; max-width:760px;">
+            <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Pipeline view · by data flow</p>
+            <h1 id="h-pipe" style="margin:0; font-weight:500; font-size:clamp(32px, 3.6vw, 56px); line-height:1.02; letter-spacing:-0.03em;">Follow a log line through the engine.</h1>
+            <p style="margin:0; font-size:17px; line-height:1.6; color:var(--ink2);">The same documentation, organised along the data path. Scroll to move down the corridor; each station lists the commands that act on it.</p>
+          </div>
+          <sc-for list="{{ stations }}" as="s" hint-placeholder-count="8">
+            <article id="{{ s.domId }}" data-stage-i="{{ s.i }}" aria-labelledby="{{ s.hid }}" style="min-height:{{ stationH }}; display:flex; align-items:center;">
+              <div style="width:100%; max-width:640px; padding:22px; border-radius:16px; border:1px {{ s.style }} {{ s.border }}; background:{{ panelBg }}; display:flex; flex-direction:column; gap:14px;">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--accent);">{{ s.n }}</span>
+                  <h2 id="{{ s.hid }}" style="margin:0; font-size:26px; font-weight:600; letter-spacing:-0.015em;">{{ s.name }}</h2>
+                  <span style="font-size:14px; color:var(--ink3);">{{ s.sub }}</span>
+                  <sc-if value="{{ s.apex }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.1em; padding:3px 7px; border-radius:5px; border:1px dashed var(--border2); color:var(--ink2);">PREVIEW · APEX</span></sc-if>
+                </div>
+                <p style="margin:0; font-size:16px; line-height:1.6;">{{ s.what }}</p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1px; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:var(--border);">
+                  <div style="padding:10px 12px; background:var(--surface); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.12em; color:var(--ink3);">ENTERS AS</span><span style="font-size:14.5px;">{{ s.dataIn }}</span></div>
+                  <div style="padding:10px 12px; background:var(--surface); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.12em; color:var(--ink3);">LEAVES AS</span><span style="font-size:14.5px;">{{ s.dataOut }}</span></div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <sc-for list="{{ s.cmds }}" as="c" hint-placeholder-count="3">
+                    <a href="{{ c.href }}" style="display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 10px; border-radius:8px; border:1px {{ c.style }} var(--border2); font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink); white-space:nowrap;" style-hover="border-color:var(--accent); color:var(--ink);">{{ c.id }}<sc-if value="{{ c.preview }}" hint-placeholder-val="{{ false }}"><span style="font-size:9.5px; color:var(--ink3);">PREVIEW</span></sc-if></a>
+                  </sc-for>
+                </div>
+              </div>
+            </article>
+          </sc-for>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ v.page }}" hint-placeholder-val="{{ false }}">
+        <article aria-labelledby="h-page" style="padding:clamp(18px, 2.6vw, 36px); border-radius:18px; border:1px solid var(--border); background:{{ contentBg }}; display:flex; flex-direction:column; gap:22px;">
+          <nav aria-label="Breadcrumb" style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/docs" style="color:var(--ink3);">Docs</a><span>/</span><span style="color:var(--ink2);">{{ page.title }}</span></nav>
+          <h1 id="h-page" style="margin:0; font-weight:500; font-size:clamp(30px, 3.2vw, 48px); line-height:1.05; letter-spacing:-0.025em;">{{ page.title }}</h1>
+          <p style="margin:0; font-size:17.5px; line-height:1.6; color:var(--ink2);">{{ page.desc }}</p>
+          <sc-for list="{{ page.blocks }}" as="b" hint-placeholder-count="4">
+            <section id="{{ b.domId }}" style="display:flex; flex-direction:column; gap:10px; scroll-margin-top:160px;">
+              <h2 style="margin:0; font-size:21px; font-weight:600;">{{ b.h }}</h2>
+              <p style="margin:0; font-size:16.5px; line-height:1.65; color:var(--ink);">{{ b.p }}</p>
+              <sc-if value="{{ b.hasCode }}" hint-placeholder-val="{{ false }}">
+                <div style="position:relative; border-radius:12px; border:1px solid var(--border2); background:#07090d;">
+                  <pre style="margin:0; padding:14px 96px 14px 16px; font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.7; color:#E8ECF4; overflow-x:auto; white-space:pre;">{{ b.code }}</pre>
+                  <button type="button" onClick="{{ b.copy }}" aria-label="{{ b.copyAria }}" style="position:absolute; top:8px; right:8px; min-height:40px; min-width:72px; padding:0 12px; border-radius:8px; border:1px solid {{ b.copyBorder }}; background:#12151C; color:#E8ECF4; font:500 13px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ b.copyLabel }}<span aria-hidden="true" style="position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; border:1.5px solid #4DA3FF; pointer-events:none; transform:scale({{ b.ringScale }}); opacity:{{ b.ringOp }}; transition:transform .6s cubic-bezier(.2,.8,.2,1), opacity .6s;"></span></button>
+                </div>
+              </sc-if>
+            </section>
+          </sc-for>
+        </article>
+      </sc-if>
+
+      <sc-if value="{{ v.cli }}" hint-placeholder-val="{{ false }}">
+        <article aria-labelledby="h-cli" style="padding:clamp(18px, 2.6vw, 36px); border-radius:18px; border:1px solid var(--border); background:{{ contentBg }}; display:flex; flex-direction:column; gap:24px;">
+          <h1 id="h-cli" style="margin:0; font-weight:500; font-size:clamp(30px, 3.2vw, 48px); line-height:1.05; letter-spacing:-0.025em;">{{ cliTitle }}</h1>
+          <p style="margin:0; font-size:17px; line-height:1.6; color:var(--ink2);">{{ cliLede }}</p>
+          <sc-if value="{{ cliPreview }}" hint-placeholder-val="{{ false }}">
+            <p role="note" style="margin:0; padding:14px 16px; border-radius:12px; border:1px dashed var(--border2); background:var(--surface); font-size:15.5px; line-height:1.55;"><strong style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; margin-right:8px;">PREVIEW</strong>These commands are documented ahead of general availability; Apex is in testing.</p>
+            <section aria-labelledby="h-hier" style="display:flex; flex-direction:column; gap:12px;">
+              <h2 id="h-hier" style="margin:0; font-size:22px; font-weight:600;">Organisation → Tenant → Project</h2>
+              <p style="margin:0; font-size:16px; line-height:1.65;">A <strong>tenant</strong> is the isolation unit: its own folder, its own index and its own encryption key. Projects live inside a tenant. Erase is cryptographic — destroying a tenant's key makes its data unreadable everywhere, backups included.</p>
+              <dc-import name="docs-store-viz" highlight="all" still="{{ still }}" hint-size="100%,420px"></dc-import>
+            </section>
+          </sc-if>
+          <sc-for list="{{ cliGroups }}" as="g" hint-placeholder-count="5">
+            <section style="display:flex; flex-direction:column; gap:8px;">
+              <h2 style="margin:0; display:flex; align-items:center; gap:10px; font-size:19px; font-weight:600;">{{ g.title }}<span style="font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.1em; padding:2px 6px; border-radius:5px; border:1px {{ g.chipStyle }} var(--border2); color:var(--ink2); font-weight:400;">{{ g.chip }}</span></h2>
+              <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; border-top:1px solid var(--border);">
+                <sc-for list="{{ g.cmds }}" as="c" hint-placeholder-count="4">
+                  <li style="border-bottom:1px solid var(--border);"><a href="{{ c.href }}" style="display:grid; grid-template-columns:minmax(180px, 280px) 1fr; gap:6px 16px; padding:10px 4px; color:var(--ink); min-height:44px; box-sizing:border-box;" style-hover="color:var(--accent);"><code style="font-family:'JetBrains Mono', monospace; font-size:14px;">{{ c.id }}</code><span style="font-size:14.5px; color:var(--ink2); line-height:1.5;">{{ c.summary }}</span></a></li>
+                </sc-for>
+              </ul>
+            </section>
+          </sc-for>
+          <sc-if value="{{ cliFlagsShow }}" hint-placeholder-val="{{ false }}">
+            <section aria-labelledby="h-flags" style="display:flex; flex-direction:column; gap:8px;">
+              <h2 id="h-flags" style="margin:0; font-size:19px; font-weight:600;">Flags reference</h2>
+              <div style="overflow-x:auto; border-radius:12px; border:1px solid var(--border);">
+                <table style="width:100%; min-width:560px; border-collapse:collapse; font-size:14.5px;">
+                  <thead><tr style="text-align:left; font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.08em; color:var(--ink3);"><th scope="col" style="padding:10px 12px; border-bottom:1px solid var(--border); font-weight:500;">FLAG</th><th scope="col" style="padding:10px 12px; border-bottom:1px solid var(--border); font-weight:500;">WHAT IT DOES</th></tr></thead>
+                  <tbody>
+                    <sc-for list="{{ cliFlags }}" as="f" hint-placeholder-count="8">
+                      <tr><th scope="row" style="padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; font-family:'JetBrains Mono', monospace; font-weight:500; white-space:nowrap;">{{ f.name }}</th><td style="padding:10px 12px; border-bottom:1px solid var(--border); line-height:1.5; color:var(--ink2);">{{ f.desc }}</td></tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </sc-if>
+          <section style="display:flex; flex-direction:column; gap:8px;">
+            <h2 style="margin:0; font-size:19px; font-weight:600;">Guides</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:8px 18px; font-size:15px;">
+              <sc-for list="{{ guideLinks }}" as="l" hint-placeholder-count="7"><a href="{{ l.href }}">{{ l.title }}</a></sc-for>
+            </div>
+          </section>
+        </article>
+      </sc-if>
+
+      <sc-if value="{{ v.cmd }}" hint-placeholder-val="{{ false }}">
+        <article aria-labelledby="h-cmd" style="padding:clamp(18px, 2.6vw, 36px); border-radius:18px; border:1px solid var(--border); background:{{ contentBg }}; display:flex; flex-direction:column; gap:22px;">
+          <nav aria-label="Breadcrumb" style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/docs" style="color:var(--ink3);">Docs</a><span>/</span><a href="{{ c.hubHref }}" style="color:var(--ink3);">{{ c.hubName }}</a><span>/</span><span style="color:var(--ink2);">{{ c.sub }}</span></nav>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em; padding:4px 8px; border-radius:6px; border:1px solid var(--border2); color:var(--ink2);">{{ c.engineLabel }}</span>
+            <span style="display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em; padding:4px 8px; border-radius:6px; border:1px {{ c.chipStyle }} {{ c.chipBorder }}; color:var(--ink);"><span style="width:8px; height:8px; border-radius:50%; background:{{ c.chipDot }}; border:1.5px solid var(--accent); box-sizing:border-box;"></span>{{ c.statusLabel }}</span>
+            <span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em; color:var(--ink3);">{{ c.groupName }}</span>
+          </div>
+          <h1 id="h-cmd" style="margin:0; font-family:'JetBrains Mono', monospace; font-weight:500; font-size:clamp(28px, 3vw, 44px); line-height:1.1; letter-spacing:-0.02em; word-break:break-word;">{{ c.id }}</h1>
+          <p style="margin:0; font-size:18px; line-height:1.55;">{{ c.summary }}</p>
+          <sc-if value="{{ c.preview }}" hint-placeholder-val="{{ false }}">
+            <p role="note" style="margin:0; padding:14px 16px; border-radius:12px; border:1px dashed var(--border2); background:var(--surface); font-size:15.5px; line-height:1.55;"><strong style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; margin-right:8px;">PREVIEW</strong>This command is documented ahead of general availability; Apex is in testing. You cannot run it today.</p>
+          </sc-if>
+
+          <section id="sec-builder" aria-labelledby="h-build" style="display:flex; flex-direction:column; gap:12px; scroll-margin-top:160px;">
+            <h2 id="h-build" style="margin:0; font-size:20px; font-weight:600;">Build the command</h2>
+            <div style="position:sticky; top:146px; z-index:5; display:flex; align-items:center; gap:10px; padding:12px 12px 12px 16px; border-radius:12px; border:1.5px solid {{ c.barBorder }}; background:#07090d;">
+              <code aria-live="polite" style="flex:1; min-width:0; overflow:hidden; white-space:pre-wrap; word-break:break-all; line-height:1.6; font-family:'JetBrains Mono', monospace; font-size:14.5px; color:#E8ECF4;">{{ composed }}</code>
+              <button type="button" onClick="{{ copyComposed }}" aria-label="Copy the composed command" style="position:relative; flex:none; min-height:40px; min-width:78px; padding:0 14px; border-radius:8px; border:1px solid {{ compBorder }}; background:#12151C; color:#E8ECF4; font:600 13.5px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ compLabel }}<span aria-hidden="true" style="position:absolute; left:50%; top:50%; width:48px; height:48px; margin:-24px 0 0 -24px; border-radius:50%; border:1.5px solid #4DA3FF; pointer-events:none; transform:scale({{ compRing }}); opacity:{{ compRingOp }}; transition:transform .6s cubic-bezier(.2,.8,.2,1), opacity .6s;"></span></button>
+            </div>
+            <sc-if value="{{ c.hasArg }}" hint-placeholder-val="{{ false }}">
+              <label style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:14px; color:var(--ink2);">Argument
+                <input type="text" value="{{ argVal }}" onChange="{{ setArg }}" style="flex:1 1 220px; min-height:42px; padding:0 12px; border-radius:10px; border:1.5px solid var(--border2); background:var(--surface); color:var(--ink); font:400 14px 'JetBrains Mono', monospace;">
+              </label>
+            </sc-if>
+            <div role="group" aria-label="Flags" style="display:flex; flex-direction:column; gap:6px;">
+              <sc-for list="{{ builder }}" as="f" hint-placeholder-count="3">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:1px solid {{ f.border }}; background:{{ f.bg }};">
+                  <button type="button" role="switch" aria-checked="{{ f.on }}" aria-disabled="{{ f.lockedAria }}" onClick="{{ f.toggle }}" style="flex:none; position:relative; width:46px; height:26px; border-radius:999px; border:1.5px solid {{ f.swBorder }}; background:{{ f.swBg }}; cursor:pointer; padding:0;"><span style="position:absolute; top:3px; left:{{ f.knob }}; width:17px; height:17px; border-radius:50%; background:var(--ink); transition:left .2s;"></span><span style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">{{ f.name }}</span></button>
+                  <code style="font-family:'JetBrains Mono', monospace; font-size:14px; min-width:110px;">{{ f.name }}</code>
+                  <sc-if value="{{ f.hasValue }}" hint-placeholder-val="{{ false }}"><input type="text" aria-label="{{ f.valueAria }}" value="{{ f.value }}" onChange="{{ f.setValue }}" style="width:150px; min-height:36px; padding:0 10px; border-radius:8px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font:400 13px 'JetBrains Mono', monospace;"></sc-if>
+                  <span style="flex:1 1 240px; font-size:14px; line-height:1.5; color:var(--ink2);">{{ f.desc }}</span>
+                  <sc-if value="{{ f.locked }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.08em; color:var(--ink3);">REQUIRED</span></sc-if>
+                </div>
+              </sc-for>
+              <sc-if value="{{ c.noFlags }}" hint-placeholder-val="{{ false }}"><p style="margin:0; font-size:14.5px; color:var(--ink3);">No documented flags for this command.</p></sc-if>
+            </div>
+            <div aria-label="Pipeline stages this command touches" style="display:flex; flex-direction:column; gap:6px;">
+              <ol style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:4px;">
+                <sc-for list="{{ strip }}" as="s" hint-placeholder-count="8">
+                  <li title="{{ s.name }}" style="min-height:40px; display:flex; flex-direction:column; justify-content:center; gap:2px; padding:4px 6px; border-radius:8px; border:1px {{ s.style }} {{ s.border }}; background:{{ s.bg }}; transition:background .3s, border-color .3s;"><span style="font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--ink3);">0{{ s.n }}</span><span style="font-size:12px; font-weight:600; color:{{ s.ink }}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ s.name }}</span></li>
+                </sc-for>
+              </ol>
+              <p aria-live="polite" style="margin:0; font-size:13px; color:var(--ink3);">{{ stripNote }}</p>
+            </div>
+          </section>
+
+          <sc-if value="{{ c.hasExamples }}" hint-placeholder-val="{{ false }}">
+            <section id="sec-examples" aria-labelledby="h-ex" style="display:flex; flex-direction:column; gap:12px; scroll-margin-top:160px;">
+              <h2 id="h-ex" style="margin:0; font-size:20px; font-weight:600;">Examples</h2>
+              <sc-for list="{{ c.ex }}" as="e" hint-placeholder-count="2">
+                <dc-import name="docs-terminal" cmd="{{ e.cmd }}" lines="{{ e.lines }}" still="{{ still }}" hint-size="100%,120px"></dc-import>
+              </sc-for>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ c.hasStore }}" hint-placeholder-val="{{ false }}">
+            <section id="sec-store" aria-labelledby="h-store" style="display:flex; flex-direction:column; gap:12px; scroll-margin-top:160px;">
+              <h2 id="h-store" style="margin:0; font-size:20px; font-weight:600;">Where this acts in the store</h2>
+              <dc-import name="docs-store-viz" highlight="{{ c.store }}" still="{{ still }}" hint-size="100%,420px"></dc-import>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ c.hasBody }}" hint-placeholder-val="{{ false }}">
+            <section id="sec-details" aria-labelledby="h-det" style="display:flex; flex-direction:column; gap:12px; scroll-margin-top:160px;">
+              <h2 id="h-det" style="margin:0; font-size:20px; font-weight:600;">Details</h2>
+              <sc-for list="{{ c.body }}" as="p" hint-placeholder-count="1"><p style="margin:0; font-size:16.5px; line-height:1.7;">{{ p }}</p></sc-for>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ c.hasGaps }}" hint-placeholder-val="{{ false }}">
+            <section aria-labelledby="h-gaps" style="display:flex; flex-direction:column; gap:8px; padding:14px 16px; border-radius:12px; border:1px dashed var(--border2);">
+              <h2 id="h-gaps" style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; color:var(--ink3); font-weight:500;">NOT YET DOCUMENTED</h2>
+              <sc-for list="{{ c.gaps }}" as="g" hint-placeholder-count="1"><p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink2);">{{ g }}</p></sc-for>
+            </section>
+          </sc-if>
+
+          <section id="sec-related" aria-labelledby="h-rel" style="display:flex; flex-direction:column; gap:10px; scroll-margin-top:160px;">
+            <h2 id="h-rel" style="margin:0; font-size:20px; font-weight:600;">Related</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <sc-for list="{{ c.related }}" as="r" hint-placeholder-count="3">
+                <a href="{{ r.href }}" style="display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 10px; border-radius:8px; border:1px {{ r.style }} var(--border2); font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);">{{ r.id }}</a>
+              </sc-for>
+            </div>
+            <sc-if value="{{ c.hasLessons }}" hint-placeholder-val="{{ false }}">
+              <p style="margin:0; font-size:14.5px; color:var(--ink2);">Learn it hands-on: <sc-for list="{{ c.lessons }}" as="l" hint-placeholder-count="1"><a href="{{ l.href }}" style="margin-right:12px;">{{ l.title }}</a></sc-for></p>
+            </sc-if>
+          </section>
+        </article>
+      </sc-if>
+
+      <sc-if value="{{ v.academy }}" hint-placeholder-val="{{ false }}">
+        <dc-import name="page-docs-academy" path="{{ path }}" still="{{ still }}" hint-size="100%,80vh"></dc-import>
+      </sc-if>
+
+      <sc-if value="{{ v.missing }}" hint-placeholder-val="{{ false }}">
+        <article style="padding:32px; border-radius:18px; border:1px solid var(--border); background:{{ contentBg }}; display:flex; flex-direction:column; gap:12px;">
+          <h1 style="margin:0; font-size:32px; font-weight:500;">No documentation at this path.</h1>
+          <p style="margin:0; font-size:16px; color:var(--ink2);">Try <a href="#/docs/cli">the command index</a> or search with {{ kbd }} K.</p>
+        </article>
+      </sc-if>
+    </main>
+
+    <sc-if value="{{ showToc }}" hint-placeholder-val="{{ false }}">
+      <nav aria-label="On this page" style="position:sticky; top:150px; display:flex; flex-direction:column; gap:2px; padding:12px; border-radius:14px; border:1px solid var(--border); background:{{ panelBg }};">
+        <p style="margin:0 0 6px 8px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">ON THIS PAGE</p>
+        <sc-for list="{{ toc }}" as="t" hint-placeholder-count="4">
+          <button type="button" onClick="{{ t.go }}" style="text-align:left; min-height:34px; padding:0 8px; border-radius:8px; border:0; background:transparent; color:var(--ink2); font:400 14px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="color:var(--ink); background:rgba(127,140,170,.1);">{{ t.label }}</button>
+        </sc-for>
+      </nav>
+    </sc-if>
+  </div>
+
+  <div ref="{{ labelsRef }}" aria-hidden="true" style="position:fixed; inset:0; pointer-events:none; z-index:20; display:{{ labelsDisplay }};">
+    <sc-for list="{{ nodeLabels }}" as="n" hint-placeholder-count="0">
+      <button type="button" tabindex="-1" ref="{{ n.ref }}" onClick="{{ n.go }}" style="position:absolute; left:0; top:0; transform:translate(-999px,-999px); pointer-events:auto; border:0; padding:2px 6px; border-radius:6px; background:rgba(var(--scrim),.72); color:{{ n.ink }}; font:{{ n.font }}; white-space:nowrap; cursor:pointer;">{{ n.label }}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ mapOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="3D command map" style="position:fixed; inset:0; z-index:19; display:flex; flex-direction:column; justify-content:space-between; padding:84px 12px 16px;">
+      <div aria-hidden="true" onPointerDown="{{ padDown }}" onPointerMove="{{ padMove }}" onPointerUp="{{ padUp }}" onPointerCancel="{{ padUp }}" style="position:absolute; inset:0; touch-action:none;"></div>
+      <span></span>
+      <button type="button" onClick="{{ closeMap }}" style="position:relative; align-self:center; min-height:52px; padding:0 28px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:600 16px 'Hanken Grotesk', sans-serif; cursor:pointer;">Close map</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ searchOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeSearchBg }}" style="position:fixed; inset:0; z-index:90; background:rgba(5,6,9,.7); display:flex; justify-content:center; align-items:flex-start; padding:clamp(60px, 12vh, 140px) 12px 20px;">
+      <div role="dialog" aria-modal="true" aria-label="Search documentation" onClick="{{ stop }}" style="width:100%; max-width:720px; max-height:76vh; display:flex; flex-direction:column; border-radius:18px; border:1px solid var(--border2); background:var(--surface); box-shadow:0 40px 100px rgba(0,0,0,.5); overflow:hidden;">
+        <div style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--border);">
+          <span aria-hidden="true" style="width:14px; height:14px; border-radius:50%; border:1.5px solid var(--accent);"></span>
+          <input ref="{{ searchRef }}" type="search" role="combobox" aria-expanded="true" aria-controls="docs-results" aria-activedescendant="{{ activeId }}" aria-autocomplete="list" value="{{ sq }}" onChange="{{ setSq }}" onKeyDown="{{ searchKey }}" placeholder="Search commands, flags, concepts, lessons" style="flex:1; min-height:44px; border:0; outline:none; background:transparent; color:var(--ink); font:400 17px 'Hanken Grotesk', sans-serif;">
+          <button type="button" onClick="{{ closeSearch }}" style="min-height:36px; padding:0 10px; border-radius:8px; border:1px solid var(--border2); background:transparent; color:var(--ink2); font:500 12px 'JetBrains Mono', monospace; cursor:pointer;">Esc</button>
+        </div>
+        <div id="docs-results" role="listbox" aria-label="Results" style="overflow:auto; padding:8px;">
+          <sc-for list="{{ results }}" as="g" hint-placeholder-count="0">
+            <div role="group" aria-label="{{ g.type }}" style="display:flex; flex-direction:column; gap:2px; margin-bottom:8px;">
+              <p style="margin:6px 10px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">{{ g.typeUpper }}</p>
+              <sc-for list="{{ g.items }}" as="r" hint-placeholder-count="0">
+                <a id="{{ r.domId }}" role="option" aria-selected="{{ r.active }}" href="{{ r.href }}" onClick="{{ r.go }}" style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; background:{{ r.bg }}; color:var(--ink);">
+                  <span style="flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;"><span style="font-family:{{ r.font }}; font-size:14.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ r.title }}</span><span style="font-size:13px; color:var(--ink2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ r.sub }}</span></span>
+                  <span style="flex:none; font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--ink3);">{{ r.engine }}</span>
+                  <span style="flex:none; font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.08em; padding:2px 6px; border-radius:5px; border:1px {{ r.chipStyle }} var(--border2); color:var(--ink2);">{{ r.status }}</span>
+                </a>
+              </sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}"><p style="margin:16px 12px; font-size:15px; color:var(--ink2);">No matches for “{{ sq }}”.</p></sc-if>
+        </div>
+        <p style="margin:0; padding:8px 14px; border-top:1px solid var(--border); font-size:12px; color:var(--ink3);">↑↓ to move · Enter to open · Esc to close · searched locally, no network</p>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const MAP_CENTER = [0, -220, 0];
+const GUIDES = [['install', 'Install'], ['quickstart', 'Quickstart'], ['sdk', 'Python SDK'], ['formats', 'Log formats'], ['output', 'Reading the output'], ['benchmarks', 'Benchmarks'], ['docker', 'Docker & warm daemon']];
+const safe = (s) => 'd-' + String(s).replace(/[^a-z0-9]+/gi, '-');
+
+class Component extends DCLogic {
+  rootRef = React.createRef(); searchRef = React.createRef(); stageRef = React.createRef(); labelsRef = React.createRef();
+  setClip(v) { if (v === this._clip) return; this._clip = v; dispatchEvent(new CustomEvent('ll-clip', { detail: v })); if (this.labelsRef.current) this.labelsRef.current.style.clipPath = v || ''; }
+  updateClip() {
+    const r = this.route(), stage = this.stageRef.current;
+    if (this.state.mapOpen || this.state.focus) { this.setClip(null); return; }
+    if (r.view === 'hub' && stage) {
+      const b = stage.getBoundingClientRect();
+      this.setClip(`inset(${Math.max(0, b.top).toFixed(0)}px ${Math.max(0, innerWidth - b.right).toFixed(0)}px ${Math.max(0, innerHeight - b.bottom).toFixed(0)}px ${Math.max(0, b.left).toFixed(0)}px round 18px)`);
+    } else if (r.view === 'hub') this.setClip('inset(50%)');
+    else this.setClip(null);
+  }
+  labelRefs = [];
+  ptrs = new Map();
+  state = { D: null, focus: false, vw: typeof innerWidth === 'number' ? innerWidth : 1280, searchOpen: false, sq: '', active: 0, exp: new Set(['g:guides', 'e:loglens', 'e:lensd', 'gr:loglens:analysis', 'gr:loglens:monitoring']), tf: null, mobileTree: false, mapOpen: false, mapQ: '', sel: null, b: {}, learned: new Set(), copied: '' };
+
+  componentDidMount() {
+    let f = null; try { f = localStorage.getItem('ll-docs-focus'); } catch (e) {}
+    const focus = f === null ? (matchMedia('(prefers-reduced-motion: reduce)').matches || innerWidth >= 3200) : f === '1';
+    this.setState({ focus }); dispatchEvent(new CustomEvent('ll-focus', { detail: focus }));
+    this.onResize = () => this.setState({ vw: innerWidth });
+    addEventListener('resize', this.onResize);
+    this.onKey = (e) => this.globalKey(e);
+    addEventListener('keydown', this.onKey);
+    this.onProgress = () => this.loadProgress();
+    addEventListener('ll-progress', this.onProgress); addEventListener('storage', this.onProgress);
+    this.onScroll = () => { this.scrollStations(); this.updateClip(); };
+    addEventListener('scroll', this.onScroll, { passive: true });
+    import('/docs-data.js').then((D) => {
+      this.labelRefs = [];
+      this.setState({ D }, () => { this.loadProgress(); this.withWorld((w) => this.bindWorld(w)); this.syncRoute(); });
+    });
+  }
+  componentWillUnmount() {
+    removeEventListener('resize', this.onResize); removeEventListener('keydown', this.onKey); removeEventListener('scroll', this.onScroll);
+    removeEventListener('ll-progress', this.onProgress); removeEventListener('storage', this.onProgress);
+    if (this._ww) removeEventListener('ll-world', this._ww);
+    if (this.offFrame) this.offFrame();
+    dispatchEvent(new CustomEvent('ll-focus', { detail: false }));
+    this.setClip(null);
+    const s = document.getElementById('ld-docs'); if (s) s.remove();
+    const w = window.__llWorld; if (w) { w.consState({ match: null, sel: null }); w.goTo('outro', { force: true }); }
+  }
+  componentDidUpdate() { if (this._path !== this.props.path && this.state.D) this.syncRoute(); }
+  withWorld(cb) { const w = window.__llWorld; if (w) cb(w); else { this._ww = (e) => cb(e.detail); addEventListener('ll-world', this._ww, { once: true }); } }
+  bindWorld(w) {
+    const D = this.state.D, lay = D.layout();
+    this.lay = lay;
+    w.defineConstellation({ center: MAP_CENTER, nodes: lay.nodes, edges: lay.edges });
+    w.defineCorridor(D.STAGES);
+    w.consState({ learned: this.state.learned, match: null });
+    if (this.offFrame) this.offFrame();
+    this.offFrame = w.onFrame(() => this.placeLabels(w));
+    this.applyCamera();
+  }
+  loadProgress() {
+    const D = this.state.D; if (!D) return;
+    let p = {}; try { p = JSON.parse(localStorage.getItem('ll-docs-progress') || '{}'); } catch (e) {}
+    const learned = new Set();
+    D.PATHS.forEach((pa) => pa.lessons.forEach((l) => { if (p[l.key]) l.teaches.forEach((t) => learned.add(t)); }));
+    this.setState({ learned });
+    const w = window.__llWorld; if (w) w.consState({ learned });
+  }
+  route() {
+    const p = (this.props.path || '/docs').replace(/\/$/, '');
+    const s = p.split('/').filter(Boolean).slice(1);
+    const D = this.state.D;
+    if (!s.length) return { view: 'hub' };
+    if (s[0] === 'pipeline') return { view: 'pipeline' };
+    if (s[0] === 'academy') return { view: 'academy' };
+    if (s[0] === 'cli' && !s[1]) return { view: 'cli', engine: 'loglens' };
+    if (s[0] === 'apex' && !s[1]) return { view: 'cli', engine: 'lensd' };
+    if ((s[0] === 'cli' || s[0] === 'apex') && s[1] && D) {
+      const eng = s[0] === 'cli' ? 'loglens' : 'lensd';
+      const c = D.COMMANDS.find((x) => x.engine === eng && x.slug === s[1]);
+      return c ? { view: 'cmd', cmd: c } : { view: 'missing' };
+    }
+    if (D && D.PAGES[s[0]] && !s[1]) return { view: 'page', key: s[0] };
+    return { view: 'missing' };
+  }
+  isNarrow() { return this.state.vw < 768; }
+  syncRoute() {
+    this._path = this.props.path;
+    const r = this.route(), D = this.state.D;
+    let title = 'LogLens AI Documentation — loglens CLI and lensd reference', desc = 'LogLens AI documentation: every loglens and lensd command as a navigable map, with a flag builder, recorded examples and a Focus mode for fast reading.';
+    let ld = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: title, publisher: { '@id': 'https://loglensai.com/#org' } };
+    if (r.view === 'cmd') { title = r.cmd.id + ' — LogLens AI Documentation'; desc = r.cmd.summary; ld = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: r.cmd.id, description: r.cmd.summary, proficiencyLevel: 'Expert', about: r.cmd.engine === 'loglens' ? 'LogLens AI Core CLI' : 'LogLens AI Apex lensd (preview)', publisher: { '@id': 'https://loglensai.com/#org' } }; }
+    if (r.view === 'page') { title = D.PAGES[r.key].title + ' — LogLens AI Documentation'; desc = D.PAGES[r.key].desc; ld.headline = D.PAGES[r.key].title; ld.description = desc; }
+    if (r.view === 'cli') { title = (r.engine === 'loglens' ? 'loglens CLI reference' : 'lensd Apex reference (preview)') + ' — LogLens AI Documentation'; }
+    if (r.view === 'pipeline') title = 'Pipeline view — LogLens AI Documentation';
+    if (r.view !== 'academy') {
+      document.title = title;
+      let m = document.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); } m.content = desc;
+      let s = document.getElementById('ld-docs'); if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-docs'; document.head.appendChild(s); }
+      const crumbs = [{ '@type': 'ListItem', position: 1, name: 'Docs', item: 'https://loglensai.com/docs' }];
+      if (r.view === 'cmd') crumbs.push({ '@type': 'ListItem', position: 2, name: r.cmd.id, item: 'https://loglensai.com' + r.cmd.href.slice(1) });
+      s.textContent = JSON.stringify([ld, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs }]);
+    }
+    if (r.view === 'cmd') {
+      const exp = new Set(this.state.exp); exp.add('e:' + r.cmd.engine); exp.add('gr:' + r.cmd.engine + ':' + r.cmd.group);
+      this.setState({ exp, tf: 'c:' + r.cmd.id });
+    }
+    if (r.view === 'hub') { let sel = null; try { sel = sessionStorage.getItem('ll-docs-sel'); sessionStorage.removeItem('ll-docs-sel'); } catch (e) {} if (sel) this.setState({ sel }); }
+    setTimeout(() => this.applyCamera(), 30);
+  }
+  applyCamera() {
+    const w = window.__llWorld, D = this.state.D; if (!w || !D || this.state.focus) return;
+    const r = this.route();
+    if (r.view === 'hub' || this.state.mapOpen) {
+      const sel = this.state.sel && w.consNode(this.state.sel);
+      w.consState({ sel: this.state.sel });
+      if (sel) w.flyTo({ pos: [sel[0] + 10, sel[1] + 8, sel[2] + 36], look: sel, fov: 42, cons: 1, shift: 0 });
+      else w.flyTo({ pos: [MAP_CENTER[0] + 6, MAP_CENTER[1] + 46, MAP_CENTER[2] + 172], look: [MAP_CENTER[0], MAP_CENTER[1] + 6, MAP_CENTER[2] - 8], fov: 48, cons: 1, shift: this.state.vw >= 1200 ? 0.1 : this.state.vw >= 768 ? 0.2 : 0 });
+    } else if (r.view === 'pipeline') { this.scrollStations(true); }
+    else if (r.view === 'cmd') { this.pushHighlight(); w.corridorView(null); }
+    else w.flyTo({ pos: [MAP_CENTER[0] - 120, MAP_CENTER[1] + 60, MAP_CENTER[2] + 200], look: MAP_CENTER, fov: 40, cons: 0.6 });
+  }
+  scrollStations(force) {
+    const w = window.__llWorld; if (!w || this.state.focus || this.route().view !== 'pipeline') return;
+    const els = document.querySelectorAll('[data-stage-i]'); let pick = 0;
+    els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 0.55) pick = +el.dataset.stageI; });
+    if (pick !== this._stage || force) { this._stage = pick; w.corridorView(pick); w.corridorHighlight([this.state.D.STAGES[pick].id], false); }
+  }
+  placeLabels(w) {
+    this.updateClip();
+    const show = !this.state.focus && (this.route().view === 'hub' && !this.isNarrow() || this.state.mapOpen);
+    if (!show || !this.lay) return;
+    const pts = w.consProject(), sel = this.state.sel, placed = [];
+    const pri = (p) => (p.kind === 'engine' ? 0 : p.id === sel ? 1 : p.kind === 'cmd' ? 2 + (1 - p.a) : 4);
+    const order = pts.map((p, i) => [p, i]).sort((a, b) => pri(a[0]) - pri(b[0]));
+    order.forEach(([p, i]) => {
+      const el = this.labelRefs[i] && this.labelRefs[i].current; if (!el) return;
+      let ok = p.visible && (p.kind !== 'flag' || p.a > 0.45) && p.a > 0.2;
+      const x = p.x + (p.kind === 'flag' ? 6 : 10), y = p.y - 10, wd = (el.textContent.length * (p.kind === 'engine' ? 9.5 : 7.4)) + 12, ht = 18;
+      if (ok && p.kind !== 'engine' && p.id !== sel) ok = !placed.some((r) => x < r[0] + r[2] && x + wd > r[0] && y < r[1] + r[3] && y + ht > r[1]);
+      if (ok) placed.push([x, y, wd, ht]);
+      el.style.transform = ok ? `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` : 'translate(-999px,-999px)';
+      el.style.opacity = Math.min(1, p.a * 1.3).toFixed(2);
+    });
+  }
+  pushHighlight() {
+    const w = window.__llWorld, r = this.route(); if (!w || r.view !== 'cmd') return;
+    const { bright, lanes } = this.flagEffect(r.cmd);
+    w.corridorHighlight(bright.length ? bright : r.cmd.stages, lanes);
+  }
+  bState(c) { const b = this.state.b[c.id]; if (b) return b; const on = {}; c.req.forEach((f) => { on[f] = true; }); return { on, vals: {}, arg: c.arg ? c.arg : '' }; }
+  setB(c, patch) { const cur = this.bState(c); this.setState({ b: { ...this.state.b, [c.id]: { ...cur, ...patch } } }, () => this.pushHighlight()); }
+  flagEffect(c) {
+    const D = this.state.D, b = this.bState(c), bright = new Set(); let lanes = !!c.lanes;
+    c.flags.forEach((f) => { if (b.on[f]) { D.FLAGS[f].stages.forEach((s) => bright.add(s)); if (D.FLAGS[f].lanes) lanes = true; } });
+    return { bright: [...bright], lanes };
+  }
+  compose(c) {
+    const D = this.state.D, b = this.bState(c);
+    const parts = [c.engine, c.sub];
+    const sourceOn = c.flags.some((f) => /--source/.test(D.FLAGS[f].name) && b.on[f]);
+    const isQuestion = c.sub === 'ask';
+    if (c.arg && (isQuestion || !sourceOn) && b.arg) parts.push(b.arg);
+    c.flags.forEach((f) => { if (b.on[f]) { const F = D.FLAGS[f]; parts.push(F.name + (F.value ? ' ' + (b.vals[f] ?? F.value) : '')); } });
+    return parts.join(' ');
+  }
+  setFocus(v) {
+    try { localStorage.setItem('ll-docs-focus', v ? '1' : '0'); } catch (e) {}
+    this.setState({ focus: v }, () => { if (!v) setTimeout(() => this.applyCamera(), 60); });
+    dispatchEvent(new CustomEvent('ll-focus', { detail: v }));
+  }
+  go(href) { location.hash = href.replace(/^#/, ''); }
+  globalKey(e) {
+    const t = e.target, typing = t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable);
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openSearch(); return; }
+    if (this.state.searchOpen) return;
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); this.setFocus(!this.state.focus); return; }
+    if (e.key === '/') { e.preventDefault(); this.openSearch(); return; }
+    if (e.key === 'Escape') {
+      if (this.state.mapOpen) { this.setState({ mapOpen: false }); return; }
+      const r = this.route();
+      if (r.view === 'cmd') { try { sessionStorage.setItem('ll-docs-sel', r.cmd.id); } catch (er) {} this.go('#/docs'); }
+    }
+  }
+  openSearch() { this.setState({ searchOpen: true, active: 0 }, () => setTimeout(() => this.searchRef.current && this.searchRef.current.focus(), 30)); }
+  searchResults() {
+    const D = this.state.D; if (!D) return [];
+    if (!this.index) this.index = D.searchIndex();
+    const q = this.state.sq.trim().toLowerCase();
+    if (!q) return this.index.filter((x) => x.type === 'Command').slice(0, 8);
+    const toks = q.split(/\s+/);
+    return this.index.filter((x) => toks.every((t) => x.text.includes(t))).map((x) => ({ x, s: (x.title.toLowerCase().startsWith(q) ? 0 : x.title.toLowerCase().includes(q) ? 1 : 2) + (x.status === 'preview' ? 0.5 : 0) })).sort((a, b) => a.s - b.s).slice(0, 30).map((o) => o.x);
+  }
+  treeModel() {
+    const D = this.state.D; if (!D) return [];
+    const st = this.state, r = this.route(), cur = r.view === 'cmd' ? r.cmd.id : null, items = [];
+    const push = (o) => items.push(o);
+    push({ id: 'g:guides', label: 'Guides', level: 1, exp: true });
+    if (st.exp.has('g:guides')) {
+      GUIDES.forEach(([k, l]) => push({ id: 'p:' + k, label: l, level: 2, href: '#/docs/' + k }));
+      push({ id: 'p:pipeline', label: 'Pipeline view', level: 2, href: '#/docs/pipeline' });
+      push({ id: 'p:academy', label: 'Docs Academy', level: 2, href: '#/docs/academy' });
+    }
+    ['loglens', 'lensd'].forEach((e) => {
+      push({ id: 'e:' + e, label: e, level: 1, exp: true, mono: true, chip: e === 'loglens' ? 'LIVE' : 'PREVIEW', href: e === 'loglens' ? '#/docs/cli' : '#/docs/apex' });
+      if (!st.exp.has('e:' + e)) return;
+      const cmds = D.COMMANDS.filter((c) => c.engine === e);
+      [...new Set(cmds.map((c) => c.group))].forEach((g) => {
+        push({ id: 'gr:' + e + ':' + g, label: D.GROUP_NAMES[g], level: 2, exp: true });
+        if (!st.exp.has('gr:' + e + ':' + g)) return;
+        cmds.filter((c) => c.group === g).forEach((c) => push({ id: 'c:' + c.id, label: c.sub, level: 3, href: c.href, mono: true, cmd: c, current: c.id === cur, learned: st.learned.has(c.id) }));
+      });
+    });
+    return items;
+  }
+  treeKey(e) {
+    const items = this.treeModel(), i = items.findIndex((x) => x.id === this.state.tf);
+    const cur = items[i] || items[0]; if (!cur) return;
+    const focusId = (id) => { this.setState({ tf: id }, () => { const el = document.getElementById(safe(id)); if (el) el.focus(); }); };
+    const exp = new Set(this.state.exp);
+    switch (e.key) {
+      case 'ArrowDown': e.preventDefault(); if (items[i + 1]) focusId(items[i + 1].id); break;
+      case 'ArrowUp': e.preventDefault(); if (i > 0) focusId(items[i - 1].id); break;
+      case 'Home': e.preventDefault(); focusId(items[0].id); break;
+      case 'End': e.preventDefault(); focusId(items[items.length - 1].id); break;
+      case 'ArrowRight': e.preventDefault(); if (cur.exp && !exp.has(cur.id)) { exp.add(cur.id); this.setState({ exp }); } else if (cur.exp && items[i + 1]) focusId(items[i + 1].id); break;
+      case 'ArrowLeft': e.preventDefault(); if (cur.exp && exp.has(cur.id)) { exp.delete(cur.id); this.setState({ exp }); } else { for (let j = i - 1; j >= 0; j--) if (items[j].level < cur.level) { focusId(items[j].id); break; } } break;
+      case 'Enter': case ' ': e.preventDefault(); this.activate(cur); break;
+      default:
+    }
+  }
+  activate(t) {
+    if (t.href && (!t.exp || t.level === 1 && t.href)) { if (t.exp && t.level === 1 && !this.state.exp.has(t.id)) { const exp = new Set(this.state.exp); exp.add(t.id); this.setState({ exp }); } this.go(t.href); return; }
+    if (t.exp) { const exp = new Set(this.state.exp); exp.has(t.id) ? exp.delete(t.id) : exp.add(t.id); this.setState({ exp }); }
+  }
+  renderVals() {
+    const st = this.state, D = st.D, r = this.route(), narrow = this.isNarrow(), wide = st.vw >= 1200, focus = st.focus;
+    const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const base = {
+      rootRef: this.rootRef, searchRef: this.searchRef, stageRef: this.stageRef, labelsRef: this.labelsRef, version: D ? D.VERSION : '', kbd: mac ? '⌘' : 'Ctrl', path: this.props.path,
+      still: focus, wrapBg: focus ? 'var(--bg)' : 'transparent',
+      panelBg: focus ? 'var(--bg)' : 'rgba(var(--scrim),.9)', contentBg: focus ? 'var(--bg)' : 'var(--surface)',
+      v: { [r.view]: true },
+      mapCur: r.view === 'hub' ? 'page' : undefined, pipeCur: r.view === 'pipeline' ? 'page' : undefined,
+      mapBg: r.view === 'hub' ? 'var(--accent)' : 'transparent', mapInk: r.view === 'hub' ? 'var(--on-accent)' : 'var(--ink2)',
+      pipeBg: r.view === 'pipeline' ? 'var(--accent)' : 'transparent', pipeInk: r.view === 'pipeline' ? 'var(--on-accent)' : 'var(--ink2)',
+      openSearch: () => this.openSearch(),
+      toggleFocus: () => this.setFocus(!focus), focusPressed: focus ? 'true' : 'false',
+      focusBorder: focus ? 'var(--ink)' : 'var(--border2)', focusBg: focus ? 'var(--ink)' : 'transparent', focusInk: focus ? 'var(--bg)' : 'var(--ink)', focusDot: focus ? 'currentColor' : 'transparent',
+      cols: wide ? '264px minmax(0, 1fr) 210px' : narrow ? 'minmax(0, 1fr)' : '248px minmax(0, 1fr)',
+      showTreeCol: !narrow || st.mobileTree, showTreeToggle: narrow,
+      toggleMobileTree: () => this.setState({ mobileTree: !st.mobileTree }), mobileTreeOpen: st.mobileTree ? 'true' : 'false', mobileTreeLabel: st.mobileTree ? 'Hide command tree' : 'Browse all commands',
+      canOpenMap: !focus && r.view === 'hub', openMap: () => this.setState({ mapOpen: true }, () => this.applyCamera()), mapOpen: st.mapOpen && !focus, closeMap: () => this.setState({ mapOpen: false }),
+      showMapStage: !focus && !narrow, wideBar: st.vw >= 1100,
+      rootKey: () => {},
+    };
+    if (!D) return { ...base, mapCount: '', learnedCount: 0, cmdCount: '', tree: [], starts: [], stations: [], nodeLabels: [], results: [], toc: [], showToc: false, labelsDisplay: 'none', page: { blocks: [] }, c: { ex: [], body: [], gaps: [], related: [], lessons: [] }, builder: [], strip: [], cliGroups: [], cliFlags: [], guideLinks: [] };
+
+    // tree
+    const tree = this.treeModel().map((t) => ({
+      domId: safe(t.id), level: t.level, label: t.label, expanded: t.exp ? (st.exp.has(t.id) ? 'true' : 'false') : undefined,
+      selected: t.current ? 'true' : 'false', tab: (st.tf || 'g:guides') === t.id ? '0' : '-1',
+      caret: t.exp ? (st.exp.has(t.id) ? '▾' : '▸') : '', indent: (4 + (t.level - 1) * 14) + 'px',
+      bg: t.current ? 'rgba(77,163,255,.16)' : 'transparent', ink: t.current ? 'var(--ink)' : t.level === 1 ? 'var(--ink)' : 'var(--ink2)',
+      size: t.level === 1 ? '14px' : '13.5px', weight: t.level < 3 ? 600 : 400, font: t.mono ? "'JetBrains Mono', monospace" : "'Hanken Grotesk', sans-serif",
+      learned: !!t.learned, chip: t.chip || '', chipStyle: t.chip === 'PREVIEW' ? 'dashed' : 'solid',
+      act: () => this.activate(t),
+      onFocus: () => { if (st.tf !== t.id) this.setState({ tf: t.id }); if (t.cmd && r.view === 'hub' && !focus) { this.setState({ sel: t.cmd.id }, () => this.applyCamera()); } },
+    }));
+
+    // hub
+    const cmdCount = D.COMMANDS.length;
+    const starts = [
+      { kicker: 'START', chip: 'LIVE', title: 'Install', sub: 'Script, pip, pipx, Docker — and offline.', href: '#/docs/install', style: 'solid' },
+      { kicker: '60 SECONDS', chip: 'LIVE', title: 'Quickstart', sub: 'From install to first incident.', href: '#/docs/quickstart', style: 'solid' },
+      { kicker: 'REFERENCE', chip: 'LIVE', title: 'loglens CLI', sub: D.COMMANDS.filter((c) => c.engine === 'loglens').length + ' commands, every flag.', href: '#/docs/cli', style: 'solid' },
+      { kicker: 'REFERENCE', chip: 'PREVIEW', title: 'lensd · Apex', sub: 'Engine, templates, the log store, incident engine.', href: '#/docs/apex', style: 'dashed' },
+      { kicker: 'HANDS-ON', chip: '6 PATHS', title: 'Docs Academy', sub: 'Guided paths that light up the map.', href: '#/docs/academy', style: 'solid' },
+      { kicker: 'BY DATA FLOW', chip: '8 STATIONS', title: 'Pipeline view', sub: 'Sources → … → forward.', href: '#/docs/pipeline', style: 'solid' },
+    ];
+    if (this.labelRefs.length !== this.lay?.nodes.length && this.lay) this.labelRefs = this.lay.nodes.map(() => React.createRef());
+    const nodeLabels = (this.lay ? this.lay.nodes : []).map((n, i) => {
+      const c = D.COMMANDS.find((x) => x.id === n.id);
+      return { ref: this.labelRefs[i], label: n.kind === 'cmd' ? n.id.split(' ').slice(1).join(' ') : n.kind === 'flag' ? n.label : n.id,
+        ink: n.layer === 'apex' ? '#9db6da' : '#E8ECF4', font: n.kind === 'engine' ? "600 15px 'JetBrains Mono', monospace" : n.kind === 'cmd' ? "500 12px 'JetBrains Mono', monospace" : "400 10.5px 'JetBrains Mono', monospace",
+        go: () => { if (c) this.go(c.href); else if (n.kind === 'flag') { const p = D.COMMANDS.find((x) => x.id === n.parent); if (p) this.go(p.href); } else this.go(n.id === 'loglens' ? '#/docs/cli' : '#/docs/apex'); } };
+    });
+    const labelsDisplay = !focus && ((r.view === 'hub' && !narrow) || st.mapOpen) ? 'block' : 'none';
+    const mapHits = (() => {
+      const q = st.mapQ.trim().toLowerCase(); if (!q) return null;
+      const m = {}; let n = 0;
+      D.COMMANDS.forEach((c) => { const hit = (c.id + ' ' + c.summary + ' ' + c.flags.map((f) => D.FLAGS[f].name).join(' ')).toLowerCase().includes(q); m[c.id] = hit ? 2 : 0; if (hit) n++; });
+      m.loglens = 1; m.lensd = 1; return { m, n };
+    })();
+
+    // pipeline
+    const stations = D.STAGES.map((s, i) => ({ ...s, i, n: i + 1, domId: 'stage-' + s.id, hid: 'h-stage-' + s.id, sub: s.sub || '', apex: !!s.apex, style: s.apex ? 'dashed' : 'solid', border: s.apex ? 'var(--border2)' : 'var(--border)',
+      cmds: D.COMMANDS.filter((c) => c.stages.includes(s.id)).slice(0, 14).map((c) => ({ id: c.id, href: c.href, preview: c.status === 'preview', style: c.status === 'preview' ? 'dashed' : 'solid' })) }));
+
+    // concept page
+    const pg = r.view === 'page' ? D.PAGES[r.key] : { title: '', desc: '', blocks: [] };
+    const copyFn = (key, text) => () => {
+      const clean = text.split('\n').map((l) => l.replace(/^\$\s+/, '')).join('\n').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+      try { navigator.clipboard.writeText(clean); } catch (e) {}
+      this.setState({ copied: key }); clearTimeout(this.ct); this.ct = setTimeout(() => this.setState({ copied: '' }), 1400);
+    };
+    const page = { ...pg, blocks: pg.blocks.map((b, i) => ({ ...b, domId: 'blk-' + i, hasCode: !!b.code, copy: copyFn('b' + i, b.code), copyAria: 'Copy: ' + b.code.split('\n')[0],
+      copyLabel: st.copied === 'b' + i ? 'Copied' : 'Copy', copyBorder: st.copied === 'b' + i ? '#4DA3FF' : '#3a4456', ringScale: st.copied === 'b' + i ? 1.3 : 0.5, ringOp: st.copied === 'b' + i ? 0.9 : 0 })) };
+
+    // cli hubs
+    const eng = r.engine || 'loglens';
+    const cliCmds = D.COMMANDS.filter((c) => c.engine === eng);
+    const cliGroups = [...new Set(cliCmds.map((c) => c.group))].map((g) => ({ title: D.GROUP_NAMES[g], chip: eng === 'loglens' ? 'LIVE' : 'PREVIEW', chipStyle: eng === 'loglens' ? 'solid' : 'dashed', cmds: cliCmds.filter((c) => c.group === g).map((c) => ({ id: c.id, href: c.href, summary: c.summary })) }));
+    const cliFlags = Object.entries(D.FLAGS).filter(([k]) => k.startsWith(eng + ':')).map(([, f]) => ({ name: f.name + (f.value ? ' ' + f.value : ''), desc: f.desc }));
+
+    // command page
+    let c = { ex: [], body: [], gaps: [], related: [], lessons: [] }, builder = [], strip = [], composed = '', stripNote = '';
+    if (r.view === 'cmd') {
+      const cm = r.cmd, b = this.bState(cm), eff = this.flagEffect(cm), bright = new Set(eff.bright), baseS = new Set(cm.stages);
+      const rel = D.EDGES.filter((e) => e.includes(cm.id)).map((e) => (e[0] === cm.id ? e[1] : e[0])).map((id) => D.COMMANDS.find((x) => x.id === id)).filter(Boolean);
+      const lessons = []; D.PATHS.forEach((p) => p.lessons.forEach((l) => { if (l.teaches.includes(cm.id)) lessons.push({ href: l.href, title: p.title + ' · ' + l.title }); }));
+      c = { ...cm, preview: cm.status === 'preview', engineLabel: cm.engine === 'loglens' ? 'loglens · open source' : 'lensd · Apex', statusLabel: cm.status === 'live' ? 'LIVE' : 'PREVIEW',
+        chipStyle: cm.status === 'live' ? 'solid' : 'dashed', chipBorder: cm.status === 'live' ? 'var(--accent)' : 'var(--border2)', chipDot: cm.status === 'live' ? 'var(--accent)' : 'transparent',
+        groupName: D.GROUP_NAMES[cm.group].toUpperCase(), hubHref: cm.engine === 'loglens' ? '#/docs/cli' : '#/docs/apex', hubName: cm.engine === 'loglens' ? 'loglens' : 'lensd (preview)',
+        barBorder: cm.status === 'live' ? 'var(--accent)' : 'var(--border2)', hasArg: !!cm.arg, noFlags: !cm.flags.length,
+        ex: cm.examples.map((e) => ({ cmd: e, lines: D.RECORDINGS[e] || null })), hasExamples: cm.examples.length > 0,
+        hasStore: !!cm.store, hasBody: cm.body.length > 0, hasGaps: cm.gaps.length > 0,
+        related: rel.map((x) => ({ id: x.id, href: x.href, style: x.status === 'preview' ? 'dashed' : 'solid' })), lessons, hasLessons: lessons.length > 0 };
+      builder = cm.flags.map((f) => {
+        const F = D.FLAGS[f], on = !!b.on[f], locked = cm.req.includes(f);
+        return { name: F.name, desc: F.desc, on: on ? 'true' : 'false', locked, lockedAria: locked ? 'true' : undefined, hasValue: !!F.value && on, value: b.vals[f] ?? F.value, valueAria: F.name + ' value',
+          border: on ? 'var(--accent)' : 'var(--border)', bg: on ? 'rgba(77,163,255,.07)' : 'transparent', swBorder: on ? 'var(--accent)' : 'var(--border2)', swBg: on ? 'rgba(77,163,255,.35)' : 'var(--surface)', knob: on ? '23px' : '3px',
+          toggle: () => { if (locked) return; this.setB(cm, { on: { ...b.on, [f]: !on } }); },
+          setValue: (e) => this.setB(cm, { vals: { ...b.vals, [f]: e.target.value } }) };
+      });
+      composed = this.compose(cm);
+      strip = D.STAGES.map((s, i) => { const lit = bright.has(s.id) ? 2 : baseS.has(s.id) ? 1 : 0; return { n: i + 1, name: s.name, style: s.apex ? 'dashed' : 'solid', border: lit === 2 ? 'var(--accent)' : lit ? 'var(--border2)' : 'var(--border)', bg: lit === 2 ? 'rgba(77,163,255,.22)' : lit ? 'rgba(127,140,170,.1)' : 'transparent', ink: lit ? 'var(--ink)' : 'var(--ink3)' }; });
+      stripNote = (eff.bright.length ? 'Your flags change: ' + eff.bright.map((s) => D.STAGES.find((x) => x.id === s).name).join(', ') + '.' : 'Toggle a flag to see which stage it changes.') + (eff.lanes ? ' Parallel lanes active.' : '') + (focus ? '' : ' The 3D corridor behind this page lights the same stages.');
+    }
+    const ck = 'composed';
+    const tocMap = { page: page.blocks.map((b) => ({ label: b.h, id: b.domId })), cmd: [['Build the command', 'sec-builder'], ['Examples', 'sec-examples', c.hasExamples], ['In the store', 'sec-store', c.hasStore], ['Details', 'sec-details', c.hasBody], ['Related', 'sec-related']].filter((x) => x[2] !== false).map(([label, id]) => ({ label, id })), pipeline: D.STAGES.map((s) => ({ label: s.name, id: 'stage-' + s.id })) };
+    const toc = (tocMap[r.view] || []).map((t) => ({ label: t.label, go: () => { const el = document.getElementById(t.id); if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 150, behavior: focus ? 'auto' : 'smooth' }); } }));
+
+    // search
+    const res = st.searchOpen ? this.searchResults() : [];
+    const flat = res;
+    const groups = ['Command', 'Flag', 'Concept', 'Lesson'].map((type) => ({ type, typeUpper: type.toUpperCase() + 'S', items: flat.map((x, i) => ({ x, i })).filter((o) => o.x.type === type).map(({ x, i }) => ({
+      domId: 'sr-' + i, href: x.href, title: x.title, sub: x.sub, engine: x.engine, status: x.status === 'live' ? 'LIVE' : 'PREVIEW', chipStyle: x.status === 'live' ? 'solid' : 'dashed',
+      font: x.type === 'Command' || x.type === 'Flag' ? "'JetBrains Mono', monospace" : "'Hanken Grotesk', sans-serif",
+      active: i === st.active ? 'true' : 'false', bg: i === st.active ? 'rgba(77,163,255,.14)' : 'transparent',
+      go: () => this.setState({ searchOpen: false, sq: '' }) })) })).filter((g) => g.items.length);
+    const ordered = []; groups.forEach((g) => g.items.forEach((it) => ordered.push(it)));
+
+    return {
+      ...base, tree, starts, stations, stationH: focus ? 'auto' : '78vh', nodeLabels, labelsDisplay, cmdCount, learnedCount: st.learned.size,
+      mapQ: st.mapQ, mapCount: mapHits ? mapHits.n + ' matching' : cmdCount + ' commands',
+      setMapQ: (e) => { const q = e.target.value; this.setState({ mapQ: q }, () => { const w = window.__llWorld; const h = (() => { const qq = q.trim().toLowerCase(); if (!qq) return null; const m = {}; D.COMMANDS.forEach((cc) => { m[cc.id] = (cc.id + ' ' + cc.summary + ' ' + cc.flags.map((f) => D.FLAGS[f].name).join(' ')).toLowerCase().includes(qq) ? 2 : 0; }); m.loglens = 1; m.lensd = 1; return m; })(); if (w) w.consState({ match: h }); }); },
+      padDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); this.ptrs.set(e.pointerId, [e.clientX, e.clientY]); },
+      padMove: (e) => { const p = this.ptrs.get(e.pointerId); if (!p) return; const w = window.__llWorld; if (this.ptrs.size === 2) { const [a, b2] = [...this.ptrs.values()]; const d0 = Math.hypot(a[0] - b2[0], a[1] - b2[1]); this.ptrs.set(e.pointerId, [e.clientX, e.clientY]); const [c1, d1] = [...this.ptrs.values()]; const dd = Math.hypot(c1[0] - d1[0], c1[1] - d1[1]); if (w && d0 > 0) w.zoomBy(d0 / dd); return; } this.ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (w) w.orbit(e.clientX - p[0], e.clientY - p[1]); },
+      padUp: (e) => this.ptrs.delete(e.pointerId),
+      padWheel: (e) => { if (!e.ctrlKey) return; e.preventDefault(); const w = window.__llWorld; if (w) w.zoomBy(e.deltaY > 0 ? 1.06 : 0.94); },
+      page, cliTitle: eng === 'loglens' ? 'loglens CLI reference' : 'lensd — Apex reference', cliLede: eng === 'loglens' ? 'Every open-source command. All of these run today. Each has its own page with a flag builder and examples.' : 'The Apex engine. Every command has its own page so that, when Apex ships, only the status chip changes.',
+      cliPreview: eng === 'lensd', cliGroups, cliFlags, cliFlagsShow: cliFlags.length > 0,
+      guideLinks: GUIDES.map(([k, l]) => ({ href: '#/docs/' + k, title: l })).concat([{ href: '#/docs/pipeline', title: 'Pipeline view' }, { href: '#/docs/academy', title: 'Docs Academy' }, { href: eng === 'loglens' ? '#/docs/apex' : '#/docs/cli', title: eng === 'loglens' ? 'lensd (preview)' : 'loglens CLI' }]),
+      c, builder, strip, stripNote, composed,
+      argVal: r.view === 'cmd' ? this.bState(r.cmd).arg : '', setArg: (e) => r.view === 'cmd' && this.setB(r.cmd, { arg: e.target.value }),
+      copyComposed: copyFn(ck, composed), compLabel: st.copied === ck ? 'Copied' : 'Copy', compBorder: st.copied === ck ? '#4DA3FF' : '#3a4456', compRing: st.copied === ck ? 1.3 : 0.5, compRingOp: st.copied === ck ? 0.9 : 0,
+      toc, showToc: wide && toc.length > 0,
+      searchOpen: st.searchOpen, sq: st.sq, results: groups, noResults: st.searchOpen && st.sq.trim() && !ordered.length, activeId: ordered[st.active] ? ordered[st.active].domId : undefined,
+      setSq: (e) => this.setState({ sq: e.target.value, active: 0 }),
+      searchKey: (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ active: Math.min(ordered.length - 1, st.active + 1) }); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState({ active: Math.max(0, st.active - 1) }); }
+        else if (e.key === 'Enter') { e.preventDefault(); const it = ordered[st.active]; if (it) { this.setState({ searchOpen: false, sq: '' }); this.go(it.href); } }
+        else if (e.key === 'Escape') { e.preventDefault(); this.setState({ searchOpen: false }); }
+      },
+      closeSearch: () => this.setState({ searchOpen: false }), closeSearchBg: () => this.setState({ searchOpen: false }), stop: (e) => e.stopPropagation(),
+      treeKey: (e) => this.treeKey(e),
+    };
+  }
+}
+</script>
+</body>
+</html>

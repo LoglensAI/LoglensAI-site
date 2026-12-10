@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex; flex-direction:column; gap:20px; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <sc-if value="{{ isHub }}" hint-placeholder-val="{{ true }}">
+    <section aria-labelledby="h-da" style="display:flex; flex-direction:column; gap:18px;">
+      <div style="display:flex; flex-direction:column; gap:10px; max-width:760px;">
+        <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Docs Academy · hands-on</p>
+        <h1 id="h-da" style="margin:0; font-weight:500; font-size:clamp(32px, 3.6vw, 56px); line-height:1.02; letter-spacing:-0.03em;">Learn the product by running it.</h1>
+        <p style="margin:0; font-size:17px; line-height:1.6; color:var(--ink2);">Six guided paths. Progress is saved on this device only, and every command you learn lights up on the constellation. For log analysis as a subject, see the <a href="#/academy">main Academy</a>.</p>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div aria-hidden="true" style="flex:1; max-width:360px; height:6px; border-radius:3px; background:var(--border);"><div style="height:100%; width:{{ pct }}; border-radius:3px; background:var(--accent);"></div></div>
+          <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink2);">{{ doneCount }} / {{ totalCount }} lessons</span>
+          <sc-if value="{{ anyDone }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ resetAll }}" style="min-height:36px; padding:0 12px; border-radius:8px; border:1px solid var(--border2); background:transparent; color:var(--ink2); font:500 13px 'Hanken Grotesk', sans-serif; cursor:pointer;">Reset progress</button></sc-if>
+        </div>
+      </div>
+      <ol style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:12px;">
+        <sc-for list="{{ paths }}" as="p" hint-placeholder-count="6">
+          <li style="display:flex; flex-direction:column; gap:12px; padding:20px; border-radius:16px; border:1px {{ p.style }} var(--border); background:var(--surface);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;"><span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">PATH {{ p.n }}</span><span style="font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.1em; padding:2px 7px; border-radius:5px; border:1px {{ p.style }} var(--border2); color:var(--ink2);">{{ p.chip }}</span></div>
+            <h2 style="margin:0; font-size:20px; font-weight:600;">{{ p.title }}</h2>
+            <p style="margin:0; font-size:14.5px; line-height:1.5; color:var(--ink2);">{{ p.blurb }}</p>
+            <ol style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:2px;">
+              <sc-for list="{{ p.lessons }}" as="l" hint-placeholder-count="4">
+                <li><a href="{{ l.href }}" style="display:flex; align-items:center; gap:10px; min-height:36px; padding:0 6px; border-radius:8px; color:var(--ink); font-size:14.5px;" style-hover="background:rgba(127,140,170,.1); color:var(--ink);"><span aria-hidden="true" style="flex:none; width:12px; height:12px; border-radius:50%; border:1.5px solid {{ l.ring }}; background:{{ l.fill }};"></span><span style="flex:1;">{{ l.title }}</span><span style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink3);">{{ l.state }}</span></a></li>
+              </sc-for>
+            </ol>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isLesson }}" hint-placeholder-val="{{ false }}">
+    <article aria-labelledby="h-ls" style="padding:clamp(18px, 2.6vw, 36px); border-radius:18px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:22px;">
+      <nav aria-label="Breadcrumb" style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/docs" style="color:var(--ink3);">Docs</a><span>/</span><a href="#/docs/academy" style="color:var(--ink3);">Academy</a><span>/</span><span style="color:var(--ink2);">{{ P.title }}</span></nav>
+      <div style="display:flex; gap:4px;" aria-label="{{ stepAria }}">
+        <sc-for list="{{ dots }}" as="d" hint-placeholder-count="5"><a href="{{ d.href }}" aria-label="{{ d.aria }}" aria-current="{{ d.current }}" style="flex:1; height:6px; border-radius:3px; background:{{ d.bg }};"></a></sc-for>
+      </div>
+      <sc-if value="{{ isPreview }}" hint-placeholder-val="{{ false }}">
+        <p role="note" style="margin:0; padding:14px 16px; border-radius:12px; border:1px dashed var(--border2); background:var(--bg); font-size:15.5px; line-height:1.55;"><strong style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; margin-right:8px;">PREVIEW</strong>These commands are documented ahead of general availability; Apex is in testing. This lesson teaches the model, not a workflow you can run today.</p>
+      </sc-if>
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; color:var(--ink3);">PATH {{ P.n }} · LESSON {{ Ls.n }} OF {{ P.count }}</p>
+      <h1 id="h-ls" style="margin:0; font-weight:500; font-size:clamp(30px, 3.2vw, 46px); line-height:1.05; letter-spacing:-0.025em;">{{ Ls.title }}</h1>
+      <div style="padding:14px 16px; border-radius:12px; border:1.5px solid var(--accent); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--accent);">OBJECTIVE</span><span style="font-size:17px; line-height:1.5;">{{ Ls.objective }}</span></div>
+      <sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}"><p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink2); padding:10px 12px; border-radius:10px; border:1px dashed var(--border2);">{{ Ls.note }}</p></sc-if>
+      <sc-if value="{{ hasCmds }}" hint-placeholder-val="{{ false }}">
+        <section style="display:flex; flex-direction:column; gap:10px;">
+          <h2 style="margin:0; font-size:20px; font-weight:600;">Run</h2>
+          <sc-for list="{{ cmds }}" as="c" hint-placeholder-count="1"><dc-import name="docs-terminal" cmd="{{ c.cmd }}" lines="{{ c.lines }}" still="{{ still }}" hint-size="100%,110px"></dc-import></sc-for>
+        </section>
+      </sc-if>
+      <sc-if value="{{ hasExpected }}" hint-placeholder-val="{{ false }}">
+        <section style="display:flex; flex-direction:column; gap:8px;"><h2 style="margin:0; font-size:20px; font-weight:600;">What you should see</h2><p style="margin:0; font-size:16.5px; line-height:1.65;">{{ Ls.expected }}</p></section>
+      </sc-if>
+      <section style="display:flex; flex-direction:column; gap:10px;">
+        <h2 style="margin:0; font-size:20px; font-weight:600;">Your command line so far</h2>
+        <pre style="margin:0; padding:14px 16px; border-radius:12px; border:1px solid var(--border2); background:#07090d; color:#A9B1C3; font-family:'JetBrains Mono', monospace; font-size:13px; line-height:1.7; overflow-x:auto; white-space:pre;"><sc-for list="{{ history }}" as="h" hint-placeholder-count="2"><span style="display:block; color:{{ h.ink }};">$ {{ h.t }}</span></sc-for></pre>
+      </section>
+      <section style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:12px; background:var(--bg); border:1px solid var(--border);">
+        <h2 style="margin:0; font-size:17px; font-weight:600;">You should now be able to</h2>
+        <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px;">
+          <sc-for list="{{ Ls.outcomes }}" as="o" hint-placeholder-count="2"><li style="display:flex; gap:10px; font-size:16px; line-height:1.5;"><span aria-hidden="true" style="flex:none; margin-top:6px; width:10px; height:10px; border-radius:50%; border:1.5px solid var(--accent);"></span>{{ o }}</li></sc-for>
+        </ul>
+        <button type="button" onClick="{{ toggleDone }}" aria-pressed="{{ donePressed }}" style="align-self:flex-start; min-height:48px; padding:0 20px; border-radius:999px; border:1.5px solid var(--accent); background:{{ doneBg }}; color:{{ doneInk }}; font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ doneLabel }}</button>
+        <sc-if value="{{ teachesAny }}" hint-placeholder-val="{{ false }}"><p style="margin:0; font-size:13.5px; color:var(--ink3);">Lights up on the map: {{ teachesList }}</p></sc-if>
+      </section>
+      <nav aria-label="Lesson navigation" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+        <a href="{{ prev.href }}" style="display:flex; flex-direction:column; gap:4px; padding:14px; border-radius:12px; border:1px solid var(--border); color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink3);">← Previous</span><span style="font-weight:600;">{{ prev.title }}</span></a>
+        <a href="{{ next.href }}" style="display:flex; flex-direction:column; gap:4px; padding:14px; border-radius:12px; border:1px solid var(--border); color:var(--ink); text-align:right;" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink3);">Next →</span><span style="font-weight:600;">{{ next.title }}</span></a>
+      </nav>
+    </article>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { D: null, prog: {} };
+  componentDidMount() {
+    this.read();
+    import('/docs-data.js').then((D) => this.setState({ D }, () => this.meta()));
+  }
+  componentDidUpdate() { if (this._p !== this.props.path) this.meta(); }
+  componentWillUnmount() { const s = document.getElementById('ld-academy'); if (s) s.remove(); }
+  read() { let p = {}; try { p = JSON.parse(localStorage.getItem('ll-docs-progress') || '{}'); } catch (e) {} this.setState({ prog: p }); }
+  save(p) { try { localStorage.setItem('ll-docs-progress', JSON.stringify(p)); } catch (e) {} this.setState({ prog: p }); dispatchEvent(new CustomEvent('ll-progress')); }
+  loc() {
+    const D = this.state.D; if (!D) return {};
+    const s = (this.props.path || '').split('/').filter(Boolean);
+    const P = D.PATHS.find((p) => p.slug === s[2]);
+    const L = P && P.lessons.find((l) => l.slug === s[3]);
+    return { P, L };
+  }
+  meta() {
+    this._p = this.props.path; const { P, L } = this.loc(); if (!this.state.D) return;
+    const t = L ? L.title + ' — Docs Academy · LogLens AI' : 'Docs Academy — LogLens AI Documentation';
+    document.title = t;
+    let m = document.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); }
+    m.content = L ? L.objective + ' A hands-on LogLens AI lesson.' : 'Guided, hands-on paths for the LogLens AI CLI and the Apex engine, with saved progress.';
+    let s = document.getElementById('ld-academy'); if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-academy'; document.head.appendChild(s); }
+    s.textContent = JSON.stringify(L ? { '@context': 'https://schema.org', '@type': 'Article', headline: L.title, description: L.objective, author: { '@id': 'https://loglensai.com/about/paras-rajput#person' }, publisher: { '@id': 'https://loglensai.com/#org' }, isPartOf: P.title } : { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Docs Academy' });
+  }
+  renderVals() {
+    const D = this.state.D, prog = this.state.prog;
+    if (!D) return { doneCount: 0, totalCount: '', pct: '0%', isHub: true, isLesson: false, paths: [], dots: [], cmds: [], history: [], Ls: { outcomes: [] }, P: {}, prev: {}, next: {} };
+    const { P, L } = this.loc();
+    const all = []; D.PATHS.forEach((p) => p.lessons.forEach((l) => all.push(l)));
+    const doneCount = all.filter((l) => prog[l.key]).length;
+    const base = { isHub: !L, isLesson: !!L, still: !!this.props.still, doneCount, totalCount: all.length, pct: (doneCount / all.length * 100).toFixed(1) + '%', anyDone: doneCount > 0, resetAll: () => this.save({}) };
+    const paths = D.PATHS.map((p, i) => ({ n: i + 1, title: p.title, blurb: p.blurb, chip: p.status === 'live' ? 'LIVE' : 'PREVIEW', style: p.status === 'live' ? 'solid' : 'dashed',
+      lessons: p.lessons.map((l) => ({ href: l.href, title: l.title, ring: prog[l.key] ? 'var(--accent)' : 'var(--border2)', fill: prog[l.key] ? 'var(--accent)' : 'transparent', state: prog[l.key] ? 'done' : '' })) }));
+    if (!L) return { ...base, paths, dots: [], cmds: [], history: [], Ls: { outcomes: [] }, P: {}, prev: {}, next: {} };
+    const idx = all.indexOf(L), pv = all[(idx - 1 + all.length) % all.length], nx = all[(idx + 1) % all.length];
+    const history = [];
+    P.lessons.slice(0, L.n).forEach((l) => l.commands.forEach((c) => history.push({ t: c.split('\n')[0], ink: l === L ? '#E8ECF4' : '#8A93A6' })));
+    const done = !!prog[L.key];
+    return {
+      ...base, paths,
+      P: { title: P.title, n: D.PATHS.indexOf(P) + 1, count: P.lessons.length }, Ls: L, isPreview: P.status === 'preview', hasNote: !!L.note,
+      stepAria: 'Lesson ' + L.n + ' of ' + P.lessons.length,
+      dots: P.lessons.map((l) => ({ href: l.href, aria: l.title, current: l === L ? 'step' : undefined, bg: l === L ? 'var(--accent)' : prog[l.key] ? 'rgba(77,163,255,.5)' : 'var(--border)' })),
+      cmds: L.commands.map((c) => ({ cmd: c, lines: D.RECORDINGS[c] || null })), hasCmds: L.commands.length > 0, hasExpected: !!L.expected,
+      history: history.length ? history : [{ t: '# commands from this path collect here', ink: '#8A93A6' }],
+      toggleDone: () => this.save({ ...prog, [L.key]: !done }), donePressed: done ? 'true' : 'false',
+      doneBg: done ? 'var(--accent)' : 'transparent', doneInk: done ? 'var(--on-accent)' : 'var(--ink)', doneLabel: done ? 'Completed ✓' : 'Mark lesson complete',
+      teachesAny: L.teaches.length > 0, teachesList: L.teaches.join(' · '),
+      prev: { href: pv.href, title: pv.title }, next: { href: nx.href, title: nx.title },
+    };
+  }
+}
+</script>
+</body>
+</html>

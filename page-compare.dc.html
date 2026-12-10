@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="Compare LogLens AI with Datadog, Splunk, Grafana Loki, Elastic, Prometheus and CloudWatch. Keep your vendor and send it less, or run LogLens AI on its own.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is LogLens AI a replacement for my observability vendor?","acceptedAnswer":{"@type":"Answer","text":"No. LogLens AI sits in front of the vendor you already run and sends it less. It also works on its own if you have no vendor."}},{"@type":"Question","name":"Does LogLens AI send my logs anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. It runs on your machines and makes no runtime network calls. Forwarding to a vendor happens only if you configure it."}}]}</script>
+</helmet>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <section data-station="compare" aria-labelledby="h-cmp" style="position:relative; min-height:90svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 48px; display:flex; flex-direction:column; justify-content:center; gap:28px;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+    <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI · Compare</p>
+    <h1 id="h-cmp" style="margin:0; font-weight:500; font-size:clamp(38px, 5.2vw, 88px); line-height:1; letter-spacing:-0.035em; max-width:15ch; text-wrap:balance;">Not instead of. In front of.</h1>
+    <p style="margin:0; max-width:620px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2); text-wrap:pretty;">LogLens AI reduces your observability bill; it does not replace your vendor. These pages explain, honestly, how it fits alongside each tool — and what it does if you run nothing else at all.</p>
+    <div role="group" aria-label="Your situation" style="display:inline-flex; flex-wrap:wrap; align-self:flex-start; gap:4px; padding:4px; border-radius:999px; border:1px solid var(--border); background:var(--surface);">
+      <button type="button" onClick="{{ setKeep }}" aria-pressed="{{ keepPressed }}" style="min-height:44px; padding:0 18px; border-radius:999px; border:0; cursor:pointer; font:600 14.5px 'Hanken Grotesk', sans-serif; background:{{ keepBg }}; color:{{ keepInk }};">I already run a vendor</button>
+      <button type="button" onClick="{{ setAlone }}" aria-pressed="{{ alonePressed }}" style="min-height:44px; padding:0 18px; border-radius:999px; border:0; cursor:pointer; font:600 14.5px 'Hanken Grotesk', sans-serif; background:{{ aloneBg }}; color:{{ aloneInk }};">I run nothing yet</button>
+    </div>
+    <p aria-live="polite" style="margin:0; max-width:620px; font-size:16.5px; line-height:1.6; color:var(--ink);">{{ modeText }}</p>
+  </section>
+
+  <section data-station="compare" aria-labelledby="h-vendors" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:24px clamp(20px, 5vw, 72px) 80px;">
+    <h2 id="h-vendors" style="margin:0 0 20px; font-size:14px; font-family:'JetBrains Mono', monospace; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink3); font-weight:500;">Comparison guides</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap:14px;">
+      <sc-for list="{{ vendors }}" as="v" hint-placeholder-count="6">
+        <a data-tilt="" href="{{ v.href }}" style="position:relative; display:flex; flex-direction:column; gap:12px; padding:24px; border-radius:18px; border:1px solid var(--border); background:rgba(var(--scrim),.9); color:var(--ink); min-height:180px; box-sizing:border-box;" style-hover="border-color:var(--accent); color:var(--ink); transform:translateY(-3px);">
+          <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">{{ v.kind }}</span>
+          <span style="font-size:24px; font-weight:600; letter-spacing:-0.015em;">LogLens AI and {{ v.name }}</span>
+          <span style="font-size:15.5px; line-height:1.55; color:var(--ink2);">{{ v.line }}</span>
+          <span style="margin-top:auto; font-weight:600; color:var(--accent);">Read the guide →</span>
+        </a>
+      </sc-for>
+    </div>
+    <p style="margin:24px 0 0; font-size:14px; line-height:1.6; color:var(--ink3); max-width:760px;">Product names belong to their owners and are used only to describe compatibility. No partnership, endorsement or customer relationship is implied.</p>
+  </section>
+
+  <section data-station="outro" aria-labelledby="h-table" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:40px clamp(20px, 5vw, 72px) 140px;">
+    <h2 id="h-table" style="margin:0 0 20px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">The properties that differ</h2>
+    <div style="overflow-x:auto; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.92);">
+      <table style="width:100%; min-width:640px; border-collapse:collapse; font-size:15px;">
+        <thead><tr style="text-align:left; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink3);"><th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Property</th><th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">LogLens AI</th><th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Typical hosted platform</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ props }}" as="r" hint-placeholder-count="5">
+            <tr><th scope="row" style="padding:14px 20px; border-bottom:1px solid var(--border); text-align:left; font-weight:500;">{{ r.k }}</th><td style="padding:14px 20px; border-bottom:1px solid var(--border);">{{ r.a }}</td><td style="padding:14px 20px; border-bottom:1px solid var(--border); color:var(--ink2);">{{ r.b }}</td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:16px 0 0; font-size:14px; color:var(--ink3);">General characteristics of hosted platforms; check each vendor's current documentation. <a href="#/audit">Get a free log-cost audit</a> for your own numbers.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const VENDORS = [
+  ['datadog', 'Datadog', 'Hosted platform', 'Keep Datadog for dashboards and APM. Send it the lines that matter instead of every line.'],
+  ['splunk', 'Splunk', 'Indexing platform', 'Reduce what Splunk ingests while the complete record stays on your own disk.'],
+  ['grafana-loki', 'Grafana Loki', 'Self-hosted store', 'Loki stores and queries. LogLens AI detects, groups and explains — they pair well.'],
+  ['elastic', 'Elastic', 'Search platform', 'Keep Elastic for search. Add deterministic detection in front of it.'],
+  ['prometheus', 'Prometheus', 'Metrics', 'Metrics tell you something is wrong. Logs tell you why. LogLens AI reads the logs.'],
+  ['cloudwatch', 'CloudWatch', 'Cloud provider logs', 'Detect on-host before logs ever reach a metered cloud pipeline.'],
+];
+class Component extends DCLogic {
+  state = { alone: false };
+  renderVals() {
+    const a = this.state.alone;
+    return {
+      setKeep: () => this.setState({ alone: false }), setAlone: () => this.setState({ alone: true }),
+      keepPressed: a ? 'false' : 'true', alonePressed: a ? 'true' : 'false',
+      keepBg: a ? 'transparent' : 'var(--accent)', keepInk: a ? 'var(--ink2)' : 'var(--on-accent)',
+      aloneBg: a ? 'var(--accent)' : 'transparent', aloneInk: a ? 'var(--on-accent)' : 'var(--ink2)',
+      modeText: a
+        ? 'Then LogLens AI is your whole stack for logs: detection, incidents and investigation on your own machines, with no vendor required. Start with Core — it is free.'
+        : 'Keep it. Apex sits in front of your vendor and forwards a fraction of the volume, keeps the complete record locally, and audits what it held back and why.',
+      vendors: VENDORS.map(([s, name, kind, line]) => ({ href: '#/compare/' + s, name, kind, line })),
+      props: [
+        { k: 'Where detection runs', a: 'On your machines', b: 'In the vendor cloud' },
+        { k: 'Works air-gapped', a: 'Yes — offline install, offline licence', b: 'Usually not' },
+        { k: 'Repeatable results', a: 'Deterministic: same logs, same answer', b: 'ML features may vary between runs' },
+        { k: 'Language model', a: 'Optional, local, explanation only', b: 'Varies; often hosted' },
+        { k: 'Acts on its own', a: 'Never. Drafts only; a human approves', b: 'Varies' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

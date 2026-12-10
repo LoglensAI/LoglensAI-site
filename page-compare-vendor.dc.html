@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <section data-station="hwVendor" aria-labelledby="h-v" style="position:relative; min-height:92svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 48px; display:flex; flex-direction:column; justify-content:center; gap:26px;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+    <nav aria-label="Breadcrumb" style="font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/" style="color:var(--ink3);">Home</a><span>/</span><a href="#/compare" style="color:var(--ink3);">Compare</a><span>/</span><span style="color:var(--ink);">{{ v.name }}</span></nav>
+    <h1 id="h-v" style="margin:0; font-weight:500; font-size:clamp(36px, 4.8vw, 80px); line-height:1.02; letter-spacing:-0.035em; max-width:18ch; text-wrap:balance;">{{ v.h1 }}</h1>
+    <p style="margin:0; max-width:640px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2); text-wrap:pretty;">{{ v.lede }}</p>
+    <div style="display:flex; flex-wrap:wrap; gap:12px;">
+      <a href="#/audit" style="display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Free log-cost audit</a>
+      <a href="#/open-source" style="display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600; background:rgba(var(--scrim),.6);" style-hover="border-color:var(--accent); color:var(--ink);">Try Core free</a>
+    </div>
+  </section>
+
+  <section data-station="vendor" aria-labelledby="h-fit" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:80px clamp(20px, 5vw, 72px); display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap:16px;">
+    <h2 id="h-fit" style="grid-column:1 / -1; margin:0 0 8px; font-weight:500; font-size:clamp(28px, 3.2vw, 48px); letter-spacing:-0.025em;">Two ways to run it</h2>
+    <article data-tilt="" data-rise="" style="padding:28px; border-radius:18px; border:1px solid var(--accent); background:rgba(var(--scrim),.92); display:flex; flex-direction:column; gap:14px;">
+      <span style="font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent);">KEEP {{ v.upper }} · SEND IT LESS</span>
+      <h3 style="margin:0; font-size:22px; font-weight:600;">LogLens AI in front of {{ v.name }}</h3>
+      <p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">{{ v.front }}</p>
+    </article>
+    <article data-tilt="" data-rise="" style="padding:28px; border-radius:18px; border:1px solid var(--border); background:rgba(var(--scrim),.9); display:flex; flex-direction:column; gap:14px;">
+      <span style="font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; color:var(--ink3);">OR ON ITS OWN</span>
+      <h3 style="margin:0; font-size:22px; font-weight:600;">LogLens AI without a vendor</h3>
+      <p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">{{ v.alone }}</p>
+    </article>
+  </section>
+
+  <section data-station="outro" aria-labelledby="h-diff" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:40px clamp(20px, 5vw, 72px) 60px;">
+    <h2 id="h-diff" style="margin:0 0 20px; font-weight:500; font-size:clamp(28px, 3.2vw, 48px); letter-spacing:-0.025em;">Side by side</h2>
+    <div style="overflow-x:auto; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.92);">
+      <table style="width:100%; min-width:640px; border-collapse:collapse; font-size:15px;">
+        <thead><tr style="text-align:left; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink3);"><th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;"></th><th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">LogLens AI</th><th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">{{ v.name }}</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ v.rows }}" as="r" hint-placeholder-count="5">
+            <tr><th scope="row" style="padding:14px 20px; border-bottom:1px solid var(--border); text-align:left; font-weight:500;">{{ r.k }}</th><td style="padding:14px 20px; border-bottom:1px solid var(--border);">{{ r.a }}</td><td style="padding:14px 20px; border-bottom:1px solid var(--border); color:var(--ink2);">{{ r.b }}</td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:14px 0 0; font-size:14px; line-height:1.6; color:var(--ink3);">{{ v.name }} is a trademark of its owner, used here only to describe compatibility. Its column summarises publicly documented characteristics; check the vendor's current documentation. No partnership or endorsement is implied.</p>
+  </section>
+
+  <section aria-labelledby="h-vfaq" style="box-sizing:border-box; max-width:960px; margin:0 auto; padding:40px clamp(20px, 5vw, 72px) 140px; display:flex; flex-direction:column; gap:14px;">
+    <h2 id="h-vfaq" style="margin:0 0 8px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">Questions</h2>
+    <sc-for list="{{ v.faq }}" as="f" hint-placeholder-count="3">
+      <details style="border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.9); padding:0 20px;">
+        <summary style="min-height:60px; display:flex; align-items:center; cursor:pointer; font-size:17px; font-weight:600;">{{ f.q }}</summary>
+        <p style="margin:0 0 20px; font-size:16px; line-height:1.6; color:var(--ink2);">{{ f.a }}</p>
+      </details>
+    </sc-for>
+    <p style="margin:12px 0 0; font-size:15px; color:var(--ink2);">More: <a href="#/compare">all comparisons</a> · <a href="#/academy/observability-bill-grows-faster-than-traffic">Why your observability bill outgrows your traffic</a> · <a href="#/about">About the founder</a></p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const BASE_ROWS = (name, where) => [
+  { k: 'Role', a: 'Detects, groups and explains incidents on your machines', b: where },
+  { k: 'Where data is processed', a: 'Locally, inside your boundary', b: 'Per ' + name + ' deployment model' },
+  { k: 'Air-gapped operation', a: 'Yes — offline install and licence', b: 'Check vendor documentation' },
+  { k: 'Detection method', a: 'Deterministic, replayable', b: 'Per product' },
+  { k: 'Relationship', a: 'Sits in front of ' + name + ', or runs alone', b: 'Keeps its role in your stack' },
+];
+const V = {
+  datadog: { name: 'Datadog', h1: 'Looking for a self-hosted Datadog alternative? Keep Datadog — send it less.',
+    lede: 'Most teams searching for a self-hosted Datadog alternative want two things: a smaller bill and logs that stay on their own machines. LogLens AI gives you both without ripping anything out.',
+    front: 'Apex reads every log line locally, detects and groups incidents, and forwards only a fraction of the volume to Datadog. Your dashboards, APM and on-call routing keep working. The complete record stays in the Apex log store on your disk, and an independent audit shows what was sent, what was held back, and why. [Reduction on your workload: measured in your free audit — no published figure yet.]',
+    alone: 'If you are evaluating log monitoring for the first time, or work in an environment where a hosted platform is not allowed, LogLens AI Core is a complete open-source option: detection, incident grouping and plain-language explanation, running fully offline.',
+    where: 'Hosted observability: dashboards, APM, log management',
+    faq: [['Do I have to leave Datadog?', 'No. LogLens AI is designed to sit in front of Datadog and reduce what it ingests. Nothing about your Datadog setup has to change.'], ['Will I lose logs by sending less?', 'No. Apex keeps the complete record in its own local store, so every line remains searchable on your disk.'], ['Is there an open-source alternative to Datadog logs?', 'For detection and investigation, LogLens AI Core is MIT-licensed and runs offline. It focuses on finding and explaining incidents rather than dashboards.']] },
+  splunk: { name: 'Splunk', h1: 'Reduce Splunk ingest cost without leaving Splunk.', lede: 'LogLens AI sits in front of Splunk, keeps the full record locally and forwards a fraction.', front: 'Apex detects and groups incidents on-host and sends Splunk the lines that matter. Searches and dashboards keep working on what arrives; everything else stays in the local store with an audit of what was held back.', alone: 'Where Splunk is not an option, Core provides detection, incidents and explanation offline.', where: 'Indexing and search platform',
+    faq: [['Do I have to migrate off Splunk?', 'No. LogLens AI reduces ingest in front of Splunk; it does not replace it.'], ['Where does the rest of the data go?', 'It stays in the Apex log store on your own disk.']] },
+  'grafana-loki': { name: 'Grafana Loki', h1: 'A self-hosted companion to Grafana Loki.', lede: 'Loki stores and queries logs. LogLens AI detects, groups and explains them. They work side by side.', front: 'Run LogLens AI next to Loki to turn raw streams into a handful of explained incidents, and forward less volume where storage cost matters.', alone: 'Without Loki, LogLens AI still detects and explains incidents directly from files and streams.', where: 'Self-hosted log storage and query',
+    faq: [['Is LogLens AI a Grafana Loki alternative?', 'It complements Loki rather than replacing it: Loki stores and queries, LogLens AI detects and explains.']] },
+  elastic: { name: 'Elastic', h1: 'Deterministic detection in front of Elastic.', lede: 'Keep Elastic for search. Add incidents you can replay.', front: 'Apex detects on-host and forwards a fraction to Elastic, keeping the complete record locally.', alone: 'Core runs detection and explanation without any search cluster.', where: 'Search and analytics platform',
+    faq: [['Does this replace Elasticsearch?', 'No. It sits in front of Elastic and sends it less.']] },
+  prometheus: { name: 'Prometheus', h1: 'Prometheus vs log-based monitoring: use both.', lede: 'Metrics tell you that something is wrong. Logs tell you why. LogLens AI reads the logs.', front: 'Keep Prometheus for metrics and alerting. LogLens AI adds incident detection and explanation from logs, which metrics alone cannot provide.', alone: 'Without a metrics stack, LogLens AI still detects silence, crashes, spikes and numeric degradation directly from logs.', where: 'Metrics collection and alerting',
+    faq: [['Should I choose Prometheus or log-based monitoring?', 'Both. They answer different questions; LogLens AI handles the log side.']] },
+  cloudwatch: { name: 'CloudWatch', h1: 'Detect before logs reach a metered pipeline.', lede: 'LogLens AI runs on your hosts and forwards less to CloudWatch.', front: 'Apex detects and groups incidents locally and forwards a fraction to CloudWatch, keeping the full record on your disk.', alone: 'Core runs detection on any host, cloud or not, with no account required.', where: 'Cloud-provider log service',
+    faq: [['Do I need to leave CloudWatch?', 'No. LogLens AI sends it less.']] },
+};
+class Component extends DCLogic {
+  componentDidMount() { this.ld(); }
+  componentDidUpdate() { this.ld(); }
+  componentWillUnmount() { const s = document.getElementById('ld-vendor'); if (s) s.remove(); }
+  ld() {
+    const v = V[this.props.slug] || V.datadog;
+    let s = document.getElementById('ld-vendor');
+    if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-vendor'; document.head.appendChild(s); }
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: v.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  }
+  renderVals() {
+    const v = V[this.props.slug] || V.datadog;
+    return { v: { ...v, upper: v.name.toUpperCase(), rows: BASE_ROWS(v.name, v.where), faq: v.faq.map(([q, a]) => ({ q, a })) } };
+  }
+}
+</script>
+</body>
+</html>

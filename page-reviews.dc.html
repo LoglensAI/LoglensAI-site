@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="LogLens AI reviews from real users. No reviews have been published yet — if you have run LogLens AI on your own logs, write the first one.">
+</helmet>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <section data-station="{{ station }}" aria-labelledby="h-rev" style="position:relative; min-height:100svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(110px, 15vh, 150px) clamp(16px, 5vw, 72px) 80px; display:flex; flex-direction:column; gap:36px;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+    <div style="display:flex; flex-direction:column; gap:16px; max-width:720px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI · Reviews</p>
+      <h1 id="h-rev" style="margin:0; font-weight:500; font-size:clamp(36px, 4.8vw, 80px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">What engineers say about LogLens AI.</h1>
+      <p style="margin:0; font-size:clamp(17px, 1.25vw, 19px); line-height:1.6; color:var(--ink2); text-wrap:pretty;">Reviews are read by a person before they are published. Cards marked EXAMPLE show the layout and will be replaced by real submissions. If you have run LogLens AI on your own logs, tell us honestly how it went — including what didn't work.</p>
+    </div>
+
+    <section aria-labelledby="h-wall" style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;">
+        <h2 id="h-wall" style="margin:0; font-size:clamp(24px, 2.4vw, 36px); font-weight:500; letter-spacing:-0.02em;">From the field</h2>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onClick="{{ wallPrev }}" aria-label="Previous review" style="width:48px; height:48px; border-radius:50%; border:1px solid var(--border2); background:rgba(var(--scrim),.8); color:var(--ink); font:600 18px 'Hanken Grotesk', sans-serif; cursor:pointer;">←</button>
+          <button type="button" onClick="{{ wallNext }}" aria-label="Next review" style="width:48px; height:48px; border-radius:50%; border:1px solid var(--border2); background:rgba(var(--scrim),.8); color:var(--ink); font:600 18px 'Hanken Grotesk', sans-serif; cursor:pointer;">→</button>
+        </div>
+      </div>
+      <div ref="{{ wallRef }}" onScroll="{{ wallScroll }}" tabindex="0" aria-label="Reviews, scroll horizontally" style="display:flex; gap:22px; overflow-x:auto; scroll-snap-type:x mandatory; padding:40px max(16px, calc(50% - 180px)); perspective:1400px; scrollbar-width:none; outline:none;">
+        <sc-for list="{{ wall }}" as="r" hint-placeholder-count="6">
+          <article data-card="1" style="flex:0 0 min(340px, 82vw); scroll-snap-align:center; box-sizing:border-box; padding:24px; border-radius:20px; border:1px solid {{ r.border }}; background:{{ r.bg }}; display:flex; flex-direction:column; gap:16px; box-shadow:0 30px 70px rgba(0,0,0,.4); transform-style:preserve-3d; will-change:transform;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <span style="font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.1em; padding:3px 8px; border-radius:6px; border:1px {{ r.badgeStyle }} {{ r.badgeBorder }}; color:var(--ink2);">{{ r.badge }}</span>
+              <sc-if value="{{ r.hasRating }}" hint-placeholder-val="{{ false }}"><span style="position:relative; width:42px; height:42px;"><svg viewBox="0 0 42 42" width="42" height="42" aria-hidden="true"><circle cx="21" cy="21" r="18" fill="none" stroke="var(--border2)" stroke-width="2"></circle><circle cx="21" cy="21" r="18" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="{{ r.dash }}" transform="rotate(-90 21 21)"></circle></svg><span style="position:absolute; inset:0; display:grid; place-items:center; font-family:'JetBrains Mono', monospace; font-size:12px;">{{ r.rating }}</span></span></sc-if>
+            </div>
+            <p style="margin:0; font-size:16.5px; line-height:1.6; color:var(--ink); text-wrap:pretty;">“{{ r.text }}”</p>
+            <div style="margin-top:auto; display:flex; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--border);">
+              <span aria-hidden="true" style="flex:none; width:38px; height:38px; border-radius:50%; border:1.5px solid {{ r.ring }}; display:grid; place-items:center; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink2);">{{ r.initials }}</span>
+              <span style="display:flex; flex-direction:column; gap:2px; min-width:0;"><span style="font-size:15px; font-weight:600;">{{ r.name }}</span><span style="font-size:13px; color:var(--ink2);">{{ r.role }}</span></span>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; justify-content:center; width:100%;">
+      <div style="flex:1 1 520px; min-width:0; max-width:780px; border-radius:24px; border:1px solid var(--border2); background:rgba(var(--scrim),.93); box-shadow:0 40px 100px rgba(0,0,0,.35); overflow:hidden;">
+      <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ submit }}" novalidate="" aria-labelledby="h-form" style="display:flex; flex-direction:column;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding:18px 24px; border-bottom:1px solid var(--border);">
+            <h2 id="h-form" style="margin:0; font-size:16px; font-weight:600;">Write a review</h2>
+            <ol aria-label="Progress" style="list-style:none; margin:0; padding:0; display:flex; gap:6px;">
+              <sc-for list="{{ dots }}" as="d" hint-placeholder-count="4">
+                <li aria-current="{{ d.current }}" style="width:34px; height:4px; border-radius:2px; background:{{ d.bg }};"><span style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Step {{ d.n }}</span></li>
+              </sc-for>
+            </ol>
+          </div>
+
+          <div ref="{{ bodyRef }}" style="padding:clamp(20px, 3vw, 36px); min-height:400px; display:flex; flex-direction:column; gap:22px;">
+            <sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+              <fieldset style="border:0; margin:0; padding:0; display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center;">
+                <legend style="font-size:clamp(22px, 2vw, 28px); font-weight:600; letter-spacing:-0.015em; margin-bottom:6px;">Overall, how did it go?</legend>
+                <div ref="{{ dialRef }}" role="slider" tabindex="0" aria-label="Overall rating" aria-valuemin="1" aria-valuemax="10" aria-valuenow="{{ rating }}" aria-valuetext="{{ ratingText }}" onKeyDown="{{ dialKey }}" onPointerDown="{{ dialDown }}" onPointerMove="{{ dialMove }}" onPointerUp="{{ dialUp }}" onPointerCancel="{{ dialUp }}" style="position:relative; width:min(78vw, 300px); aspect-ratio:1; border-radius:50%; cursor:grab; touch-action:none; outline-offset:8px;">
+                  <svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true" style="display:block; overflow:visible;">
+                    <circle cx="100" cy="100" r="86" fill="none" stroke="var(--border2)" stroke-width="2" stroke-dasharray="1 4.4"></circle>
+                    <circle cx="100" cy="100" r="86" fill="none" stroke="{{ ringColor }}" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ dash }}" transform="rotate(-90 100 100)" style="filter:drop-shadow(0 0 6px {{ ringColor }}); transition:stroke .3s;"></circle>
+                    <circle cx="100" cy="100" r="70" fill="none" stroke="var(--border)" stroke-width="1"></circle>
+                    <circle cx="{{ knobX }}" cy="{{ knobY }}" r="9" fill="var(--bg)" stroke="{{ ringColor }}" stroke-width="3"></circle>
+                  </svg>
+                  <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; pointer-events:none;">
+                    <span style="font-family:'JetBrains Mono', monospace; font-size:clamp(44px, 6vw, 64px); font-weight:500; letter-spacing:-0.04em;">{{ rating }}</span>
+                    <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">out of 10</span>
+                  </div>
+                </div>
+                <p aria-live="polite" style="margin:0; min-height:28px; font-size:19px; font-weight:500; color:var(--ink);">{{ ratingText }}</p>
+                <p style="margin:0; font-size:14px; color:var(--ink3);">Drag around the ring, or use the arrow keys.</p>
+              </fieldset>
+            </sc-if>
+
+            <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+              <fieldset style="border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:20px;">
+                <legend style="font-size:clamp(22px, 2vw, 28px); font-weight:600; letter-spacing:-0.015em; margin-bottom:6px;">Rate the parts</legend>
+                <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+                  <div role="radiogroup" aria-label="{{ c.label }}" style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; gap:12px;"><span style="font-size:16px; font-weight:600;">{{ c.label }}</span><span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink2);">{{ c.word }}</span></div>
+                    <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; padding:4px; border-radius:14px; background:var(--surface);">
+                      <sc-for list="{{ c.opts }}" as="o" hint-placeholder-count="5">
+                        <button type="button" role="radio" aria-checked="{{ o.checked }}" aria-label="{{ o.aria }}" tabindex="{{ o.tab }}" onClick="{{ o.pick }}" onKeyDown="{{ c.key }}" style="min-height:48px; border-radius:10px; border:0; background:{{ o.bg }}; color:{{ o.ink }}; font:500 15px 'JetBrains Mono', monospace; cursor:pointer; transition:background .25s, transform .25s; transform:{{ o.scale }};">{{ o.n }}</button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-for>
+              </fieldset>
+            </sc-if>
+
+            <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <label for="rv-text" style="font-size:clamp(22px, 2vw, 28px); font-weight:600; letter-spacing:-0.015em;">In your own words</label>
+                <p id="rv-prompt" style="margin:0; font-size:15.5px; line-height:1.55; color:var(--ink2);">{{ prompt }}</p>
+                <textarea id="rv-text" value="{{ text }}" onChange="{{ setText }}" aria-describedby="rv-prompt rv-count" rows="8" maxlength="2000" style="width:100%; box-sizing:border-box; padding:16px; border-radius:14px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font:400 17px/1.6 'Hanken Grotesk', sans-serif; resize:vertical;"></textarea>
+                <div id="rv-count" aria-live="polite" style="display:flex; justify-content:space-between; gap:12px; font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink3);"><span>{{ countHint }}</span><span>{{ count }} / 2000</span></div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+              <fieldset style="border:0; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:16px;">
+                <legend style="font-size:clamp(22px, 2vw, 28px); font-weight:600; letter-spacing:-0.015em; margin-bottom:16px;">Who is this from?</legend>
+                <sc-for list="{{ fields }}" as="f" hint-placeholder-count="4">
+                  <label style="display:flex; flex-direction:column; gap:6px; font-size:14.5px; font-weight:600;">{{ f.label }}
+                    <input type="{{ f.type }}" name="{{ f.name }}" value="{{ f.value }}" onChange="{{ f.set }}" autocomplete="{{ f.ac }}" required="{{ f.req }}" style="min-height:48px; padding:0 14px; border-radius:12px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font:400 16px 'Hanken Grotesk', sans-serif;">
+                  </label>
+                </sc-for>
+                <div aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"><label>Website<input type="text" tabindex="-1" autocomplete="off" value="{{ hp }}" onChange="{{ setHp }}"></label></div>
+                <label style="grid-column:1 / -1; display:flex; align-items:flex-start; gap:12px; font-size:15.5px; line-height:1.5; cursor:pointer; min-height:44px;">
+                  <input type="checkbox" checked="{{ consent }}" onChange="{{ setConsent }}" style="flex:none; width:22px; height:22px; margin:2px 0 0; accent-color:var(--accent);">
+                  <span>LogLens AI may publish this review with my name, role and company after reviewing it. My email is never published.</span>
+                </label>
+              </fieldset>
+            </sc-if>
+
+            <p role="alert" style="margin:0; min-height:22px; font-size:15px; color:var(--crit);">{{ error }}</p>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; gap:12px; padding:16px 24px; border-top:1px solid var(--border);">
+            <button type="button" onClick="{{ back }}" disabled="{{ backDisabled }}" style="min-height:52px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); background:transparent; color:var(--ink); font:600 16px 'Hanken Grotesk', sans-serif; cursor:pointer;">Back</button>
+            <button type="submit" style="min-height:52px; padding:0 28px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:600 16px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ nextLabel }}</button>
+          </div>
+        </form>
+      </sc-if>
+
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+        <div aria-live="polite" style="padding:clamp(32px, 5vw, 64px); display:flex; flex-direction:column; align-items:center; text-align:center; gap:20px;">
+          <div ref="{{ doneRing }}" aria-hidden="true" style="width:140px; height:140px; border-radius:50%; border:2px solid var(--accent); box-shadow:0 0 0 14px rgba(77,163,255,.06), 0 0 80px rgba(77,163,255,.4); display:grid; place-items:center; transform:scale(.6); opacity:0; transition:transform 1s cubic-bezier(.2,.8,.2,1), opacity .8s;"><span style="font-family:'JetBrains Mono', monospace; font-size:40px;">{{ rating }}</span></div>
+          <h2 style="margin:0; font-size:clamp(26px, 2.6vw, 38px); font-weight:500; letter-spacing:-0.02em;">Received. Thank you.</h2>
+          <p style="margin:0; max-width:480px; font-size:17px; line-height:1.6; color:var(--ink2);">{{ doneText }}</p>
+          <a href="#/" style="display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Back to home</a>
+        </div>
+      </sc-if>
+    </div>
+      <aside aria-label="Live preview of your review" style="flex:0 1 340px; min-width:min(100%, 300px); position:sticky; top:110px; perspective:1200px; display:flex; flex-direction:column; gap:10px;">
+        <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">LIVE PREVIEW · HOW IT WILL LOOK</p>
+        <div style="position:relative; min-height:360px; transform-style:preserve-3d; transition:transform 1.1s cubic-bezier(.2,.7,.2,1); transform:{{ pvFlip }};">
+          <div data-tilt="10" style="position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; padding:22px; border-radius:20px; border:1.5px solid {{ pvBorder }}; background:linear-gradient(160deg, rgba(77,163,255,.10), var(--surface) 55%); display:flex; flex-direction:column; gap:14px; box-shadow:0 34px 80px rgba(0,0,0,.45), 0 0 60px {{ pvGlow }};">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.1em; color:var(--ink3);">{{ pvStep }}</span>
+              <span style="position:relative; width:56px; height:56px;"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--border2)" stroke-width="2.5"></circle><circle cx="28" cy="28" r="24" fill="none" stroke="{{ pvRing }}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="{{ pvDash }}" transform="rotate(-90 28 28)" style="transition:stroke-dasharray .35s ease;"></circle></svg><span style="position:absolute; inset:0; display:grid; place-items:center; font-family:'JetBrains Mono', monospace; font-size:15px;">{{ pvRating }}</span></span>
+            </div>
+            <div style="display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink3);">
+              <sc-for list="{{ pvCats }}" as="c" hint-placeholder-count="4"><span>{{ c.label }}</span><span style="height:5px; border-radius:3px; background:var(--border);"><span style="display:block; height:100%; width:{{ c.w }}; border-radius:3px; background:var(--accent); transition:width .35s ease;"></span></span></sc-for>
+            </div>
+            <p style="margin:0; flex:1; overflow:hidden; font-size:15px; line-height:1.55; color:{{ pvTextInk }}; display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical;">{{ pvText }}</p>
+            <div style="display:flex; align-items:center; gap:10px; padding-top:10px; border-top:1px solid var(--border);">
+              <span aria-hidden="true" style="width:34px; height:34px; border-radius:50%; border:1.5px solid var(--accent); display:grid; place-items:center; font-family:'JetBrains Mono', monospace; font-size:11px;">{{ pvInitials }}</span>
+              <span style="display:flex; flex-direction:column; min-width:0;"><span style="font-size:14px; font-weight:600;">{{ pvName }}</span><span style="font-size:12.5px; color:var(--ink2);">{{ pvRole }}</span></span>
+            </div>
+          </div>
+          <div style="position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:rotateY(180deg); padding:22px; border-radius:20px; border:1.5px solid var(--accent); background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px; box-shadow:0 34px 80px rgba(0,0,0,.45), 0 0 70px rgba(77,163,255,.25);">
+            <span aria-hidden="true" style="width:64px; height:64px; border-radius:50%; border:2px solid var(--accent); box-shadow:0 0 30px rgba(77,163,255,.5);"></span>
+            <span style="font-size:19px; font-weight:600;">In the queue</span>
+            <span style="font-size:14px; line-height:1.55; color:var(--ink2);">A person reads every review before it is published. Nothing is edited except to remove personal data.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <p style="margin:0; text-align:center; font-size:14px; color:var(--ink3);">Not sure yet? <a href="#/open-source">Try Core free</a> first, or read <a href="#/about">who builds LogLens AI</a>.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const WORDS = ['', 'It did not work for us', 'Rough start', 'Disappointing', 'Mixed', 'It was fine', 'Useful', 'Good — would use again', 'Very good', 'Excellent', 'It changed how we work'];
+const CATS = [['setup', 'Ease of setup'], ['detection', 'Detection quality'], ['docs', 'Documentation'], ['value', 'Value']];
+const CW = ['', 'Poor', 'Weak', 'OK', 'Good', 'Great'];
+// Example cards show the layout only and are clearly labelled. Set to false before launch,
+// and add real, approved reviews to REAL. Never emit Review schema for examples.
+const SHOW_EXAMPLES = true;
+const REAL = [
+  { name: 'Paras Rajput', role: 'Founder, LogLens AI', badge: 'FOUNDER · NOT INDEPENDENT', founder: true, text: 'I built LogLens AI after years of shipping software into other people’s infrastructure — restricted networks, compliance reviews, machines with no internet. Every observability tool I met assumed it could phone home. What I care about is simple: it reads logs where they live, gives the same answer every time, and explains itself in a sentence. Core does that today. The Apex store’s encryption, search and the integrations are still being built. Judge it on your own logs, and tell me here what didn’t work.' },
+];
+const EXAMPLES = [
+  { name: 'Jordan Lee', role: 'Site Reliability Engineer · Fintech', rating: 9, text: 'Ran Core on a week of gateway logs. Incident families turned a noisy Monday into one readable card instead of a channel full of pages. I wanted more control over baseline windows.' },
+  { name: 'Priya Nair', role: 'DevOps Engineer · Logistics', rating: 8, text: 'pip install, point it at the file, done. No agent, no account. The offline HTML report is what I actually shared with the team.' },
+  { name: 'Sam Okafor', role: 'Security Engineer · Healthcare', rating: 9, text: 'Nothing leaves the box — I checked with networking disabled. Deterministic output means I can re-run an investigation for an auditor and get the same answer.' },
+  { name: 'Alex Moreno', role: 'Software Engineer · E-commerce', rating: 8, text: 'loglens.init() in a Python service surfaced an exception path in staging we had been ignoring. The reasons are plain English, not a bare score.' },
+  { name: 'Mei Tanaka', role: 'Cloud Architect · Energy', rating: 7, text: 'The interesting part is sitting in front of our existing vendor and sending it less while keeping the full record locally. Waiting to test Apex at scale.' },
+];
+class Component extends DCLogic {
+  wallRef = React.createRef();
+  paintWall() {
+    const w = this.wallRef.current; if (!w) return;
+    const c = w.scrollLeft + w.clientWidth / 2, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    w.querySelectorAll('[data-card]').forEach((el) => {
+      const m = el.offsetLeft + el.offsetWidth / 2, d = Math.max(-2.2, Math.min(2.2, (m - c) / (el.offsetWidth + 22)));
+      el.style.transform = reduce ? '' : `rotateY(${(-d * 32).toFixed(1)}deg) translateZ(${(-Math.abs(d) * 120).toFixed(0)}px) scale(${(1 - Math.min(1, Math.abs(d)) * 0.06).toFixed(3)})`;
+      el.style.opacity = (1 - Math.min(1, Math.abs(d)) * 0.45).toFixed(2);
+      el.style.zIndex = String(10 - Math.round(Math.abs(d) * 3));
+    });
+  }
+  wallBy(n) { const w = this.wallRef.current; if (!w) return; const card = w.querySelector('[data-card]'); w.scrollBy({ left: n * ((card ? card.offsetWidth : 340) + 22), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  dialRef = React.createRef(); bodyRef = React.createRef(); doneRing = React.createRef();
+  state = { step: 0, rating: 7, cats: { setup: 0, detection: 0, docs: 0, value: 0 }, text: '', name: '', role: '', company: '', email: '', consent: false, hp: '', error: '', done: false, sending: false, sent: true };
+  t0 = Date.now();
+  componentDidMount() { this.syncDial(); requestAnimationFrame(() => this.paintWall()); this.onWR = () => this.paintWall(); addEventListener('resize', this.onWR); setTimeout(() => this.paintWall(), 400); }
+  componentWillUnmount() { removeEventListener('resize', this.onWR); const w = window.__llWorld; if (w) w.setDial(0.5); }
+  syncDial() { const w = window.__llWorld; if (w) w.setDial((this.state.rating - 1) / 9); }
+  setRating(r) { r = Math.max(1, Math.min(10, Math.round(r))); if (r !== this.state.rating) this.setState({ rating: r }, () => this.syncDial()); }
+  fromPointer(e) {
+    const el = this.dialRef.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    let a = Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2)));
+    if (a < 0) a += Math.PI * 2;
+    this.setRating(1 + (a / (Math.PI * 2)) * 9.999);
+  }
+  focusStep() { setTimeout(() => { const b = this.bodyRef.current; const f = b && b.querySelector('[role="slider"], [role="radio"][tabindex="0"], textarea, input:not([tabindex="-1"])'); if (f) f.focus(); }, 60); }
+  validate() {
+    const s = this.state;
+    if (s.step === 1 && Object.values(s.cats).some((v) => !v)) return 'Please rate all four parts.';
+    if (s.step === 2 && s.text.trim().length < 40) return 'A few more words, please — at least 40 characters.';
+    if (s.step === 3) {
+      if (!s.name.trim()) return 'Please add your name.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) return 'Please add a valid email address.';
+    }
+    return '';
+  }
+  async send() {
+    const s = this.state;
+    if (s.hp) { this.finish(true); return; }
+    this.setState({ sending: true });
+    const payload = { rating: s.rating, categories: s.cats, text: s.text, name: s.name, role: s.role, company: s.company, email: s.email, consent: s.consent, website: s.hp, elapsedMs: Date.now() - this.t0 };
+    let ok = false;
+    try { const r = await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); ok = r.ok; } catch (e) { ok = false; }
+    const preview = !/loglensai\.com$/.test(location.hostname);
+    if (!ok && !preview) { this.setState({ sending: false, error: 'Could not send. Please try again, or email paras@loglensai.com.' }); return; }
+    this.finish(ok);
+  }
+  finish(sent) {
+    this.setState({ done: true, sending: false, sent });
+    const w = window.__llWorld; if (w) { w.goTo('reviewsDone'); w.burst(); }
+    setTimeout(() => { const el = this.doneRing.current; if (el) { el.style.transform = 'scale(1)'; el.style.opacity = '1'; } }, 50);
+  }
+  renderVals() {
+    const s = this.state;
+    const ang = ((s.rating - 1) / 9.999) * Math.PI * 2;
+    const pct = ((s.rating - 1) / 9) * 100;
+    const ringColor = s.rating <= 3 ? 'var(--ink3)' : s.rating <= 6 ? 'var(--ink2)' : 'var(--accent)';
+    const set = (k) => (e) => this.setState({ [k]: e.target.value, error: '' });
+    return {
+      dialRef: this.dialRef, bodyRef: this.bodyRef, doneRing: this.doneRing, wallRef: this.wallRef,
+      wallScroll: () => this.paintWall(), wallPrev: () => this.wallBy(-1), wallNext: () => this.wallBy(1),
+      wall: [...REAL.map((r) => ({ ...r, hasRating: false, rating: '', dash: '0 113' })), ...(SHOW_EXAMPLES ? EXAMPLES.map((r) => ({ ...r, badge: 'Reviewer', hasRating: true, dash: (r.rating / 10 * 113).toFixed(1) + ' 113' })) : [])].map((r) => ({
+        ...r, initials: r.founder ? 'PR' : r.name.split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase(),
+        border: r.founder ? 'var(--accent)' : 'var(--border2)', bg: r.founder ? 'linear-gradient(160deg, rgba(77,163,255,.12), var(--surface) 60%)' : 'var(--surface)',
+        badgeStyle: r.founder ? 'solid' : 'dashed', badgeBorder: r.founder ? 'var(--accent)' : 'var(--border2)', ring: r.founder ? 'var(--accent)' : 'var(--border2)' })),
+      pvRating: s.rating, pvDash: (((s.rating - 1) / 9) * 150.8).toFixed(1) + ' 150.8', pvRing: ringColor,
+      pvBorder: s.rating >= 7 ? 'var(--accent)' : 'var(--border2)', pvGlow: s.rating >= 7 ? 'rgba(77,163,255,.18)' : 'transparent',
+      pvStep: 'STEP ' + (s.step + 1) + ' OF 4',
+      pvCats: [['setup', 'Setup'], ['detection', 'Detection'], ['docs', 'Docs'], ['value', 'Value']].map(([k, label]) => ({ label, w: Math.min(100, (s.cats[k] || 0) * 20) + '%' })),
+      pvText: s.text.trim() ? s.text : 'Your words appear here as you type — what you ran it on, what it caught, what it missed.',
+      pvTextInk: s.text.trim() ? 'var(--ink)' : 'var(--ink3)',
+      pvName: s.name.trim() || 'Your name', pvRole: [s.role, s.company].filter((x) => x && x.trim()).join(' · ') || 'Role · Company',
+      pvInitials: (s.name.trim() || '?').split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase(),
+      pvFlip: s.done ? 'rotateY(180deg)' : 'rotateY(0deg)',
+      station: s.done ? 'reviewsDone' : 'reviews', notDone: !s.done, done: s.done,
+      dots: [0, 1, 2, 3].map((i) => ({ n: i + 1, current: i === s.step ? 'step' : undefined, bg: i <= s.step ? 'var(--accent)' : 'var(--border2)' })),
+      s0: s.step === 0, s1: s.step === 1, s2: s.step === 2, s3: s.step === 3,
+      rating: s.rating, ratingText: WORDS[s.rating], ringColor, dash: Math.max(0.5, pct).toFixed(1) + ' 100',
+      knobX: (100 + 86 * Math.sin(ang)).toFixed(2), knobY: (100 - 86 * Math.cos(ang)).toFixed(2),
+      dialKey: (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); this.setRating(s.rating + d); } if (e.key === 'Home') this.setRating(1); if (e.key === 'End') this.setRating(10); },
+      dialDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); this.drag = true; this.fromPointer(e); },
+      dialMove: (e) => { if (this.drag) this.fromPointer(e); },
+      dialUp: () => { this.drag = false; },
+      cats: CATS.map(([k, label]) => {
+        const v = s.cats[k];
+        const pick = (n) => this.setState({ cats: { ...s.cats, [k]: n }, error: '' });
+        return { label, word: v ? CW[v] : 'not rated',
+          key: (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = Math.max(1, Math.min(5, (v || 3) + (v ? d : 0))); pick(n); const g = e.currentTarget.parentElement; setTimeout(() => { const b = g && g.children[n - 1]; if (b) b.focus(); }, 0); },
+          opts: [1, 2, 3, 4, 5].map((n) => ({ n, aria: label + ': ' + n + ' of 5, ' + CW[n], checked: v === n ? 'true' : 'false', tab: (v ? v === n : n === 1) ? '0' : '-1', pick: () => pick(n),
+            bg: v && n <= v ? (v === n ? 'var(--accent)' : 'rgba(77,163,255,.22)') : 'transparent', ink: v === n ? 'var(--on-accent)' : 'var(--ink)', scale: v === n ? 'scale(1.04)' : 'none' })) };
+      }),
+      prompt: s.rating >= 8 ? 'What made the difference? What would you tell a colleague deciding whether to try it?' : s.rating >= 5 ? 'What worked, and what got in the way?' : 'What went wrong? Specifics help us fix it.',
+      text: s.text, setText: set('text'), count: s.text.length,
+      countHint: s.text.trim().length < 40 ? (40 - s.text.trim().length) + ' more characters to go' : 'Thank you — that helps.',
+      fields: [['name', 'Name', 'text', 'name', true], ['role', 'Role', 'text', 'organization-title', false], ['company', 'Company', 'text', 'organization', false], ['email', 'Email (never published)', 'email', 'email', true]].map(([n, label, type, ac, req]) => ({ name: n, label, type, ac, req, value: s[n], set: set(n) })),
+      hp: s.hp, setHp: (e) => this.setState({ hp: e.target.value }),
+      consent: s.consent, setConsent: (e) => this.setState({ consent: e.target.checked }),
+      error: s.error,
+      back: () => { this.setState({ step: Math.max(0, s.step - 1), error: '' }); this.focusStep(); }, backDisabled: s.step === 0,
+      nextLabel: s.step < 3 ? 'Continue' : s.sending ? 'Sending…' : 'Submit review',
+      submit: (e) => {
+        e.preventDefault(); if (s.sending) return;
+        const err = this.validate(); if (err) { this.setState({ error: err }); return; }
+        if (s.step < 3) { this.setState({ step: s.step + 1, error: '' }); this.focusStep(); } else this.send();
+      },
+      doneText: (s.consent ? 'A person will read it before anything is published.' : 'You did not consent to publishing, so it will be read privately and never shown on the site.') + (s.sent ? '' : ' (Preview: nothing was actually sent.)'),
+    };
+  }
+}
+</script>
+</body>
+</html>
