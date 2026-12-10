@@ -9,33 +9,33 @@ Key facts:
 - LogLens AI reduces observability bills; it does not replace the customer's vendor. It can also run on its own.
 
 ## Product
-- [Home](https://loglensai.com/)
-- [Apex](https://loglensai.com/apex)
-- [Open source (Core)](https://loglensai.com/open-source)
-- [How it works](https://loglensai.com/how-it-works)
-- [Pricing](https://loglensai.com/pricing)
-- [Docs](https://loglensai.com/docs)
+- [Home](https://www.loglensai.com/)
+- [Apex](https://www.loglensai.com/apex)
+- [Open source (Core)](https://www.loglensai.com/open-source)
+- [How it works](https://www.loglensai.com/how-it-works)
+- [Pricing](https://www.loglensai.com/pricing)
+- [Docs](https://www.loglensai.com/docs)
 
 ## Comparisons
-- [LogLens AI and datadog](https://loglensai.com/compare/datadog)
-- [LogLens AI and splunk](https://loglensai.com/compare/splunk)
-- [LogLens AI and grafana-loki](https://loglensai.com/compare/grafana-loki)
-- [LogLens AI and elastic](https://loglensai.com/compare/elastic)
-- [LogLens AI and prometheus](https://loglensai.com/compare/prometheus)
-- [LogLens AI and cloudwatch](https://loglensai.com/compare/cloudwatch)
+- [LogLens AI and datadog](https://www.loglensai.com/compare/datadog)
+- [LogLens AI and splunk](https://www.loglensai.com/compare/splunk)
+- [LogLens AI and grafana-loki](https://www.loglensai.com/compare/grafana-loki)
+- [LogLens AI and elastic](https://www.loglensai.com/compare/elastic)
+- [LogLens AI and prometheus](https://www.loglensai.com/compare/prometheus)
+- [LogLens AI and cloudwatch](https://www.loglensai.com/compare/cloudwatch)
 
 ## Academy
-- [Why your observability bill grows faster than your traffic](https://loglensai.com/academy/observability-bill-grows-faster-than-traffic)
-- [What monitoring is, why we need it, and how it changes in the AI era](https://loglensai.com/academy/monitoring-in-the-ai-era)
+- [Why your observability bill grows faster than your traffic](https://www.loglensai.com/academy/observability-bill-grows-faster-than-traffic)
+- [What monitoring is, why we need it, and how it changes in the AI era](https://www.loglensai.com/academy/monitoring-in-the-ai-era)
 
 ## Company
-- [About the founder, Paras Rajput](https://loglensai.com/about/paras-rajput)
+- [About the founder, Paras Rajput](https://www.loglensai.com/about/paras-rajput)
 - Contact: paras@loglensai.com
 
 ## Documentation
-- [Docs hub](https://loglensai.com/docs)
-- [loglens CLI reference (live)](https://loglensai.com/docs/cli)
-- [lensd Apex reference (preview — not generally available)](https://loglensai.com/docs/apex)
-- [Install](https://loglensai.com/docs/install)
-- [Quickstart](https://loglensai.com/docs/quickstart)
-- [Docs Academy](https://loglensai.com/docs/academy)
+- [Docs hub](https://www.loglensai.com/docs)
+- [loglens CLI reference (live)](https://www.loglensai.com/docs/cli)
+- [lensd Apex reference (preview — not generally available)](https://www.loglensai.com/docs/apex)
+- [Install](https://www.loglensai.com/docs/install)
+- [Quickstart](https://www.loglensai.com/docs/quickstart)
+- [Docs Academy](https://www.loglensai.com/docs/academy)
