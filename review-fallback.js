@@ -11,10 +11,10 @@
    const obs=new MutationObserver(()=>{if(!form.isConnected){dispose?.();live?.stop();obs.disconnect();}});obs.observe(document.body,{childList:true,subtree:true});
   }).catch(()=>say(status,'Review module could not load.'));
   form.addEventListener('submit',async ev=>{
-   ev.preventDefault();const b=Object.fromEntries(new FormData(form));b.consent=b.consent==='on';b.rating=Number(b.rating);b.elapsedMs=Date.now()-start;b.turnstileToken=captcha;
+   ev.preventDefault();const b=Object.fromEntries(new FormData(form));b.consent=b.consent==='on';b.publishImmediately=true;b.rating=Number(b.rating);b.elapsedMs=Date.now()-start;b.turnstileToken=captcha;
    if(!captcha){say(status,'Complete human verification first.');return;}
-   const btn=form.querySelector('button[type=submit]');btn.disabled=true;say(status,'Sending confirmation email…');
-   try{const r=await post('/api/review',b);say(status,r.status===200?'If a new review can be submitted, check your email for a confirmation link. Nothing is public yet.':(errs[r.data.error]||'Unable to send the review. Try again.'));}
+   const btn=form.querySelector('button[type=submit]');btn.disabled=true;say(status,'Submitting review…');
+   try{const r=await post('/api/review',b);say(status,r.status===200?'If this was a new submission, your review is now public. No email confirmation needed.':(errs[r.data.error]||'Unable to submit the review. Try again.'));if(r.status===200)live?.refresh();}
    catch{say(status,'Network error. Please try again.');}finally{C?.resetCaptcha(widget);btn.disabled=false;}
   });
  }

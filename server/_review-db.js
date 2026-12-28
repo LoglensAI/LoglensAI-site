@@ -16,8 +16,9 @@ const logout=token=>call('/auth/v1/logout?scope=local',{method:'POST',key:proces
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const hmac=(s)=>crypto.createHmac('sha256',process.env.REVIEW_SECRET).update(s).digest('hex');
 function privacyKey(s){return hmac(String(s));}
-const publicColumns='id,source,rating,parts,review_text,display_name,role,company,product_version,usage,github_handle,github_issue,published_at,public_reply';
-const adminColumns=publicColumns+',status,created_at,verified_at,updated_at,moderation_reason,sync_state,sync_until';
+const reviewColumns='id,source,rating,parts,review_text,display_name,role,company,product_version,usage,github_handle,github_issue,published_at,public_reply';
+const publicColumns=reviewColumns+',email_verified';
+const adminColumns=reviewColumns+',status,created_at,verified_at,updated_at,moderation_reason,sync_state,sync_until';
 function setup(){return ready()&&process.env.REVIEW_SECRET?.length>=32;}
 function response(res,status,body){res.setHeader?.('Cache-Control','no-store');res.setHeader?.('X-Content-Type-Options','nosniff');return res.status(status).json(body);}
 function sameOrigin(req){const o=req.headers?.origin; if(!o)return false; const canonical=new URL(process.env.SITE_URL||'https://loglensai.com').origin;const allowed=new Set([canonical]);if(canonical==='https://loglensai.com')allowed.add('https://www.loglensai.com');if(process.env.VERCEL_URL)allowed.add('https://'+process.env.VERCEL_URL);if(process.env.VERCEL_ENV==='development'){allowed.add('http://localhost:3000');allowed.add('http://127.0.0.1:3000');}return allowed.has(o);}

@@ -10,7 +10,7 @@
  const btn=(label,fn,secondary=false)=>{const b=make('button',label,secondary?'rv-btn secondary':'rv-btn');b.type='button';b.addEventListener('click',fn);return b;};
  function render(row){
   const card=make('article',undefined,'rv-card');
-  card.append(make('h2',row.display_name+' · '+row.rating+'/10'),make('p',[row.role,row.company,row.product_version,row.usage==='not-specified'?'':row.usage].filter(Boolean).join(' · '),'rv-muted'),make('p',row.source==='website'?'Email confirmed':'GitHub account: '+row.github_handle,'rv-muted'),make('p',row.review_text,'rv-text'),make('p','Status: '+row.status+' · GitHub sync: '+row.sync_state,'rv-muted'));
+  card.append(make('h2',row.display_name+' · '+row.rating+'/10'),make('p',[row.role,row.company,row.product_version,row.usage==='not-specified'?'':row.usage].filter(Boolean).join(' · '),'rv-muted'),make('p',row.source==='website'?(row.verified_at?'Email confirmed':'Email not verified (not required)'):'GitHub account: '+row.github_handle,'rv-muted'),make('p',row.review_text,'rv-text'),make('p','Status: '+row.status+' · GitHub sync: '+row.sync_state,'rv-muted'));
   if(row.github_issue){const a=make('a','Open GitHub issue');a.href='https://github.com/LoglensAI/LogLens-AI/issues/'+Number(row.github_issue);a.target='_blank';a.rel='noopener';card.append(a);}
   if(row.moderation_reason)card.append(make('p','Moderation note: '+row.moderation_reason,'rv-muted'));
   if(row.public_reply)card.append(make('p','Public response: '+row.public_reply,'rv-text'));

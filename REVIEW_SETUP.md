@@ -5,7 +5,7 @@ This ZIP replaces the prior website ZIP. It preserves the existing interactive s
 ## 1. Run the database migration (required before deploying)
 
 Open https://supabase.com/dashboard/project/qmfuorzdtmwsltpdpqpv/sql/new.
-Create a query, paste the complete contents of `supabase/001_reviews.sql`, and click **Run** once. The migration is transactional and rerunnable. It creates the private records, rate limits, audit, and approved public projection; it does not modify existing auth users. If an existing table has an incompatible schema, stop and review the error rather than deleting data.
+For a fresh database, run `supabase/001_reviews.sql` first. For an existing database, do not repeat that initial migration. Run the complete `supabase/002_reviews_direct_publish.sql` in the SQL editor. The second migration removes the email-verification publication constraint, preserves all previous reviews and puts previously unconfirmed records in Pending for approval without email verification. The migration is transactional and rerunnable. It creates the private records, rate limits, audit, and approved public projection; it does not modify existing auth users. If an existing table has an incompatible schema, stop and review the error rather than deleting data.
 
 Confirm `ll_review_records`, `ll_review_public`, `ll_review_rate`, and `ll_review_audit` exist. RLS is enabled on all four. The public projection alone grants ordinary roles SELECT. Only approved rows are put into that projection, and the Supabase Realtime publication is restricted to that table for this feature. No raw reviewer email, verification token, IP address or SMTP credential is stored in these tables. The token is randomly generated; only its hash is stored. Keyed hashes are used for deduplication and rate control.
 
@@ -35,7 +35,9 @@ In the website project's Settings → Environment Variables, ensure these values
 | REVIEW_ADMIN_UID | c6712a6d-eb46-4edc-9332-4ee16e3ff472 (default already configured in backend) |
 | GH_WEBHOOK_SECRET | Random secret for inbound GitHub synchronization; see step 4 |
 
-If REVIEW_SECRET or GH_WEBHOOK_SECRET does not exist, generate a distinct random value for each with `openssl rand -hex 32`. Keep REVIEW_SECRET stable across releases; changing it breaks email deduplication identity. The older site's signed review links cannot be used in the new system. Ask anyone with an outstanding old link to resubmit. Approved old repository issues can be reconciled via the admin dashboard.
+SMTP/Brevo configuration is no longer required for review submission; keep it if you use the audit form or legacy notifications. Reviewers do not need to verify email.
+
+If REVIEW_SECRET or GH_WEBHOOK_SECRET does not exist, generate a distinct random value for each with `openssl rand -hex 32`. Keep REVIEW_SECRET stable across releases; changing it breaks email deduplication identity. Older confirmation links are no longer needed. Previous unconfirmed submissions are kept in Pending; approve a genuine review without email verification, or mark tests/duplicates appropriately. Approved old repository issues can be reconciled via the admin dashboard.
 
 Turnstile must authorize the actual hostname used. For preview, add the exact Vercel Preview hostname to the widget (not a wildcard for every Vercel site) or use a separate development widget. The backend verifies the token, action and hostname. The production site uses the normal widget, not a testing key. Add the preview hostname if needed; don't use test keys in production.
 
@@ -45,11 +47,11 @@ Your Supabase user already exists: paras@loglensai.com, UID above. Verify the em
 
 After deployment, visit https://loglensai.com/reviews/admin. The page is public to load but has no private data or capabilities without administrator authentication. Backend checks both exact UID and confirmed email on every protected request. A secure, HttpOnly, SameSite=Strict cookie holds the session (expires within 30 minutes); authorization is checked with Supabase. Use a strong unique password. There is no registration route.
 
-The dashboard lists pending, approved, rejected and private test records. Approve, reject, mark a submission as a private test, add a public response, retry GitHub synchronization, or reconcile GitHub issues. Rejections require a reason. A test record cannot be approved. Do not approve any fictional review.
+New website submissions are automatically published after validation, explicit consent and Turnstile. No administrator action or email confirmation is required. The dashboard lists pending historical/native GitHub reviews, approved, rejected and private test records. Approve, reject, mark a submission as a private test, add a public response, retry GitHub synchronization, or reconcile GitHub issues. Rejections require a reason. A test record cannot be approved. Do not approve any fictional review.
 
 ## 4. Enable reverse GitHub synchronization (required for live repository → website updates)
 
-The previous instruction to disable the GitHub App webhook was correct for the previous architecture. Now the inbound webhook is needed. The website → GitHub sync already runs immediately on approval; the reverse direction uses signed GitHub issue events.
+The previous instruction to disable the GitHub App webhook was correct for the previous architecture. Now the inbound webhook is needed. The website → GitHub sync runs on direct publication or administrator approval; the reverse direction uses signed GitHub issue events.
 
 1. In GitHub App settings, edit the LogLens Reviews app.
 2. Enable **Webhook active**. URL: `https://loglensai.com/api/review-github-webhook`.
@@ -58,7 +60,7 @@ The previous instruction to disable the GitHub App webhook was correct for the p
 5. After deploying, check the recent webhook deliveries; ping should return 200. Redeliver failed issue deliveries after fixing any errors.
 6. In the dashboard click **Import / reconcile GitHub** for existing approved and pending repository-native reviews. This also repairs differences after a failed incoming delivery. No duplicate website mirrors are imported.
 
-The optional `repository-patch/review-board-policy.patch` updates repository wording and policy for the new private-until-approved website flow. Apply from the separate LogLens-AI repository after reviewing:
+The older optional `repository-patch/review-board-policy.patch` describes the superseded email-confirmation workflow. Do not apply it unchanged. Update the repository review policy and generated issue #51 wording to reflect direct website publication, optional email confirmation (legacy only), and post-publication moderation. Any native GitHub reviews still require their published label to appear in the listing. For reference, repository patches can be checked from the separate LogLens-AI repository:
 
 ```bash
 git apply --check /absolute/path/to/review-board-policy.patch
@@ -79,7 +81,7 @@ npm audit --omit=dev --audit-level=moderate
 python3 scripts/preview.py
 ```
 
-Visit http://localhost:8124/reviews, /reviews/admin, and /releases for the static/interactive UI. This Python server cannot execute Vercel functions. For a real integration preview, link to your Vercel project, use the appropriate Preview environment, and run `npx vercel dev` or deploy an isolated preview with `npx vercel`. Use a test database or private test submissions if preview and production share Supabase. Do not create real public endorsements during testing.
+Visit http://localhost:8124/reviews, /reviews/admin, and /releases for the static/interactive UI. This Python server cannot execute Vercel functions. For a real integration preview, link to your Vercel project, use the appropriate Preview environment, and run `npx vercel dev` or deploy an isolated preview with `npx vercel`. Use a separate test database for preview integration tests; new website submissions are public immediately. Do not create real public endorsements during testing.
 
 Optional browser checks (no live mail or GitHub requests):
 
@@ -98,9 +100,9 @@ npx vercel --prod
 ```
 
 ## 6. Live smoke checklist (not performed on your account)
-- Submit a private test using your own verified mailbox, complete real Turnstile, receive the email through Brevo, click confirmation preview, and explicitly confirm.
-- Check that the review is absent publicly before approval, and appears in the Pending dashboard. Mark it as **test** rather than approving a fabricated testimonial.
-- Use a consenting actual reviewer for a real approval. Verify the site and repository issue #51, then verify a genuine public response and removal if requested.
+- On a separate test deployment and database, complete real Turnstile and submit a clearly identified test. Verify that the review is public immediately, without any email or administrator action. Verify removal, duplicate prevention and five-review pagination.
+- For production smoke testing, use genuine consenting feedback only. Disclose any founder/contributor affiliation; do not publish fictitious endorsements. Verify the site and repository issue #51, and retry GitHub synchronization if needed.
+- Previous private submissions can be approved in Pending without email confirmation; do not automatically publish historical tests or duplicates.
 - Verify native GitHub issue webhook delivery into the admin queue. Verify approved labels, and check that removing the published label removes the site listing.
 - Simulate a sync failure and retry from the dashboard. The website stores approval even if GitHub is offline. Sync failures are visible, not hidden.
 - Verify the actual release page shows independently reported GitHub and PyPI versions. 1.0.0 is marked published only when both verify 1.0.0; otherwise the site asks you to verify.
@@ -110,6 +112,6 @@ npx vercel --prod
 
 - Server-to-GitHub sync is retryable, not a cross-system transaction. A five-minute claim and UUID marker avoid ordinary repeated creates; an ambiguous external timeout requires reconciliation and if necessary manual duplicate cleanup. No webhook is assumed working until you enable and test it.
 - The public website uses Supabase Realtime subscriptions plus a 20-second polling fallback for reconnect/removal. The real cloud Realtime connection was not exercised with your keys. Website reviews have no email stored for later replies. Native GitHub responses added from the website admin are displayed on the website; use the native issue to reply there as needed.
-- Supabase free projects may pause and email quotas are finite. Database rate limits are fixed windows, global 120 verification attempts/day, 8 per IP/hour and 3 per email/hour, with confirmed delivery notifications. Review requests fail closed if Turnstile or database services cannot verify. An administrator can see failure status and retry GitHub delivery. Expired unconfirmed rows and stale rate buckets are cleaned on traffic; configure scheduled cleanup/backups for long idle periods.
+- Supabase free projects may pause and email quotas are finite. Database rate limits are fixed windows, global 120 accepted rate-limited attempts/day, 8 per IP/hour and 3 per email/hour. Review requests fail closed if Turnstile or database services cannot verify. An administrator can see failure status and retry GitHub delivery. Stale rate buckets are cleaned on traffic; configure scheduled cleanup/backups for long idle periods.
 - Withdrawal removes public projection and published labels, and rewrites a website mirror body. GitHub historical revisions, third-party caches, or mail provider logs cannot be guaranteed erased. For formal erasure requests, contact the relevant providers.
-- Email verification is not evidence of actual product use; admin moderation and policy remain essential. Raw review text is escaped for the site and GitHub, but moderators must also reject sensitive data and abuse. The website is an independent marketing/community system, not a change to LogLens engine detection.
+- New submissions are self-reported, not email-verified. Admin moderation and policy remain essential. Raw review text is escaped for the site and GitHub, but moderators must also reject sensitive data and abuse. The website is an independent marketing/community system, not a change to LogLens engine detection.

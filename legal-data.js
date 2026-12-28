@@ -44,7 +44,7 @@ export const DOCS = [
    {
     "h": "Messages and forms",
     "p": [
-     "Forms marked “Continue on GitHub” open the public GitHub project with your text filled in. If you send it there, it is public, with your GitHub name. GitHub’s own privacy statement applies, and you can edit your text there, or ask us to remove it. A review can also be sent without a GitHub account. We send verification mail through Brevo. Supabase stores your review privately until you confirm it and a moderator approves it. We do not store the raw email in our review database; a secret-keyed identifier helps prevent duplicates. Approved rating, text, name and optional public fields are shown here and synchronized to GitHub. Hashed abuse-control identifiers are retained briefly. Email providers may retain delivery records. You may request removal by contacting paras@loglensai.com.",
+     "Forms marked “Continue on GitHub” open the public GitHub project with your text filled in. If you send it there, it is public, with your GitHub name. GitHub’s own privacy statement applies, and you can edit your text there, or ask us to remove it. A review can also be sent without a GitHub account. New website reviews are published immediately after submission and human-verification checks. No email confirmation or account is required. Earlier reviews submitted under the private-until-approved policy remain private until approved. We do not store the raw email in our review database; a secret-keyed identifier helps prevent duplicates. Published rating, text, name and optional public fields are shown here and synchronized to GitHub. Hashed abuse-control identifiers are retained briefly. Email providers may retain delivery records. You may request removal by contacting paras@loglensai.com.",
      "The form for the free log-cost audit is private. It sends your name, work email, company and answers to paras@loglensai.com, through the mail service Brevo. An email you write to us is private too."
     ],
     "li": []
@@ -118,7 +118,7 @@ export const DOCS = [
    {
     "h": "Reviews",
     "p": [
-     "We publish good and bad reviews. We do not pay for them, write them, or change their words. A review must come from someone who used LogLens. We leave out advertising, insults, private data and texts that are not about LogLens, and record the reason. Private website reviews are not published just to explain a rejection. The email address or GitHub account behind a review is confirmed. We cannot check whether the person really used LogLens."
+     "We publish good and bad reviews. We do not pay for them, write them, or change their words. A review must come from someone who used LogLens. We leave out advertising, insults, private data and texts that are not about LogLens, and record the reason. Private website reviews are not published just to explain a rejection. Website email addresses are not verified for new submissions. Reviewers must disclose their affiliation. We cannot confirm the identity or actual product use of reviewers."
     ],
     "li": []
    },
@@ -358,7 +358,7 @@ export const DOCS = [
    {
     "h": "How reviews reach this site",
     "p": [
-     "Write on this site using email verification or directly on GitHub using your account. Website reviews are private until approval; native GitHub issues are publicly visible on submission. Approved reviews appear on the website and the repository review board. The rating plays no part. Advertising, insults, private data and texts that are not about LogLens are left out, and the reason is public. If you change a published review, we read it again."
+     "Write on this site without email verification or directly on GitHub using your account. New website reviews are immediately public and synchronized to the repository review board. Native GitHub issues are publicly visible on submission and listed after moderation. The rating plays no part. Advertising, insults, private data and texts that are not about LogLens are left out, and the reason is public. If you change a published review, we read it again."
     ],
     "li": []
    },

@@ -23,7 +23,7 @@ This is the existing LogLens AI 3D website, with generated, direct-route static 
    ```bash
    npx vercel --prod
    ```
-4. Verify that `/`, `/core`, `/apex`, `/benchmarks`, `/pricing`, `/docs/cli/analyze`, `/learn/install-and-demo`, `/reviews`, and `/sitemap.xml` return 200; a made-up route must return 404. Verify a tutorial image and playback, the reviews API and the real outbound email channel using a consenting test reviewer. Do not publish a fake endorsement.
+4. Verify that `/`, `/core`, `/apex`, `/benchmarks`, `/pricing`, `/docs/cli/analyze`, `/learn/install-and-demo`, `/reviews`, and `/sitemap.xml` return 200; a made-up route must return 404. Verify a tutorial image and playback, the reviews API on an isolated test database without relying on outbound email. Do not publish a fake endorsement.
 5. Publish the LogLens 1.0.0 package, container and GitHub release before presenting it as published. At the time of this website work GitHub reported v0.13.1 as the latest published release. The website uses 1.0.0 release-candidate documentation, including recorded output from the supplied site. The interactive release page automatically checks latest GitHub and PyPI publication. Once published, update any remaining static release-candidate wording and regenerate. Review legal terms and commercial promises before changing them into active offers.
 
 ## Video assets
@@ -46,7 +46,7 @@ Their original poster and captions remain. The shelf displays the poster plus tr
 
 ## Review platform installation and configuration
 
-Follow **REVIEW_SETUP.md** for the required Supabase SQL migration, environment variables, administrator login, signed GitHub webhook, test workflow and optional repository policy patch. These replace the previous GitHub-first review service. Only approved reviews are listed, and no total count or aggregate rating is shown. The raw reviewer email is not retained in the Supabase review tables.
+Follow **REVIEW_SETUP.md** for the required Supabase SQL migration, environment variables, administrator login, signed GitHub webhook, test workflow and optional repository policy patch. These replace the previous GitHub-first review service. New valid website submissions appear automatically without email confirmation; previous private/native GitHub reviews can be approved separately. Only published reviews are listed, and no total count or aggregate rating is shown. The raw reviewer email is not retained in the Supabase review tables.
 
 ## Content ownership and maintenance
 

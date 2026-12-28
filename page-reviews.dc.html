@@ -29,7 +29,7 @@
   <section data-station="{{ station }}" aria-labelledby="h-rev" style="position:relative; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(108px, 15vh, 150px) clamp(16px, 5vw, 72px) 100px; display:flex; flex-direction:column; gap:clamp(48px, 7vw, 88px);">
     <div style="display:flex; flex-direction:column; gap:18px; max-width:860px;">
       <h1 id="h-rev" style="margin:0; font-weight:500; font-size:clamp(38px, 5vw, 84px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">Reviews that you can check.</h1>
-      <p style="margin:0; max-width:640px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">Read moderated feedback from people who have used LogLens. Submit with email verification or through GitHub. Positive and critical feedback are treated equally.</p>
+      <p style="margin:0; max-width:640px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">Read feedback from people who have used LogLens. Submit here without email verification or through GitHub. Positive and critical feedback are treated equally.</p>
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:6px;">
         <button type="button" onClick="{{ toForm }}" style="display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 26px; border-radius:999px; font:600 16px 'Hanken Grotesk', sans-serif; cursor:pointer; border:0; background:var(--accent); color:var(--on-accent);" style-hover="background:var(--accent-hi);">Write a review</button>
         <a href="{{ ghPage }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 26px; border-radius:999px; font:600 16px 'Hanken Grotesk', sans-serif; cursor:pointer; border:1px solid var(--border2); background:rgba(var(--scrim),.8); color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);">The review page on GitHub</a>
@@ -129,9 +129,9 @@
                 <div aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"><label>Website<input type="text" tabindex="-1" autocomplete="off" value="{{ hp }}" onChange="{{ setHp }}"></label></div>
                 <label style="grid-column:1 / -1; display:flex; align-items:flex-start; gap:12px; font-size:15.5px; line-height:1.5; cursor:pointer; min-height:44px;">
                   <input type="checkbox" checked="{{ consent }}" onChange="{{ setConsent }}" style="flex:none; width:22px; height:22px; margin:2px 0 0; accent-color:var(--accent);">
-                  <span>I used LogLens myself, nobody paid me for this review, and it may be public with the name above.</span>
+                  <span>I used LogLens myself, nobody paid me for this review, I have disclosed any affiliation, and I agree to publish it immediately with the name above.</span>
                 </label>
-                <p style="grid-column:1 / -1; margin:0; font-size:15px; line-height:1.55; color:var(--ink2);">We send an email to confirm the address. It is never published. Your review stays private until approved. <a href="#/legal/privacy">Privacy</a></p>
+                <p style="grid-column:1 / -1; margin:0; font-size:15px; line-height:1.55; color:var(--ink2);">Your review appears immediately after submission. No email confirmation is required. Your email is never published; do not include private information in the public fields. <a href="#/legal/privacy">Privacy</a></p>
               </fieldset>
             </sc-if>
 
@@ -187,12 +187,12 @@
     <section aria-labelledby="h-rules" style="display:flex; flex-direction:column; gap:22px;">
       <h2 id="h-rules" style="margin:0; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">Why you can trust this page</h2>
       <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap:1px; border-radius:20px; border:1px solid var(--border); background:var(--border); overflow:hidden;">
-        <li style="display:flex; flex-direction:column; gap:10px; padding:26px; background:var(--bg);"><h3 style="margin:0; font-size:19px; font-weight:600; line-height:1.3;">Private until approved</h3><p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">Website submissions are private until approved. Native GitHub issue submissions are publicly visible immediately.</p></li>
-        <li style="display:flex; flex-direction:column; gap:10px; padding:26px; background:var(--bg);"><h3 style="margin:0; font-size:19px; font-weight:600; line-height:1.3;">A person reads it, then it is shown here</h3><p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">We exclude spam, insults, private data and unrelated texts. The rating plays no part.</p></li>
+        <li style="display:flex; flex-direction:column; gap:10px; padding:26px; background:var(--bg);"><h3 style="margin:0; font-size:19px; font-weight:600; line-height:1.3;">Published on submission</h3><p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">New website reviews appear immediately. GitHub submissions are visible as issues; repository-native reviews are listed after moderation.</p></li>
+        <li style="display:flex; flex-direction:column; gap:10px; padding:26px; background:var(--bg);"><h3 style="margin:0; font-size:19px; font-weight:600; line-height:1.3;">Fair moderation</h3><p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">We may remove spam, insults, private data and unrelated texts. The rating plays no part.</p></li>
         <li style="display:flex; flex-direction:column; gap:10px; padding:26px; background:var(--bg);"><h3 style="margin:0; font-size:19px; font-weight:600; line-height:1.3;">We do not change your words</h3><p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">Published reviews retain the words supplied by the reviewer. Changes to a review require moderation.</p></li>
-        <li style="display:flex; flex-direction:column; gap:10px; padding:26px; background:var(--bg);"><h3 style="margin:0; font-size:19px; font-weight:600; line-height:1.3;">Nobody is paid for it</h3><p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">No money, no discount, no gift. People who work on LogLens do not write reviews.</p></li>
+        <li style="display:flex; flex-direction:column; gap:10px; padding:26px; background:var(--bg);"><h3 style="margin:0; font-size:19px; font-weight:600; line-height:1.3;">Nobody is paid for it</h3><p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">No money, no discount, no gift. Founders and contributors must clearly disclose their affiliation.</p></li>
       </ul>
-      <p style="margin:0; max-width:76ch; padding:16px 20px; border-radius:14px; background:rgba(var(--scrim),.92); font-size:16px; line-height:1.6; color:var(--ink2);">What we cannot check: a confirmed email address or a GitHub account shows that somebody stands behind a review. It does not prove that this person used LogLens. So read what they write, and judge for yourself. All rules are in <a href="{{ ghRules }}" target="_blank" rel="noopener">REVIEWS.md on GitHub</a>.</p>
+      <p style="margin:0; max-width:76ch; padding:16px 20px; border-radius:14px; background:rgba(var(--scrim),.92); font-size:16px; line-height:1.6; color:var(--ink2);">Website email addresses and reviewer identities are not verified. A GitHub account or a previously confirmed email does not prove actual product use. So read what they write, and judge for yourself. All rules are in <a href="{{ ghRules }}" target="_blank" rel="noopener">REVIEWS.md on GitHub</a>.</p>
       <p style="margin:0; font-size:16px; color:var(--ink2);">Not tried it yet? <a href="#/core">Start with Core, free</a>.</p>
     </section>
   </section>
@@ -231,7 +231,7 @@ class Component extends DCLogic {
   componentDidUpdate(prev) { if (prev.path !== this.props.path) {this.readLink();if(this.isConfirm()){this.live?.stop();this.live=null;}else this.startReviews();} if(this.C)this.mountCaptcha(); }
   componentWillUnmount() { this.alive=false;this.live?.stop();this.captchaDispose?.();const w = window.__llWorld; if (w) w.setDial(0.5); }
   isConfirm() { return this.props.path === '/reviews/confirm'; }
-  post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) })).catch(() => ({ status: 0, body: {} })); }
+  post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(url === '/api/review' ? 65000 : 25000) }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) })).catch(() => ({ status: 0, body: {} })); }
   // The link in the email: show the review first, publish it only when the button is pressed.
   readLink() {
     if (!this.isConfirm()) return;
@@ -267,7 +267,7 @@ class Component extends DCLogic {
       if (!s.name.trim()) return 'Please add your name, or a nickname.';
       if (!s.version.trim()&&!github) return 'Please enter the version you used.';
       if (!github && !s.captchaToken) return 'Please complete human verification.';
-      if (!github && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim())) return 'Please add your email address, so that we can send you the link.';
+      if (!github && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim())) return 'Please add your email address for duplicate prevention; no confirmation is required.';
       if (/https?:|www\.|\/\/|\]\(/i.test([s.text, s.name, s.role, s.company].join(' '))) return 'Please leave out web addresses. They would make it look like advertising.';
       if (!s.consent) return 'Please tick the box, so that we may publish it.';
     }
@@ -283,12 +283,12 @@ class Component extends DCLogic {
   }
   send() {
     const s = this.state; if (s.sending) return; this.setState({ sending: true, error: '' });
-    this.post('/api/review', { rating: s.rating, categories: s.cats, text: s.text, name: s.name, role: s.role, company: s.company, version:s.version, github:s.github, usage:s.usage, turnstileToken:s.captchaToken, email: s.email.trim(), consent: s.consent, website: s.hp, elapsedMs: Date.now() - this.t0 }).then((r) => {
-      if (r.status === 200) return this.finish('mail');
+    this.post('/api/review', { rating: s.rating, categories: s.cats, text: s.text, name: s.name, role: s.role, company: s.company, version:s.version, github:s.github, usage:s.usage, turnstileToken:s.captchaToken, email: s.email.trim(), consent: s.consent, publishImmediately: true, website: s.hp, elapsedMs: Date.now() - this.t0 }).then((r) => {
+      if (r.status === 200) { this.live?.refresh(); return this.finish('submitted'); }
       this.C?.resetCaptcha(this.captchaEl);
       if (r.status === 429) return this.setState({ sending: false, error: 'That was a lot of tries. Please wait an hour, or post it from your GitHub account.' });
       if (r.status === 400) return this.setState({ sending: false, error: r.body.error === 'captcha' ? 'Human verification expired. Please try again.' : r.body.error === 'email' ? 'This email address does not look right.' : r.body.error === 'links' ? 'Please leave out web addresses.' : 'Something in the form is not right. Please look through it once more.' });
-      this.setState({sending:false,error:'The review service could not send the email. Please try again in a few minutes.'});
+      this.setState({sending:false,error:'The review service could not complete the submission. Please try again in a few minutes.'});
     });
   }
   finish(done) {
@@ -319,9 +319,9 @@ class Component extends DCLogic {
         link: { title: 'This link is not complete.', text: 'Please open it directly from the email. Some mail programs cut long links, then copy all of it.' },
         down: { title: 'We cannot open it right now.', text: 'Please try the link again in some minutes. It works for seven days.' },
       }[s.cf.s] },
-      doneTitle: { mail: 'Check your inbox.', github: 'One more click.', fallback: 'Our mail did not go out.' }[s.done], doneGithub: s.done === 'github', doneFallback: s.done === 'fallback',
+      doneTitle: { submitted: 'Review submitted. Thank you.', github: 'One more click.', fallback: 'Our mail did not go out.' }[s.done], doneGithub: s.done === 'github', doneFallback: s.done === 'fallback',
       mailUrl: s.done === 'fallback' && s.G ? s.G.mail('review', this.forGithub()) : '',
-      backTitle: { mail: 'Waiting for you', fallback: 'Still here' }[s.done] || 'On GitHub', backText: s.done === 'mail' ? 'Nothing is public until your review is approved after email confirmation.' : s.done === 'fallback' ? 'Nothing is lost. Send it the other way.' : 'Your review is public on GitHub as soon as you post it. It appears here after a person has read it. The rating plays no part.',
+      backTitle: { submitted: 'Submitted', fallback: 'Still here' }[s.done] || 'On GitHub', backText: s.done === 'submitted' ? 'New reviews appear automatically. No email confirmation is needed.' : s.done === 'fallback' ? 'Nothing is lost. Send it the other way.' : 'Your review is public on GitHub as soon as you post it. It appears here after a person has read it. The rating plays no part.',
       pvRating: has ? s.rating : '–', pvDash: ((Math.max(0, s.rating - 1) / 9) * 150.8).toFixed(1) + ' 150.8', pvRing: ringColor,
       pvBorder: s.rating >= 7 ? 'var(--accent)' : 'var(--border2)', pvGlow: s.rating >= 7 ? 'rgba(77,163,255,.18)' : 'transparent',
       pvStep: 'STEP ' + (s.step + 1) + ' OF 4',
@@ -362,7 +362,7 @@ class Component extends DCLogic {
         const err = this.validate(); if (err) { this.setState({ error: err }); return; }
         if (s.step < 3) { this.setState({ step: s.step + 1, error: '' }); this.focusStep(); } else this.send();
       },
-      doneText: { mail: 'If a new review can be submitted, a link will arrive at ' + s.email.trim() + '. Open it, read your review once more and press “Confirm review”. Nothing in the inbox after some minutes? Look in the spam folder.', github: 'GitHub is open in a new tab with your review filled in. Press “Create” there to post it.', fallback: 'Your review is not lost. Send it with your own email program, and we put it on GitHub for you, or post it there yourself.' }[s.done] || '', url: s.url,
+      doneText: { submitted: 'If this was a new submission, it is now public in the reviews above. GitHub synchronization may take a moment. No confirmation email is needed.', github: 'GitHub is open in a new tab with your review filled in. Press “Create” there to post it.', fallback: 'Your review is not lost. Send it with your own email program, and we put it on GitHub for you, or post it there yourself.' }[s.done] || '', url: s.url,
     };
   }
 }

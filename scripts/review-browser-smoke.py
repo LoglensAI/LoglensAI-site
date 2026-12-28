@@ -25,7 +25,7 @@ with sync_playwright() as p:
     rows=shared['rows'] if shared['rows'] is not None else ([sample] if shared['published'] else [])
     p=int(parse_qs(urlparse(url).query).get('page',['0'])[0]);return r.fulfill(json={'reviews':rows[p*5:p*5+5],'hasMore':len(rows)>(p+1)*5,'page':p,'config':cfg})
    if path=='review-config':return r.fulfill(json={'turnstileSiteKey':'mock-sitekey'})
-   if path=='review':submitted.append(body);return r.fulfill(json={'ok':True})
+   if path=='review':submitted.append(body);shared['published']=True;return r.fulfill(json={'ok':True})
    if path=='review-confirm':return r.fulfill(json={'rating':2,'text':sample['review_text'],'who':'Browser QA','already':False} if body.get('only')=='show' else {'ok':True,'already':False})
    if path=='review-admin':
     if r.request.method=='GET':return r.fulfill(status=200 if shared['auth'] else 401,json={'reviews':[dict(sample,status=shared['state'],sync_state='synced' if shared['published'] else 'none')] if shared['auth'] else [],'hasMore':False,'email':'paras@loglensai.com'})
@@ -62,9 +62,12 @@ with sync_playwright() as p:
  page.get_by_text('Human verification (mock)').wait_for(timeout=15000)
  page.get_by_role('checkbox').check()
  page.get_by_role('button',name='Send my review').click()
- heading('Check your inbox.')
+ heading('Review submitted. Thank you.')
+ page.get_by_text(sample['review_text'],exact=True).first.wait_for(timeout=15000)
+ assert shared['published'] and submitted[0]['publishImmediately'] is True
+ shared['published']=False
  assert submitted and submitted[0]['version']=='1.0.0' and submitted[0]['turnstileToken']=='mock-turnstile-token'
- print('PASS browser: four-step interactive review form, optional profile, version and challenge token submitted',flush=True)
+ print('PASS browser: four-step interactive review publishes without email confirmation',flush=True)
  open('/reviews/confirm?tier=none#t='+'a'*43)
  heading('Read it once more, then confirm.')
  page.get_by_role('button',name='Confirm review').click();heading('Review submitted. Thank you.')
