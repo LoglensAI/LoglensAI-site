@@ -275,7 +275,7 @@ class Component extends DCLogic {
     '/audit': ['Free log-cost audit', 'Free observability cost audit — LogLens AI'],
     '/errors': ['Error explainers', 'Log error explainers — LogLens AI'],
   };
-  NAV = [['Apex', '/apex'], ['Core', '/core'], ['How it works', '/how-it-works'], ['Learn', '/learn'], ['Docs', '/docs'], ['Releases', '/releases'], ['Compare', '/compare'], ['Benchmarks', '/benchmarks'], ['Pricing', '/pricing'], ['Community', '/community'], ['About', '/about']];
+  NAV = [['Apex', '/apex'], ['Core', '/core'], ['How it works', '/how-it-works'], ['Learn', '/learn'], ['Docs', '/docs'], ['Releases', '/releases'], ['Compare', '/compare'], ['Benchmarks', '/benchmarks'], ['Pricing', '/pricing'], ['Reviews', '/reviews'], ['Community', '/community'], ['About', '/about']];
   readRoute() {
     const h = (location.hash || '').replace(/^#/, '');
     if (h && h.startsWith('/')) return h.replace(/\/$/, '') || '/';

@@ -29,7 +29,9 @@ const base={rating:2,categories:{setup:3,detection:2},text:'I evaluated staging 
     if(table==='ll_review_public')assert.equal(opts.headers.apikey,process.env.SUPABASE_PUBLISHABLE_KEY);else assert.equal(opts.headers.apikey,process.env.SUPABASE_SECRET_KEY);
     const select=u.searchParams.get('select');assert(/^[a-z_,]+$/.test(select));
     const args=[];let where='';for(const col of ['status','source'])if(u.searchParams.has(col)){args.push(u.searchParams.get(col).slice(3));where+=(where?' and ':' where ')+col+'=$'+args.length;}
-    return response((await db.query('select '+select+' from public.'+table+where+' limit '+Number(u.searchParams.get('limit')||1000)+' offset '+Number(u.searchParams.get('offset')||0),args)).rows);
+    const order=u.searchParams.get('order');assert(!order||['published_at.desc,id.desc','created_at.desc,id.desc','created_at.desc'].includes(order));
+    const sqlOrder=order?' order by '+order.split(',').map(x=>x.replace('.desc',' desc')).join(','):'';
+    return response((await db.query('select '+select+' from public.'+table+where+sqlOrder+' limit '+Number(u.searchParams.get('limit')||1000)+' offset '+Number(u.searchParams.get('offset')||0),args)).rows);
    }
    if(u.pathname==='/auth/v1/token')return b.password==='test-password'?response({user:adminUser,access_token:'mock-session-token',expires_in:3600}):response({},400);
    if(u.pathname==='/auth/v1/user')return opts.headers.Authorization==='Bearer mock-session-token'?response(adminUser):response({},401);
@@ -94,6 +96,12 @@ const base={rating:2,categories:{setup:3,detection:2},text:'I evaluated staging 
    assert.deepEqual(require('../server/_mail').mailFailure({code:'SECRET',message:'private',responseCode:535}),{smtpStatus:535});
    assert.equal((await db.query("select count(*)::int as n from public.ll_review_public")).rows[0].n,0);
   }finally{global.fetch=original;console.error=originalLog;delete process.env.BREVO_API_KEY;}
+ });
+ await test('public listings paginate five approved rows; previous reviews retained and unapproved excluded',async()=>{
+  const old={rating:8,parts:[1,2,3,4],text:'Local test only: existing imported reviewer feedback used to verify pagination.',name:'Pagination QA',role:'Engineer',company:'QA',version:'0.13.1',usage:'staging',github:'qa-user'};
+  for(let i=1;i<=12;i++)await db.query('select public.ll_review_import($1,$2,$3,$4)',[1000+i,new Date(Date.UTC(2026,11,25,0,i)).toISOString(),JSON.stringify({...old,name:'QA '+i}),i===12?'pending':'approved']);
+  const ids=[];for(const [page,size,hasMore] of [[0,5,true],[1,5,true],[2,1,false],[3,0,false]]){const r=await request(pub,null,{method:'GET',query:{page:String(page)}});assert.equal(r.statusCode,200);assert.equal(r.body.page,page);assert.equal(r.body.reviews.length,size);assert.equal(r.body.hasMore,hasMore);assert(!Object.hasOwn(r.body,'count'));ids.push(...r.body.reviews.map(x=>x.github_issue));}
+  assert.equal(new Set(ids).size,11);assert(!ids.includes(1012));assert(ids.includes(1001));assert.equal((await request(pub,null,{method:'GET',query:{page:'-1'}})).statusCode,400);
  });
  await test('logout clears session cookie',async()=>{const r=await adm({action:'logout'});assert.match(r.headers['Set-Cookie'],/Max-Age=0/);});
  await db.close();console.log(n+' API checks passed with actual local SQL, mocked Supabase transport/Auth, SMTP, Turnstile and GitHub. No live requests.');

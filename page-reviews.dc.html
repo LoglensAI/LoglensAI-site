@@ -36,10 +36,10 @@
       </div>
     </div>
 
-    <sc-if value="{{ hasReviews }}" hint-placeholder-val="{{ false }}">
     <section aria-labelledby="h-wall" style="display:flex; flex-direction:column; gap:22px;">
       <h2 id="h-wall" style="margin:0; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">What people say</h2>
-      <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:16px; align-items:start;">
+      <p role="status" aria-live="polite" style="color:var(--ink2); margin:0;">{{ wallStatus }}</p>
+      <ul aria-label="Published reviews" style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:16px; align-items:start;">
         <sc-for list="{{ wall }}" as="r" hint-placeholder-count="0">
           <li style="display:flex; flex-direction:column; gap:16px; max-width:640px; padding:26px; border-radius:18px; border:1px solid var(--border2); background:rgba(var(--scrim),.95); box-sizing:border-box;">
             <sc-if value="{{ r.rating }}" hint-placeholder-val="{{ true }}"><span style="font-size:26px; font-weight:500; letter-spacing:-0.02em;">{{ r.rating }} <span style="font-size:17px; color:var(--ink2); letter-spacing:0;">/ 10</span></span></sc-if>
@@ -48,10 +48,9 @@
           </li>
         </sc-for>
       </ul>
-      <sc-if value="{{ moreReviews }}"><button type="button" onClick="{{ loadMore }}" style="align-self:flex-start;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--border2);color:var(--ink);background:var(--surface);cursor:pointer;">Load earlier reviews</button></sc-if>
+      <sc-if value="{{ showPagination }}"><nav aria-label="Review pages" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;"><button type="button" onClick="{{ previousReviews }}" disabled="{{ firstReviewPage }}" style="min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--border2);color:var(--ink);background:var(--surface);cursor:pointer;">Previous</button><span aria-live="polite" style="color:var(--ink2);">Page {{ reviewPage }}</span><button type="button" onClick="{{ nextReviews }}" disabled="{{ lastReviewPage }}" style="min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--border2);color:var(--ink);background:var(--surface);cursor:pointer;">Next</button></nav></sc-if>
+      <sc-if value="{{ reviewError }}"><button type="button" onClick="{{ retryReviews }}" style="align-self:flex-start;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--border2);color:var(--ink);background:var(--surface);cursor:pointer;">Retry loading reviews</button></sc-if>
     </section>
-    </sc-if>
-    <sc-if value="{{ reviewError }}"><p role="status" style="color:var(--ink2);">{{ reviewError }}</p></sc-if>
 
     <section aria-labelledby="h-form" ref="{{ formRef }}" style="scroll-margin-top:90px;">
     <div style="display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; width:100%;">
@@ -205,11 +204,11 @@ const WORDS = ['Choose a number from 1 to 10', 'It did not work for us', 'Rough 
 const CATS = [['setup', 'Ease of setup'], ['detection', 'Detection quality'], ['docs', 'Documentation'], ['value', 'Value']];
 const CW = ['', 'Poor', 'Weak', 'OK', 'Good', 'Great'];
 // Reviews read only the Supabase-approved projection; GitHub is a synchronized secondary display.
-// The page never says how many there are. Without reviews, the part "What people say" is not there at all.
+// Always show the public section, with five approved reviews per page and no aggregate or total count.
 const RULES = 'https://github.com/LoglensAI/LogLens-AI/blob/main/REVIEWS.md';
 class Component extends DCLogic {
   dialRef = React.createRef(); bodyRef = React.createRef(); doneRing = React.createRef(); formRef = React.createRef(); captchaRef = React.createRef();
-  state = { G: null, ghPage: RULES, gh: [], moreReviews: false, reviewError: '', captchaToken: '', version: '', github: '', usage: 'not-specified', cf: { s: 'load' }, step: 0, rating: 0, cats: { setup: 0, detection: 0, docs: 0, value: 0 }, text: '', name: '', role: '', company: '', email: '', consent: false, hp: '', error: '', done: '', sending: false };
+  state = { G: null, ghPage: RULES, gh: [], moreReviews: false, reviewPage: 0, reviewsLoaded: false, reviewError: '', captchaToken: '', version: '', github: '', usage: 'not-specified', cf: { s: 'load' }, step: 0, rating: 0, cats: { setup: 0, detection: 0, docs: 0, value: 0 }, text: '', name: '', role: '', company: '', email: '', consent: false, hp: '', error: '', done: '', sending: false };
   t0 = Date.now();
   componentDidMount() {
     this.alive=true;
@@ -219,7 +218,7 @@ class Component extends DCLogic {
   }
   startReviews() {
     if(this.isConfirm()||this.live||!this.C)return;
-    this.live=this.C.watchReviews((rows,moreReviews)=>{if(this.alive)this.setState({gh:rows.map(this.C.viewReview),moreReviews,reviewError:''});},reviewError=>{if(this.alive)this.setState({reviewError});});
+    this.live=this.C.watchReviews((rows,moreReviews,reviewPage)=>{if(this.alive)this.setState({gh:rows.map(this.C.viewReview),moreReviews,reviewPage,reviewsLoaded:true,reviewError:''});},reviewError=>{if(this.alive)this.setState({reviewError});});
   }
   mountCaptcha(){
     const el=this.captchaRef.current;
@@ -308,7 +307,7 @@ class Component extends DCLogic {
       isConfirm: this.isConfirm(), isPage: !this.isConfirm(), formRef: this.formRef, publish: () => this.publish(), viaGithub: () => this.viaGithub(), again: () => this.setState({ done: '', error: '' }),
       ghPage: s.ghPage, ghRules: RULES,
       toForm: () => { const f = this.formRef.current; if (f) { f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); this.focusStep(); } },
-      hasReviews: s.gh.length > 0, wall: s.gh, moreReviews:s.moreReviews, loadMore:()=>this.live?.more(), reviewError:s.reviewError, captchaRef:this.captchaRef, usage:s.usage,setUsage:set('usage'),
+      wall: s.gh, wallStatus:s.reviewError||(!s.reviewsLoaded?'Loading reviews…':s.gh.length?'':'No published reviews yet.'), showPagination:s.moreReviews||s.reviewPage>0, firstReviewPage:s.reviewPage===0, lastReviewPage:!s.moreReviews,reviewPage:s.reviewPage+1,previousReviews:()=>this.live?.previous(),nextReviews:()=>this.live?.next(),retryReviews:()=>this.live?.refresh(), reviewError:s.reviewError, captchaRef:this.captchaRef, usage:s.usage,setUsage:set('usage'),
       cf: { title: '', text: '', review: s.cf.text, who: s.cf.who, rating: s.cf.rating, url: s.cf.url || '', show: ['show', 'busy', 'again', 'done'].includes(s.cf.s), canPublish: ['show', 'busy', 'again'].includes(s.cf.s), busy: s.cf.s === 'busy', button: s.cf.s === 'busy' ? 'Confirming…' : s.cf.s === 'again' ? 'Try again' : 'Confirm review', back: 'To the reviews', ...{
         load: { title: 'One moment.', text: 'We open your review.' },
         show: { title: 'Read it once more, then confirm.', text: 'This submits your review for moderation. Your email address stays private.' },

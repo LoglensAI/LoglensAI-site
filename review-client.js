@@ -27,21 +27,21 @@ export function mountCaptcha(el,onToken,onError=()=>{}){
 }
 export function resetCaptcha(el){widgets.get(el)?.reset();}
 export function watchReviews(onRows,onError=()=>{}){
- let stopped=false,inflight=false,client=null,channel=null,pages=1,wanted=1,timer,subscription=false;
+ let stopped=false,inflight=false,queued=false,client=null,channel=null,displayed=0,wanted=0,hasMore=false,timer,subscription=false;
  const pull=async()=>{
-  if(stopped||inflight||document.hidden)return;inflight=true;
+  if(stopped||document.hidden)return;
+  if(inflight){queued=true;return;}
+  inflight=true;const page=wanted;
   try{
-   let rows=[],hasMore=false,conf;
-   for(let p=0;p<wanted;p++){
-    const r=await fetch('/api/reviews-public?page='+p,{cache:'no-store',signal:AbortSignal.timeout(12000)});
-    if(!r.ok)throw Error('Reviews temporarily unavailable');
-    const d=await r.json();if(!Array.isArray(d.reviews))throw Error('Invalid review list');
-    rows.push(...d.reviews);conf=d.config;hasMore=d.hasMore;
-    if(!hasMore)break;
-   }
-   if(stopped)return;
-   pages=wanted;
-   onRows([...new Map(rows.map(r=>[r.id,r])).values()],hasMore);
+   const r=await fetch('/api/reviews-public?page='+page,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+   if(!r.ok)throw Error('Reviews temporarily unavailable');
+   const d=await r.json();if(!Array.isArray(d.reviews)||d.reviews.length>5)throw Error('Invalid review list');
+   if(stopped||wanted!==page)return;
+   // If all reviews on a later page were withdrawn, return to the first page automatically.
+   if(page>0&&!d.reviews.length){wanted=0;queued=true;return;}
+   displayed=page;hasMore=d.hasMore===true&&page<1000;
+   onRows([...new Map(d.reviews.map(r=>[r.id,r])).values()],hasMore,displayed);
+   const conf=d.config;
    // Realtime is an optimization; bounded polling and focus refresh also cover reconnects/deletes.
    if(conf?.url&&conf?.key&&!subscription){
     subscription=true;
@@ -51,12 +51,13 @@ export function watchReviews(onRows,onError=()=>{}){
       channel=client.channel('loglens-approved-reviews').on('postgres_changes',{event:'*',schema:'public',table:'ll_review_public'},()=>pull()).subscribe();
     }).catch(()=>{subscription=false;});
    }
-  }catch{if(!stopped)onError('Reviews are temporarily unavailable. Please try again shortly.');}finally{inflight=false;}
+  }catch{if(!stopped&&wanted===page){wanted=displayed;onError('Reviews are temporarily unavailable. Please try again shortly.');}}finally{inflight=false;if(queued&&!stopped){queued=false;void pull();}}
  };
  const focus=()=>pull();
  const stop=()=>{stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',focus);if(client&&channel)client.removeChannel(channel);};
+ const go=page=>{if(stopped||page<0||page>1000||page===wanted)return;wanted=page;void pull();};
  timer=setInterval(pull,20000);document.addEventListener('visibilitychange',focus);void pull();
- return {stop,more:()=>{if(inflight)return;wanted=pages+1;void pull();},refresh:pull};
+ return {stop,next:()=>{if(hasMore)go(displayed+1);},previous:()=>go(displayed-1),refresh:pull};
 }
 const repo='https://github.com/LoglensAI/LogLens-AI/issues/';
 export function viewReview(r){
