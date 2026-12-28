@@ -1,145 +1,426 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<meta name="description" content="LogLens AI pricing: Core is free and MIT-licensed. Apex adds the log store, memory and drafted remediation. Enterprise adds deployment help for regulated environments.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I have to replace my observability vendor?","acceptedAnswer":{"@type":"Answer","text":"No. LogLens AI Apex sits in front of the vendor you already run and sends it less. You can also run LogLens AI on its own."}},{"@type":"Question","name":"Does LogLens AI need an internet connection?","acceptedAnswer":{"@type":"Answer","text":"No. It installs and runs offline, makes no runtime network calls, and verifies the Apex licence offline."}},{"@type":"Question","name":"What happens to detection if my Apex licence lapses?","acceptedAnswer":{"@type":"Answer","text":"Detection never stops. Core detection keeps running, licensed or not."}},{"@type":"Question","name":"Is a language model required?","acceptedAnswer":{"@type":"Answer","text":"No. The product is complete with every model off. An optional local model can write a cited narrative."}},{"@type":"Question","name":"Can I use Core commercially?","acceptedAnswer":{"@type":"Answer","text":"Yes. Core is MIT-licensed."}}]}</script>
+<meta name="description" content="Explore free LogLens AI Core and proposed self-hosted Apex Solo, Team, Business and Enterprise plans with flat software subscription pricing.">
+
 </helmet>
 <div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
-  <section data-station="pricing" aria-labelledby="h-price" style="position:relative; min-height:100svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 64px; display:flex; flex-direction:column; gap:48px;">
-  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
-    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px;">
-      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI · Pricing</p>
-      <h1 id="h-price" style="margin:0; font-weight:500; font-size:clamp(38px, 5vw, 84px); line-height:1; letter-spacing:-0.035em; text-wrap:balance; max-width:16ch;">Free to detect. Paid to remember.</h1>
-      <p style="margin:0; max-width:600px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">Detection never stops, licensed or not. Every tier runs on your machines, offline.</p>
-    </div>
-
-    <div ref="{{ stageRef }}" onPointerMove="{{ tilt }}" onPointerLeave="{{ untilt }}" style="perspective:1800px; perspective-origin:50% 30%; --rx:0deg; --ry:0deg;">
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:20px; align-items:stretch; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .5s cubic-bezier(.2,.7,.2,1);">
-        <article data-tilt="7" aria-labelledby="t-core" style="transform:{{ zCore }}; transition:transform .6s cubic-bezier(.2,.7,.2,1); padding:28px; border-radius:20px; border:1px solid var(--border2); background:rgba(var(--scrim),.92); display:flex; flex-direction:column; gap:20px; box-shadow:0 30px 60px rgba(0,0,0,.35);">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-            <h2 id="t-core" style="margin:0; font-size:22px; font-weight:600;">Core</h2>
-            <span style="display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 10px; border:1px solid var(--border2); border-radius:999px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);"><span style="width:8px; height:8px; border-radius:50%; background:var(--accent);"></span>SHIPPING</span>
-          </div>
-          <p style="margin:0; display:flex; align-items:baseline; gap:10px;"><span style="font-family:'JetBrains Mono', monospace; font-size:44px; font-weight:500; letter-spacing:-0.03em;">$0</span><span style="color:var(--ink2);">MIT, forever</span></p>
-          <p style="margin:0; font-size:15.5px; line-height:1.55; color:var(--ink2);">The open-source engine. Complete on its own.</p>
-          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.45;">
-            <li>· Template mining and every detector</li><li>· Incident grouping, eight-state lifecycle</li><li>· Plain-language, deterministic explanation</li><li>· Python CLI and SDK, Docker image</li><li>· Runs fully offline</li>
-          </ul>
-          <a href="#/open-source" style="margin-top:auto; display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">pip install loglensai</a>
-        </article>
-
-        <article data-tilt="7" aria-labelledby="t-apex" style="transform:{{ zApex }}; transition:transform .6s cubic-bezier(.2,.7,.2,1); padding:28px; border-radius:20px; border:2px solid var(--accent); background:rgba(var(--scrim),.95); display:flex; flex-direction:column; gap:20px; box-shadow:0 40px 90px rgba(0,0,0,.45), 0 0 80px rgba(77,163,255,.18);">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-            <h2 id="t-apex" style="margin:0; font-size:22px; font-weight:600;">Apex</h2>
-            <span style="display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 10px; border:1px solid var(--border2); border-radius:999px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);"><span style="width:8px; height:8px; border-radius:50%; border:1.5px solid var(--accent); background:linear-gradient(90deg, var(--accent) 50%, transparent 50%); box-sizing:border-box;"></span>IN TESTING</span>
-          </div>
-          <p style="margin:0; display:flex; flex-direction:column; gap:6px;"><span style="font-family:'JetBrains Mono', monospace; font-size:36px; font-weight:500; letter-spacing:-0.03em;">$[—]<span style="font-size:16px; color:var(--ink2);"> / [unit] / month</span></span><span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3); border:1px dashed var(--border2); border-radius:6px; padding:4px 8px; align-self:flex-start;">placeholder · price not yet set</span></p>
-          <p style="margin:0; font-size:15.5px; line-height:1.55; color:var(--ink2);">Everything in Core, plus the layer that remembers and acts. One key, verified offline.</p>
-          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.45;">
-            <li>· Built-in encrypted log store</li><li>· Memory that survives restarts</li><li>· Bill reduction in front of your vendor</li><li>· Evidence layer and ranked investigation</li><li style="color:var(--ink2);">· Dependencies, self-healing drafts, integrations <span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em;">COMING</span></li>
-          </ul>
-          <a href="mailto:paras@loglensai.com?subject=Apex%20design%20partner" style="margin-top:auto; display:flex; align-items:center; justify-content:center; min-height:52px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Become a design partner</a>
-        </article>
-
-        <article data-tilt="7" aria-labelledby="t-ent" style="transform:{{ zEnt }}; transition:transform .6s cubic-bezier(.2,.7,.2,1); padding:28px; border-radius:20px; border:1px solid var(--border); background:rgba(var(--scrim),.88); display:flex; flex-direction:column; gap:20px; box-shadow:0 20px 50px rgba(0,0,0,.3);">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-            <h2 id="t-ent" style="margin:0; font-size:22px; font-weight:600;">Enterprise</h2>
-          </div>
-          <p style="margin:0; display:flex; align-items:baseline; gap:10px;"><span style="font-size:32px; font-weight:500; letter-spacing:-0.02em;">Talk to us</span></p>
-          <p style="margin:0; font-size:15.5px; line-height:1.55; color:var(--ink2);">Apex for regulated and air-gapped organisations.</p>
-          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:15px; line-height:1.45;">
-            <li>· Everything in Apex</li><li>· Help planning air-gapped and regulated installs</li><li>· Volume and multi-tenant licensing</li><li>· Security and procurement review support</li><li style="color:var(--ink3);">· [Support terms — to be defined]</li>
-          </ul>
-          <a href="mailto:paras@loglensai.com?subject=Enterprise" style="margin-top:auto; display:flex; align-items:center; justify-content:center; min-height:52px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Get in touch</a>
-        </article>
+  <section data-station="pricing" aria-labelledby="h-price" style="position:relative; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(108px, 15vh, 150px) clamp(20px, 5vw, 72px) 64px; display:flex; flex-direction:column; gap:40px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:24px 48px;">
+      <div style="display:flex; flex-direction:column; gap:16px; max-width:760px;">
+        <h1 id="h-price" style="margin:0; font-weight:500; font-size:clamp(38px, 5vw, 84px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">Free to detect. Paid to go further.</h1>
+        <p style="margin:0; max-width:620px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">Core is free for permitted use. Apex is the self-hosted enterprise roadmap: flat software pricing, advanced intelligence and governance. Proposed limits and prices are indicative, not a purchase offer.</p>
       </div>
+      <div role="group" aria-label="How you pay" style="display:flex; gap:4px; padding:4px; border-radius:999px; border:1px solid var(--border2); background:rgba(var(--scrim),.9);">
+        <button type="button" onClick="{{ monthly }}" aria-pressed="{{ mOn }}" style="min-height:44px; padding:0 20px; border:0; border-radius:999px; background:{{ mBg }}; color:{{ mInk }}; font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">Monthly</button>
+        <button type="button" onClick="{{ yearly }}" aria-pressed="{{ yOn }}" style="min-height:44px; padding:0 20px; border:0; border-radius:999px; background:{{ yBg }}; color:{{ yInk }}; font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">Indicative yearly price</button>
+      </div>
+    </div>
+    <p role="note" style="margin:0;padding:14px 18px;border-radius:12px;border:1px solid var(--border2);background:rgba(var(--scrim),.93);font-size:16px;line-height:1.55;"><strong>Proposed pricing and entitlements.</strong> Apex is in development and validation. Prices and customer-size limits may change. No payment is collected. Core retains its existing detection and safety features.</p>
+
+    <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:16px; align-items:stretch;">
+      <sc-for list="{{ plans }}" as="p" hint-placeholder-count="4">
+        <li data-tilt="4" style="display:flex; flex-direction:column; gap:18px; padding:26px; border-radius:20px; border:{{ p.border }}; background:rgba(var(--scrim),.95); box-sizing:border-box;">
+          <div style="display:flex; flex-direction:column; gap:6px;"><h2 style="margin:0; font-size:23px; font-weight:600;">{{ p.name }}</h2><p style="margin:0; font-size:15.5px; line-height:1.5; color:var(--ink2); min-height:3em;">{{ p.who }}</p></div>
+          <p style="margin:0; display:flex; flex-direction:column; gap:2px; min-height:74px;"><span style="font-size:{{ p.size }}; font-weight:500; letter-spacing:-0.03em; line-height:1.1; font-variant-numeric:tabular-nums;">{{ p.price }}</span><span style="font-size:15px; color:var(--ink2);">{{ p.per }}</span></p>
+          <p style="margin:0; font-size:15.5px; font-weight:600;">{{ p.plus }}</p>
+          <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:15.5px; line-height:1.45;"><sc-for list="{{ p.items }}" as="i" hint-placeholder-count="4"><li style="display:flex; gap:10px;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{ i.ink }}" stroke-width="{{ i.sw }}" style="flex:none; margin-top:4px;"><path d="{{ i.d }}"></path></svg><span>{{ i.t }}<sc-if value="{{ i.soon }}"> <span style="display:inline-block; padding:0 8px; border-radius:999px; border:1px solid var(--border2); font-size:13px; line-height:20px; color:var(--ink2); white-space:nowrap;">Coming</span></sc-if></span></li></sc-for></ul>
+          <a href="{{ p.href }}" style="margin-top:auto; display:flex; align-items:center; justify-content:center; min-height:52px; border-radius:999px; border:1px solid {{ p.btnBd }}; background:{{ p.btnBg }}; color:{{ p.btnInk }}; font-weight:600;" style-hover="opacity:.88;">{{ p.cta }}</a>
+        </li>
+      </sc-for>
+    </ul>
+    <p style="margin:0; padding:14px 18px; border-radius:12px; background:rgba(var(--scrim),.9); font-size:15px; line-height:1.6; color:var(--ink2); max-width:92ch;">Prices in US dollars, without tax. A server is one machine or cluster where Apex runs; machines that only send logs are free. 30 days money back on the first payment. A clock and “Coming” mean planned and not built yet: you do not pay for a function that is not there. The details are in the <a href="#/legal/premium">premium agreement</a>.</p>
+  </section>
+
+  <section data-station="pricing" aria-labelledby="h-why" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:40px clamp(20px, 5vw, 72px);">
+    <h2 id="h-why" style="margin:0 0 22px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">What you pay for</h2>
+    <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:1px; border-radius:20px; border:1px solid var(--border); background:var(--border); overflow:hidden;">
+      <sc-for list="{{ why }}" as="w" hint-placeholder-count="6">
+        <li style="display:flex; flex-direction:column; gap:10px; padding:26px; background:var(--bg); box-sizing:border-box;">
+          <h3 style="margin:0; font-size:20px; font-weight:600; line-height:1.3;">{{ w.name }}</h3>
+          <p style="margin:0; font-size:16px; line-height:1.55; color:var(--ink2);">{{ w.text }}</p>
+          <span style="margin-top:auto; padding-top:4px; font-size:15px; font-weight:600; color:{{ w.ink }};">{{ w.state }}</span>
+        </li>
+      </sc-for>
+    </ul>
+  </section>
+
+  <section data-station="pricing" aria-labelledby="h-extra" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:40px clamp(20px, 5vw, 72px);">
+    <h2 id="h-extra" style="margin:0 0 22px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">When a standard plan does not fit</h2>
+    <div style="border-radius:20px; border:1px solid var(--border); background:rgba(var(--scrim),.95); overflow:hidden;">
+      <sc-for list="{{ extras }}" as="x" hint-placeholder-count="3">
+        <div style="display:flex; flex-wrap:wrap; gap:14px 32px; align-items:center; padding:24px 26px; border-bottom:1px solid var(--border);">
+          <div style="flex:1 1 220px; display:flex; flex-direction:column; gap:4px;"><h3 style="margin:0; font-size:20px; font-weight:600;">{{ x.name }}</h3><span style="font-size:16px; color:var(--ink2);">{{ x.price }}</span></div>
+          <p style="flex:3 1 380px; margin:0; font-size:16px; line-height:1.55;">{{ x.text }}</p>
+          <a href="{{ x.href }}" style="display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">{{ x.cta }}</a>
+        </div>
+      </sc-for>
     </div>
   </section>
 
   <section data-station="pricing" aria-labelledby="h-matrix" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:64px clamp(20px, 5vw, 72px);">
-    <h2 id="h-matrix" style="margin:0 0 24px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">Compare tiers</h2>
-    <div style="overflow-x:auto; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.92);">
-      <table style="width:100%; min-width:640px; border-collapse:collapse; font-size:15px;">
-        <thead>
-          <tr style="text-align:left; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink3);">
-            <th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Capability</th>
-            <th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Core</th>
-            <th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Apex</th>
-            <th scope="col" style="padding:16px 20px; border-bottom:1px solid var(--border); font-weight:500;">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
-            <tr>
-              <th scope="row" style="padding:14px 20px; border-bottom:1px solid var(--border); text-align:left; font-weight:500;">{{ r.name }}</th>
-              <td style="padding:14px 20px; border-bottom:1px solid var(--border); font-family:'JetBrains Mono', monospace; color:{{ r.coreInk }};">{{ r.core }}</td>
-              <td style="padding:14px 20px; border-bottom:1px solid var(--border); font-family:'JetBrains Mono', monospace;">{{ r.apex }}</td>
-              <td style="padding:14px 20px; border-bottom:1px solid var(--border); font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.08em; color:var(--ink2);">{{ r.status }}</td>
-            </tr>
-          </sc-for>
-        </tbody>
-      </table>
+    <h2 id="h-matrix" style="margin:0 0 24px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">Proposed entitlements by plan</h2>
+    <div tabindex="0" role="region" aria-label="Comparison table" style="overflow-x:auto; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.95);">
+      <table style="width:100%; min-width:860px; border-collapse:separate; border-spacing:0; font-size:16px; line-height:1.4;">
+        <thead><tr style="text-align:left;"><th scope="col" style="padding:16px 18px; border-bottom:1px solid var(--border2); font-weight:600; position:sticky; left:0; z-index:1; background:var(--bg); width:clamp(150px, 30vw, 430px); min-width:150px; box-sizing:border-box;">Function</th><th scope="col" style="padding:16px 18px; border-bottom:1px solid var(--border2); font-weight:600;">Core</th><th scope="col" style="padding:16px 18px; border-bottom:1px solid var(--border2); font-weight:600;">Solo</th><th scope="col" style="padding:16px 18px; border-bottom:1px solid var(--border2); font-weight:600;">Team</th><th scope="col" style="padding:16px 18px; border-bottom:1px solid var(--border2); font-weight:600;">Business</th><th scope="col" style="padding:16px 18px;border-bottom:1px solid var(--border2);font-weight:600;">Enterprise</th><th scope="col" style="padding:16px 18px; border-bottom:1px solid var(--border2); font-weight:600;">State</th></tr></thead>
+        <tbody><sc-for list="{{ rows }}" as="r" hint-placeholder-count="30"><tr><th scope="{{ r.scope }}" style="padding:{{ r.pad }}; border-bottom:1px solid var(--border); text-align:left; font-weight:{{ r.weight }}; font-size:{{ r.fs }}; position:sticky; left:0; z-index:1; background:var(--bg); width:clamp(150px, 30vw, 430px); min-width:150px; box-sizing:border-box;">{{ r.name }}</th><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4"><td style="padding:13px 18px; border-bottom:1px solid var(--border); color:{{ c.ink }};"><sc-if value="{{ c.yes }}"><svg role="img" aria-label="{{ c.label }}" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="{{ c.stroke }}" stroke-width="{{ c.sw }}" style="display:block;"><path d="{{ c.d }}"></path></svg></sc-if>{{ c.text }}</td></sc-for><td style="padding:13px 18px; border-bottom:1px solid var(--border); font-size:15px; color:var(--ink2); white-space:nowrap;">{{ r.status }}</td></tr></sc-for></tbody>
+      </table><p style="padding:12px 18px;color:var(--ink2);">*Core use is subject to the licence. Apex entitlements do not remove already supported Core features.</p>
     </div>
   </section>
 
-  <section aria-labelledby="h-faq" style="box-sizing:border-box; max-width:960px; margin:0 auto; padding:64px clamp(20px, 5vw, 72px) 140px; display:flex; flex-direction:column; gap:20px;">
+  <section aria-labelledby="h-faq" style="box-sizing:border-box; max-width:960px; margin:0 auto; padding:64px clamp(20px, 5vw, 72px) 140px; display:flex; flex-direction:column; gap:14px;">
     <h2 id="h-faq" style="margin:0 0 8px; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">Questions</h2>
     <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="5">
-      <details style="border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.9); padding:0 20px;">
-        <summary style="min-height:60px; display:flex; align-items:center; cursor:pointer; font-size:17px; font-weight:600; list-style:none;">{{ f.q }}</summary>
-        <p style="margin:0 0 20px; font-size:16px; line-height:1.6; color:var(--ink2);">{{ f.a }}</p>
-      </details>
+      <details style="border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.93); padding:0 20px;"><summary style="min-height:60px; display:flex; align-items:center; cursor:pointer; font-size:17px; font-weight:600; list-style:none;">{{ f.q }}</summary><p style="margin:0 0 20px; font-size:16px; line-height:1.6; color:var(--ink2);">{{ f.a }}</p></details>
     </sc-for>
-    <p style="margin:12px 0 0; font-size:15px; color:var(--ink2);">Unsure what you would save? <a href="#/audit">Get a free log-cost audit</a> · <a href="#/about">Who builds LogLens AI</a></p>
+    <p style="margin:12px 0 0; font-size:16px; color:var(--ink2);">Unsure what you would save? <a href="#/audit">Get a free log-cost audit</a>.</p>
   </section>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// Prices in US dollars a month. A year costs ten months. m: null means by quotation.
+// A text that starts with "~" is planned and gets the tag "Coming". Take the "~" away when it is built.
+const PLANS = [
+  {
+    "name": "Core",
+    "who": "Everyone — free for internal and production use, subject to its licence.",
+    "m": 0,
+    "plus": "Free Core:",
+    "items": [
+      "Deterministic anomaly detection and grouping",
+      "Heartbeat and basic watchdog; reliable alert delivery",
+      "Local security and data protection",
+      "CLI, Python SDK, Docker, live watch and single-node search",
+      "Core alert channels and Grafana integration",
+      "Community support"
+    ],
+    "cta": "Start free",
+    "href": "#/core"
+  },
+  {
+    "name": "Solo",
+    "who": "1 user · 1–2 servers (proposed)",
+    "m": 5,
+    "plus": "Everything in Core, plus proposed Apex entitlement:",
+    "items": [
+      "Native Go engine and dedicated log store (built)",
+      "~Full advanced detection and incident investigation",
+      "~Optional local LLM; email and webhook alerts",
+      "~Persistent configuration and learned state",
+      "~Advanced logs, metrics and traces correlation"
+    ],
+    "cta": "Request access",
+    "href": "#/community/premium/solo"
+  },
+  {
+    "name": "Team",
+    "who": "~10 users · ~5 servers (proposed)",
+    "m": 19,
+    "main": true,
+    "plus": "Everything in Solo, plus:",
+    "items": [
+      "~Teams, roles, MFA and API keys",
+      "~Slack, Teams, Jira and PR drafts",
+      "~Approval-based remediation workflows"
+    ],
+    "cta": "Request access",
+    "href": "#/community/premium/team"
+  },
+  {
+    "name": "Business",
+    "who": "Many teams and tenants · ~25 servers (proposed)",
+    "m": 59,
+    "plus": "Everything in Team, plus:",
+    "items": [
+      "~Bill reduction and savings audit",
+      "~Dependency maps and governed AI-agent evidence",
+      "~Bucket storage, backup and restore, legal hold",
+      "~Multi-signal correlation and multi-cluster management",
+      "~Capacity forecasting and predictive detection"
+    ],
+    "cta": "Request access",
+    "href": "#/community/premium/business"
+  },
+  {
+    "name": "Enterprise",
+    "who": "Custom size and contractual needs",
+    "m": null,
+    "plus": "Everything in Business, plus:",
+    "items": [
+      "~SSO (LDAP/AD, OIDC), air-gapped installer and signed usage reports",
+      "~Multiple organizations, distributed HA, clustering and automatic failover",
+      "~Priority support, contracted SLA and custom detectors"
+    ],
+    "cta": "Request a quotation",
+    "href": "#/community/premium/enterprise"
+  }
+];
+// A tick for what is there, a clock for what is planned.
+const TICK = { ink: 'var(--accent)', sw: 2, d: 'M2.5 8.5l3.5 3.5 7.5-8' }, SOON = { ink: 'var(--ink2)', sw: 1.5, d: 'M8 1.8a6.2 6.2 0 1 0 0 12.4a6.2 6.2 0 1 0 0-12.4M8 4.6v3.6l2.4 1.5' };
+const WHY = [
+  [
+    "Native Go engine, dedicated store",
+    "Engine and log store are built; release-wide performance and integration validation remain separate.",
+    "t"
+  ],
+  [
+    "Investigation with evidence",
+    "Rank likely causes with supporting and contradicting evidence; optional local LLM.",
+    "c"
+  ],
+  [
+    "Governed AI agents",
+    "Context assembly, grounding, model routing and signed egress audits.",
+    "c"
+  ],
+  [
+    "Predict before it breaks",
+    "Capacity forecasting and predictive detection.",
+    "c"
+  ],
+  [
+    "Reduce vendor forwarding",
+    "Keep the retained record locally; audit what is forwarded and estimate savings.",
+    "c"
+  ],
+  [
+    "A fix, ready for approval",
+    "Draft a Jira story or pull request. It never changes production autonomously.",
+    "c"
+  ]
+];
+const EXTRAS = [
+  { name: 'Platform licence', price: 'By quotation', text: 'For companies that want to host LogLens for customers, or build it into a product of their own. The free licence does not allow that; this one does.', cta: 'Request a quotation', href: '#/community/premium/platform-licence' },
+  { name: 'Setup and training', price: '$149 once', text: 'Up to three hours online with the person who builds LogLens. We connect your logs, set up alerts, train a model on your examples and show your team how to use it. Works with Core as well.', cta: 'Ask for a date', href: '#/community/premium/setup-and-training' },
+];
+// One word alone is a heading. Otherwise: name, Core, Solo, Team, Business, state. 1 is a tick, 0 a dash.
 const ROWS = [
-  ['Template mining & all detectors', '✓', '✓', 'SHIPPING'], ['Incident grouping & explanation', '✓', '✓', 'SHIPPING'], ['Offline install & runtime', '✓', '✓', 'SHIPPING'],
-  ['Built-in log store', '—', '✓', 'IN TESTING'], ['Memory that survives restarts', '—', '✓', 'IN TESTING'], ['Bill reduction & forwarding audit', '—', '✓', 'IN TESTING'],
-  ['Evidence layer for AI agents', '—', '✓', 'IN TESTING'], ['Ranked investigation', '—', '✓', 'IN TESTING'], ['Dependency awareness', '—', '✓', 'COMING'],
-  ['Self-healing drafts (human-approved)', '—', '✓', 'COMING'], ['Slack, Teams, Jira, Bitbucket, GitHub Actions', '—', '✓', 'COMING'], ['Optional local language model', '✓', '✓', 'OFF BY DEFAULT'],
+  [
+    "Core detection and operational safety"
+  ],
+  [
+    "Anomaly detection, incident grouping, heartbeat/basic watchdog, reliable alerts",
+    1,
+    1,
+    1,
+    1,
+    1,
+    "Core / included"
+  ],
+  [
+    "Security and data protection; local CLI, Python SDK, single-node operation",
+    1,
+    1,
+    1,
+    1,
+    1,
+    "Core / included"
+  ],
+  [
+    "Apex engine and investigation"
+  ],
+  [
+    "Native Go engine; dedicated encrypted log store and search",
+    0,
+    1,
+    1,
+    1,
+    1,
+    "Engine / log store built"
+  ],
+  [
+    "Full advanced detection, incidents, investigation, optional local LLM",
+    0,
+    1,
+    1,
+    1,
+    1,
+    "Mixed / roadmap"
+  ],
+  [
+    "Email and webhook alerts",
+    1,
+    1,
+    1,
+    1,
+    1,
+    "Core / included"
+  ],
+  [
+    "Persistent learned state, continuous learning, model governance",
+    0,
+    1,
+    1,
+    1,
+    1,
+    "Planned"
+  ],
+  [
+    "Teams and integrations"
+  ],
+  [
+    "Users / servers",
+    "Unlimited*",
+    "1 / 1–2",
+    "~10 / ~5",
+    "Many / ~25",
+    "Custom",
+    "Proposed limits"
+  ],
+  [
+    "Teams, roles, MFA, API keys",
+    0,
+    0,
+    1,
+    1,
+    1,
+    "Planned"
+  ],
+  [
+    "Slack, Teams, Jira and approval-based PR drafts",
+    0,
+    0,
+    1,
+    1,
+    1,
+    "Planned Apex workflow"
+  ],
+  [
+    "Advanced logs, metrics and traces correlation",
+    0,
+    1,
+    1,
+    1,
+    1,
+    "Planned expansion"
+  ],
+  [
+    "Centralized multi-cluster management",
+    0,
+    0,
+    0,
+    1,
+    1,
+    "Planned"
+  ],
+  [
+    "Bill reduction, savings and egress audit",
+    0,
+    0,
+    0,
+    1,
+    1,
+    "Planned"
+  ],
+  [
+    "Dependency map, governed evidence for AI agents and MCP",
+    0,
+    0,
+    0,
+    1,
+    1,
+    "Planned"
+  ],
+  [
+    "Bucket storage, backup and restore, legal hold",
+    0,
+    0,
+    0,
+    1,
+    1,
+    "Mixed / roadmap"
+  ],
+  [
+    "Enterprise operations"
+  ],
+  [
+    "SSO (LDAP/AD, OIDC), air-gapped install, signed usage reports",
+    0,
+    0,
+    0,
+    0,
+    1,
+    "Planned"
+  ],
+  [
+    "Distributed HA, failover, clustering, multiple organizations",
+    0,
+    0,
+    0,
+    0,
+    1,
+    "Planned"
+  ],
+  [
+    "Priority support, contracted SLA, custom detectors",
+    0,
+    0,
+    0,
+    0,
+    1,
+    "By agreement"
+  ],
+  [
+    "Capacity forecasting and predictive incident detection",
+    0,
+    0,
+    0,
+    1,
+    1,
+    "Planned"
+  ]
 ];
 const FAQS = [
-  ['Do I have to replace my observability vendor?', 'No. Apex sits in front of the vendor you already run and sends it less, while the complete record stays on your disk. If you have no vendor, LogLens AI is complete on its own.'],
-  ['Does LogLens AI need an internet connection?', 'No. It installs and runs offline, makes no runtime network calls, and the Apex licence is verified offline.'],
-  ['What happens if my Apex licence lapses?', 'Detection never stops. Core keeps detecting and explaining incidents, licensed or not.'],
-  ['Is a language model required?', 'No. Every feature works with all models off. An optional local model can add a cited narrative; it never makes the decision.'],
-  ['Can I use Core commercially?', 'Yes. Core is MIT-licensed — use it in production, commercially, anywhere.'],
+  [
+    "Is Core free?",
+    "Yes. Core is free for permitted internal use, including production. The current licence is source-available; versions through 0.13.1 remain MIT."
+  ],
+  [
+    "Are the Apex prices final?",
+    "No. $5, $19 and $59 per month are illustrative proposed flat prices retained from the existing site. All limits, entitlements, rates and support terms are subject to confirmation; no payment is collected."
+  ],
+  [
+    "Do I pay for gigabytes?",
+    "The proposed software subscription does not charge by log volume. You pay for your own infrastructure and any external model or vendor services you enable."
+  ],
+  [
+    "Do I have to replace my vendor?",
+    "No. Planned Apex forwarding can reduce what goes to a vendor while keeping the retained record locally."
+  ],
+  [
+    "What happens if my Apex licence ends?",
+    "Detection never stops. The proposed licence policy makes premium functionality read-only while preserving read and export access."
+  ],
+  [
+    "Does licensing require the internet?",
+    "Apex is designed for offline licence verification and signed updates; deployment capabilities depend on the final release."
+  ],
+  [
+    "Can Apex change my systems automatically?",
+    "No. Remediation drafts are proposed for human approval; executing a change remains a separate controlled action."
+  ],
+  [
+    "Can I use Apex in an air-gapped environment?",
+    "Air-gapped installation, signed offline context and local models are planned Enterprise capabilities."
+  ]
 ];
 class Component extends DCLogic {
-  stageRef = React.createRef();
-  state = { flat: false };
-  componentDidMount() {
-    this.onResize = () => this.setState({ flat: innerWidth < 1000 || matchMedia('(prefers-reduced-motion: reduce)').matches });
-    this.onResize(); addEventListener('resize', this.onResize);
-  }
-  componentWillUnmount() { removeEventListener('resize', this.onResize); }
+  state = { year: false };
   renderVals() {
-    const flat = this.state.flat;
+    const y = this.state.year, on = (b) => ({ bg: b ? 'var(--ink)' : 'transparent', ink: b ? 'var(--bg)' : 'var(--ink2)' }), usd = (n) => '$' + (n % 1 ? n.toFixed(2) : n.toLocaleString('en-US'));
     return {
-      stageRef: this.stageRef,
-      zCore: flat ? 'none' : 'translateZ(0px) rotateY(10deg)',
-      zApex: flat ? 'none' : 'translateZ(110px) translateY(-14px)',
-      zEnt: flat ? 'none' : 'translateZ(-140px) rotateY(-10deg)',
-      tilt: (e) => {
-        if (flat || e.pointerType === 'touch') return;
-        const el = this.stageRef.current; if (!el) return;
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
-      },
-      untilt: () => { const el = this.stageRef.current; if (el) { el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); } },
-      rows: ROWS.map(([name, core, apex, status]) => ({ name, core, apex, status, coreInk: core === '—' ? 'var(--ink3)' : 'var(--ink)' })),
-      faqs: FAQS.map(([q, a]) => ({ q, a })),
+      monthly: () => this.setState({ year: false }), yearly: () => this.setState({ year: true }), mOn: y ? 'false' : 'true', yOn: y ? 'true' : 'false', mBg: on(!y).bg, mInk: on(!y).ink, yBg: on(y).bg, yInk: on(y).ink,
+      plans: PLANS.map((p) => ({ ...p, items: p.items.map((i) => ({ t: i.replace('~', ''), soon: i[0] === '~', ...(i[0] === '~' ? SOON : TICK) })), size: '46px', price: p.m === null ? 'Custom' : p.m ? usd(y ? p.m * 10 : p.m) : '$0', per: p.m === null ? 'by quotation' : p.m ? (y ? 'a year, ' + usd(p.m * 10 / 12) + ' a month' : 'a month') : 'for ever', border: p.main ? '2px solid var(--accent)' : '1px solid var(--border2)', btnBg: p.main ? 'var(--accent)' : 'transparent', btnInk: p.main ? 'var(--on-accent)' : 'var(--ink)', btnBd: p.main ? 'var(--accent)' : 'var(--border2)' })),
+      extras: EXTRAS, why: WHY.map(([name, text, s]) => ({ name, text, state: s === 't' ? 'In testing now' : 'Coming', ink: s === 't' ? 'var(--accent)' : 'var(--ink2)' })),
+      rows: ROWS.map(([name, ...v]) => { const head = !v.length, c = head ? ['', '', '', '', ''] : v.slice(0, 5);
+        return { name, scope: head ? 'rowgroup' : 'row', pad: head ? '30px 18px 12px' : '13px 18px', weight: head ? '600' : '500', fs: head ? '18px' : '16px', status: head ? '' : v[5], cells: c.map((x) => ({ yes: x === 1, label: v[5] === 'Planned' ? 'Coming' : 'Yes', stroke: v[5] === 'Planned' ? SOON.ink : TICK.ink, sw: v[5] === 'Planned' ? SOON.sw : TICK.sw, d: v[5] === 'Planned' ? SOON.d : TICK.d, text: x === 1 ? '' : x === 0 ? '–' : x, ink: x === 0 ? 'var(--ink3)' : 'var(--ink)' })) }; }), faqs: FAQS.map(([q, a]) => ({ q, a })),
     };
   }
 }

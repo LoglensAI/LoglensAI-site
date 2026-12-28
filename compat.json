@@ -1,0 +1,201 @@
+{
+  "v": 1,
+  "mode": "omelette",
+  "root": "project/",
+  "title": "First pass scope overview",
+  "entry": "page-reviews.dc.html",
+  "pages": [
+    {
+      "path": "page-reviews.dc.html",
+      "title": "page-reviews",
+      "kind": "component"
+    },
+    {
+      "path": "LogLens AI.dc.html",
+      "title": "LogLens AI",
+      "kind": "page"
+    },
+    {
+      "path": "page-home.dc.html",
+      "title": "page-home",
+      "kind": "component"
+    },
+    {
+      "path": "page-academy.dc.html",
+      "title": "page-academy",
+      "kind": "component"
+    },
+    {
+      "path": "page-lesson.dc.html",
+      "title": "page-lesson",
+      "kind": "component"
+    },
+    {
+      "path": "page-pricing.dc.html",
+      "title": "page-pricing",
+      "kind": "component"
+    },
+    {
+      "path": "lens-gyro.dc.html",
+      "title": "lens-gyro",
+      "kind": "component"
+    },
+    {
+      "path": "page-errors.dc.html",
+      "title": "page-errors",
+      "kind": "component"
+    },
+    {
+      "path": "page-audit.dc.html",
+      "title": "page-audit",
+      "kind": "component"
+    },
+    {
+      "path": "page-compare-vendor.dc.html",
+      "title": "page-compare-vendor",
+      "kind": "component"
+    },
+    {
+      "path": "page-compare.dc.html",
+      "title": "page-compare",
+      "kind": "component"
+    },
+    {
+      "path": "page-core.dc.html",
+      "title": "page-core",
+      "kind": "component"
+    },
+    {
+      "path": "page-how.dc.html",
+      "title": "page-how",
+      "kind": "component"
+    },
+    {
+      "path": "page-apex.dc.html",
+      "title": "page-apex",
+      "kind": "component"
+    },
+    {
+      "path": "page-about.dc.html",
+      "title": "page-about",
+      "kind": "component"
+    },
+    {
+      "path": "page-founder.dc.html",
+      "title": "page-founder",
+      "kind": "component"
+    },
+    {
+      "path": "page-docs.dc.html",
+      "title": "page-docs",
+      "kind": "component"
+    },
+    {
+      "path": "page-docs-academy.dc.html",
+      "title": "page-docs-academy",
+      "kind": "component"
+    },
+    {
+      "path": "stack-ring.dc.html",
+      "title": "stack-ring",
+      "kind": "component"
+    },
+    {
+      "path": "docs-store-viz.dc.html",
+      "title": "docs-store-viz",
+      "kind": "component"
+    },
+    {
+      "path": "docs-terminal.dc.html",
+      "title": "docs-terminal",
+      "kind": "component"
+    },
+    {
+      "path": "hero-b-optical-bench.dc.html",
+      "title": "hero-b-optical-bench",
+      "kind": "page"
+    },
+    {
+      "path": "hero-a-into-the-lens.dc.html",
+      "title": "hero-a-into-the-lens",
+      "kind": "page"
+    },
+    {
+      "path": "page-releases.dc.html",
+      "title": "page-releases",
+      "kind": "component"
+    },
+    {
+      "path": "docs-demo.dc.html",
+      "title": "docs-demo",
+      "kind": "component"
+    },
+    {
+      "path": "page-learn.dc.html",
+      "title": "page-learn",
+      "kind": "component"
+    },
+    {
+      "path": "page-community.dc.html",
+      "title": "page-community",
+      "kind": "component"
+    },
+    {
+      "path": "page-legal.dc.html",
+      "title": "page-legal",
+      "kind": "component"
+    },
+    {
+      "path": "ll-video.dc.html",
+      "title": "ll-video",
+      "kind": "component"
+    },
+    {
+      "path": "video-shelf.dc.html",
+      "title": "video-shelf",
+      "kind": "component"
+    },
+    {
+      "path": "gh-form.dc.html",
+      "title": "gh-form",
+      "kind": "component"
+    },
+    {
+      "path": "gh-board.dc.html",
+      "title": "gh-board",
+      "kind": "component"
+    }
+  ],
+  "migratorVersion": "artifact-migrator (claude-design-backend 94cc2fcf769c)",
+  "createdAt": "2026-12-21T12:22:33.629Z",
+  "source": {
+    "v": 1,
+    "app": "claude-design",
+    "url": "https://claude.ai/design/p/52d50133-a96d-4f4a-8e06-5c3f1b0abebe",
+    "projectId": "52d50133-a96d-4f4a-8e06-5c3f1b0abebe",
+    "exportedAt": "2026-12-21T12:22:33.629Z"
+  },
+  "report": {
+    "itemsVersion": 2,
+    "pages": {
+      "total": 3,
+      "ok": 2,
+      "partial": 1,
+      "notMigrated": 0
+    },
+    "items": [
+      {
+        "kind": "external_blocked",
+        "path": "LogLens AI.dc.html",
+        "text": "https://loglensai.com/og/home.png\nhttps://www.googletagmanager.com/gtag/js?id=G-2N41S5SC5L"
+      },
+      {
+        "kind": "external_blocked",
+        "path": "docs-data.js",
+        "text": "https://raw.githubusercontent.com/LoglensAI/LogLens-AI/main/scripts/install.sh"
+      }
+    ],
+    "truncated": 0,
+    "truncatedLeftOut": 0
+  }
+}

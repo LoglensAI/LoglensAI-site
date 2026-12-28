@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
@@ -16,7 +16,7 @@
         <h1 id="h-lesson" style="margin:0; font-weight:500; font-size:clamp(32px, 4vw, 58px); line-height:1.05; letter-spacing:-0.03em; text-wrap:balance;">{{ meta.title }}</h1>
         <p style="margin:0; font-size:clamp(18px, 1.4vw, 21px); line-height:1.55; color:var(--ink2); text-wrap:pretty;">{{ L.lede }}</p>
         <div style="display:flex; align-items:center; gap:12px; font-size:14.5px; color:var(--ink2);">
-          <img src="/assets/paras-rajput.jpg" alt="" width="40" height="40" style="width:40px; height:40px; border-radius:50%; object-fit:cover; object-position:50% 30%;">
+          <img src="assets/paras-rajput.jpg" alt="" width="40" height="40" style="width:40px; height:40px; border-radius:50%; object-fit:cover; object-position:50% 30%;">
           <span><a href="#/about/paras-rajput" style="color:var(--ink); font-weight:600;">Paras Rajput</a> · {{ meta.mins }} min read</span>
         </div>
       </header>
@@ -35,7 +35,7 @@
           <figcaption style="font-size:14px; line-height:1.5; color:var(--ink3);">Illustrative, not to scale: each factor multiplies the one before it.</figcaption>
         </sc-if>
         <sc-if value="{{ isEras }}" hint-placeholder-val="{{ false }}">
-          <ol role="img" aria-label="Diagram: four eras of monitoring — checks, metrics and dashboards, observability, and the AI era with deterministic evidence and human approval." style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
+          <ol role="img" aria-label="Diagram: four eras of monitoring — checks, metrics and dashboards, observability, and the AI era with deterministic evidence and human approval." style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap:8px;">
             <li data-tilt="" data-rise="" style="padding:14px; border-radius:12px; border:1px solid var(--border2); display:flex; flex-direction:column; gap:6px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink3);">01</span><span style="font-weight:600;">Checks</span><span style="font-size:13px; color:var(--ink2);">Is it up?</span></li>
             <li data-tilt="" data-rise="" style="padding:14px; border-radius:12px; border:1px solid var(--border2); display:flex; flex-direction:column; gap:6px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink3);">02</span><span style="font-weight:600;">Metrics</span><span style="font-size:13px; color:var(--ink2);">Is it normal?</span></li>
             <li data-tilt="" data-rise="" style="padding:14px; border-radius:12px; border:1px solid var(--border2); display:flex; flex-direction:column; gap:6px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink3);">03</span><span style="font-weight:600;">Observability</span><span style="font-size:13px; color:var(--ink2);">Can I ask anything?</span></li>
@@ -72,10 +72,10 @@
         </ul>
       </aside>
 
-      <p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">Related: <a href="#/how-it-works">How LogLens AI works</a> · <a href="#/open-source">Try Core free</a> · <a href="#/audit">Free log-cost audit</a> · <a href="#/about">About the author</a></p>
+      <p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">Related: <a href="#/how-it-works">How LogLens AI works</a> · <a href="#/core">Try Core free</a> · <a href="#/audit">Free log-cost audit</a> · <a href="#/about">About the author</a></p>
 
       <sc-if value="{{ navReady }}" hint-placeholder-val="{{ false }}">
-      <nav aria-label="Lesson navigation" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; padding-top:8px; border-top:1px solid var(--border);">
+      <nav aria-label="Lesson navigation" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap:10px; padding-top:8px; border-top:1px solid var(--border);">
         <a href="{{ prev.href }}" style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:14px; border:1px solid var(--border); color:var(--ink); min-height:44px;" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">← Previous</span><span style="font-weight:600;">{{ prev.title }}</span></a>
         <a href="{{ next.href }}" style="display:flex; flex-direction:column; gap:6px; padding:16px; border-radius:14px; border:1px solid var(--border); color:var(--ink); text-align:right; min-height:44px;" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">Next →</span><span style="font-weight:600;">{{ next.title }}</span></a>
       </nav>
@@ -89,7 +89,7 @@ class Component extends DCLogic {
   progRef = React.createRef();
   state = { cat: [], lessons: {} };
   componentDidMount() {
-    import('/lessons.js').then((m) => this.setState({ cat: m.CATALOGUE, lessons: m.LESSONS }, () => this.ld()));
+    import('./lessons.js').catch(() => import(new URL('./lessons.js', document.baseURI).href)).then((m) => this.setState({ cat: m.CATALOGUE, lessons: m.LESSONS }, () => this.ld()));
     this.onScroll = () => { const el = this.progRef.current; if (!el) return; const h = document.documentElement.scrollHeight - innerHeight; el.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%'; };
     addEventListener('scroll', this.onScroll, { passive: true });
   }
@@ -101,6 +101,7 @@ class Component extends DCLogic {
     return { slug, meta: cat.find((c) => c.slug === slug) || { title: '', level: '', mins: '' }, L: lessons[slug] || { lede: '', sections: [], takeaways: [], diagram: '' } };
   }
   ld() {
+    if (document.documentElement.hasAttribute("data-ll-prerender")) return;
     const { slug, meta, L } = this.current(); if (!meta.title) return;
     let s = document.getElementById('ld-lesson');
     if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-lesson'; document.head.appendChild(s); }

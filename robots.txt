@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://www.loglensai.com/sitemap.xml
+Sitemap: https://loglensai.com/sitemap.xml

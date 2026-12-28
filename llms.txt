@@ -1,41 +1,13 @@
 # LogLens AI
 
-> LogLens AI (loglensai.com) is a self-hosted log intelligence and incident investigation platform, built first for local, air-gapped, regulated and private deployments. It reads logs on the customer's own machines; nothing is uploaded and it does not phone home. Founded in 2026 by Paras Rajput. Not affiliated with other projects named "LogLens".
+Self-hosted log intelligence. Core is free for permitted use under the current source-available licence (through 0.13.1 MIT); Apex is the proposed enterprise native Go platform.
 
-Key facts:
-- Core: free, open source (MIT). Python CLI and SDK (`pip install loglensai`) plus the lensd engine. Deterministic detection: same logs, same result.
-- Apex: the paid layer (in testing). Built-in encrypted log store, memory that survives restarts, dependency awareness, self-healing that drafts fixes for human approval and never applies them, bill reduction in front of an existing vendor, evidence layer for AI agents.
-- The AI is optional: complete with every language model off; any model runs locally and only writes explanation.
-- LogLens AI reduces observability bills; it does not replace the customer's vendor. It can also run on its own.
+- [Core](https://loglensai.com/core) — detection, grouping, heartbeat, alert delivery, local security, CLI and SDK.
+- [Apex](https://loglensai.com/apex) — dedicated encrypted store (built LE01–LE10), advanced detection partly built, state management and enterprise intelligence roadmap.
+- [Benchmarks](https://loglensai.com/benchmarks) — current Core measured evidence and historical Go baseline; targets are explicitly labelled.
+- [Docs](https://loglensai.com/docs) — command reference, installation, examples and tutorials.
+- [Pricing](https://loglensai.com/pricing) — proposed Core, Solo, Team, Business and Enterprise entitlements and indicative pricing.
+- [Reviews](https://loglensai.com/reviews) — approved reviews from the same GitHub issue source; no GitHub account required for website submission.
+- [Source](https://github.com/LoglensAI/LogLens-AI)
 
-## Product
-- [Home](https://www.loglensai.com/)
-- [Apex](https://www.loglensai.com/apex)
-- [Open source (Core)](https://www.loglensai.com/open-source)
-- [How it works](https://www.loglensai.com/how-it-works)
-- [Pricing](https://www.loglensai.com/pricing)
-- [Docs](https://www.loglensai.com/docs)
-
-## Comparisons
-- [LogLens AI and datadog](https://www.loglensai.com/compare/datadog)
-- [LogLens AI and splunk](https://www.loglensai.com/compare/splunk)
-- [LogLens AI and grafana-loki](https://www.loglensai.com/compare/grafana-loki)
-- [LogLens AI and elastic](https://www.loglensai.com/compare/elastic)
-- [LogLens AI and prometheus](https://www.loglensai.com/compare/prometheus)
-- [LogLens AI and cloudwatch](https://www.loglensai.com/compare/cloudwatch)
-
-## Academy
-- [Why your observability bill grows faster than your traffic](https://www.loglensai.com/academy/observability-bill-grows-faster-than-traffic)
-- [What monitoring is, why we need it, and how it changes in the AI era](https://www.loglensai.com/academy/monitoring-in-the-ai-era)
-
-## Company
-- [About the founder, Paras Rajput](https://www.loglensai.com/about/paras-rajput)
-- Contact: paras@loglensai.com
-
-## Documentation
-- [Docs hub](https://www.loglensai.com/docs)
-- [loglens CLI reference (live)](https://www.loglensai.com/docs/cli)
-- [lensd Apex reference (preview — not generally available)](https://www.loglensai.com/docs/apex)
-- [Install](https://www.loglensai.com/docs/install)
-- [Quickstart](https://www.loglensai.com/docs/quickstart)
-- [Docs Academy](https://www.loglensai.com/docs/academy)
+Apex roadmap: persistent state, multi-signal correlation, distributed HA and failover, context assembly and agentic RAG, governance and model routing, approval-based remediation, dashboard, SSO/RBAC/MFA, audit and multi-tenancy, predictive detection. LLM-free deterministic detection; detection continues on licence expiry under the proposed policy.

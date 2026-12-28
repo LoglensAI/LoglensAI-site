@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<form onSubmit="{{ submit }}" novalidate="" aria-labelledby="h-gh" style="display:flex; flex-direction:column; gap:22px; padding:clamp(20px, 3vw, 36px); border-radius:20px; border:1px solid var(--border2); background:rgba(var(--scrim),.95); color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <div style="display:flex; flex-direction:column; gap:8px;">
+    <h2 id="h-gh" style="margin:0; font-weight:500; font-size:clamp(24px, 2.2vw, 32px); letter-spacing:-0.02em;">{{ title }}</h2>
+    <p style="margin:0; max-width:60ch; font-size:16px; line-height:1.55; color:var(--ink2);">{{ lede }}</p>
+  </div>
+  <sc-for list="{{ fields }}" as="f" hint-placeholder-count="3">
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <sc-if value="{{ f.isRating }}" hint-placeholder-val="{{ false }}">
+        <div role="radiogroup" aria-label="{{ f.label }}" style="display:flex; flex-direction:column; gap:8px;"><span style="font-weight:600;">{{ f.label }}</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="10"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="width:44px; height:44px; border-radius:10px; border:1px solid {{ o.bd }}; background:{{ o.bg }}; color:{{ o.ink }}; font:600 16px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ o.name }}</button></sc-for></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ f.isPlan }}" hint-placeholder-val="{{ false }}">
+        <div role="radiogroup" aria-label="{{ f.label }}" style="display:flex; flex-direction:column; gap:8px;"><span style="font-weight:600;">{{ f.label }}</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="6"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="min-height:44px; padding:0 16px; border-radius:999px; border:1px solid {{ o.bd }}; background:{{ o.bg }}; color:{{ o.ink }}; font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ o.name }}</button></sc-for></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ f.isLine }}" hint-placeholder-val="{{ true }}"><label style="display:flex; flex-direction:column; gap:8px; font-weight:600;">{{ f.label }}<input type="text" name="{{ f.id }}" value="{{ f.value }}" onChange="{{ f.set }}" placeholder="{{ f.hint }}" maxlength="200" style="min-height:52px; padding:0 16px; border-radius:12px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font:400 16px 'Hanken Grotesk', sans-serif; box-sizing:border-box; width:100%;"></label></sc-if>
+      <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}"><label style="display:flex; flex-direction:column; gap:8px; font-weight:600;">{{ f.label }}<textarea name="{{ f.id }}" value="{{ f.value }}" onChange="{{ f.set }}" placeholder="{{ f.hint }}" rows="{{ f.rows }}" maxlength="1800" style="min-height:96px; padding:14px 16px; border-radius:12px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font:{{ f.font }}; line-height:1.55; resize:vertical; box-sizing:border-box; width:100%;"></textarea></label></sc-if>
+    </div>
+  </sc-for>
+  <p role="alert" style="margin:0; min-height:1.5em; font-weight:600; color:var(--high);">{{ error }}</p>
+  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+    <button type="submit" style="min-height:56px; padding:0 28px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:600 17px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="background:var(--accent-hi);">Continue on GitHub</button>
+    <button type="button" onClick="{{ byMail }}" style="min-height:56px; padding:0 24px; border-radius:999px; border:1px solid var(--border2); background:transparent; color:var(--ink); font:600 16px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:var(--accent);">{{ mailLabel }}</button>
+  </div>
+  <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink2); max-width:64ch;">{{ note }}</p>
+  <sc-if value="{{ opened }}" hint-placeholder-val="{{ false }}"><p aria-live="polite" style="margin:0; padding:14px 16px; border-radius:12px; border:1px solid var(--accent); font-size:16px; line-height:1.5;">GitHub is open in a new tab with your text filled in. <strong>Press “Create” there to send it.</strong> No new tab? <a href="{{ url }}" target="_blank" rel="noopener">Open it here</a>.</p></sc-if>
+</form>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":720},"kind":{"editor":"enum","options":["review","issue","suggestion","contribution","premium"],"default":"suggestion"},"plan":{"editor":"text","default":""}}'>
+// One form for five kinds of messages. It fills in the form of the public GitHub project; the person sends it there with their own account.
+class Component extends DCLogic {
+  state = { G: null, v: {}, error: '', opened: false, url: '' };
+  componentDidMount() {
+    import('./github.js').catch(() => import(new URL('./github.js', document.baseURI).href)).then((G) => this.setState({ G, v: this.first(G) }));
+  }
+  componentDidUpdate(prev) { if (this.state.G && (prev.kind !== this.props.kind || prev.plan !== this.props.plan)) this.setState({ v: this.first(this.state.G), error: '', opened: false }); }
+  first(G) { const p = (this.props.plan || '').replace(/-/g, ' ').toLowerCase(), hit = G.PLANS.find((x) => x.toLowerCase() === p); return hit ? { plan: hit } : {}; }
+  kind() { return this.state.G && this.state.G.FORMS[this.props.kind] ? this.props.kind : 'suggestion'; }
+  set(id, t) { this.setState({ v: { ...this.state.v, [id]: t }, error: '', opened: false }); }
+  check() {
+    const f = this.state.G.FORMS[this.kind()], v = this.state.v;
+    const bad = f.fields.find((x) => x.req && (v[x.id] || '').trim().length < (x.min || 1));
+    if (!bad) return true;
+    const t = (v[bad.id] || '').trim(); this.setState({ error: t ? 'A few more words, please: ' + bad.label : 'Please fill in: ' + bad.label }); return false;
+  }
+  renderVals() {
+    const { G, v, error, opened, url } = this.state;
+    if (!G) return { title: '', lede: '', fields: [], error: '', note: '', mailLabel: 'Send by email instead', opened: false, submit: (e) => e.preventDefault() };
+    const k = this.kind(), f = G.FORMS[k];
+    const opts = (id, list) => list.map((n) => { const on = v[id] === n; return { name: n.replace(' / 10', ''), on: on ? 'true' : 'false', bd: on ? 'var(--accent)' : 'var(--border2)', bg: on ? 'var(--accent)' : 'transparent', ink: on ? 'var(--on-accent)' : 'var(--ink)', pick: () => this.set(id, n) }; });
+    return {
+      title: f.title, lede: f.lede, error, opened, url, mailLabel: f.privateFirst ? 'Send privately by email' : 'No GitHub account? Send by email',
+      note: f.privateFirst ? 'On GitHub your request is public, and everyone can read it. Leave out names, contracts and anything confidential, or send it privately by email.' : 'It is posted on our public GitHub project under your GitHub name, so everyone can read it. Please leave out passwords, private log lines and customer data. For a security hole, use the private report on GitHub instead.',
+      fields: f.fields.map((x) => ({ ...x, value: v[x.id] || '', hint: x.hint || '', rows: 4, font: x.mono ? "400 15px 'JetBrains Mono', monospace" : "400 16px 'Hanken Grotesk', sans-serif", isRating: x.kind === 'rating', isPlan: x.kind === 'plan', isLine: x.kind === 'line', isText: x.kind === 'text', set: (e) => this.set(x.id, e.target.value),
+        opts: x.kind === 'rating' ? opts(x.id, Array.from({ length: 10 }, (_, i) => (i + 1) + ' / 10')) : x.kind === 'plan' ? opts(x.id, G.PLANS) : [] })),
+      submit: (e) => { e.preventDefault(); if (!this.check()) return; const u = G.link(k, v); this.setState({ opened: true, url: u }); window.open(u, '_blank', 'noopener'); },
+      byMail: () => { if (this.check()) location.href = G.mail(k, v); },
+    };
+  }
+}
+</script>
+</body>
+</html>

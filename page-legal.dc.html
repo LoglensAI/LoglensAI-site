@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="LogLens AI legal pages: privacy policy, terms of use, Core licence, premium agreement, community rules, security and trademarks.">
+</helmet>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <div style="box-sizing:border-box; max-width:1240px; margin:0 auto; padding:clamp(108px, 15vh, 150px) clamp(20px, 5vw, 72px) 140px; display:flex; flex-wrap:wrap; gap:40px 64px; align-items:flex-start;">
+    <nav aria-label="Legal pages" style="flex:1 1 220px; max-width:280px; display:flex; flex-direction:column; gap:2px;">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7"><a href="{{ n.href }}" aria-current="{{ n.cur }}" style="min-height:44px; display:flex; align-items:center; padding:0 14px; border-radius:10px; background:{{ n.bg }}; color:{{ n.ink }}; font-weight:600; font-size:16px;" style-hover="color:var(--ink); background:var(--surface2);">{{ n.title }}</a></sc-for>
+    </nav>
+    <article aria-labelledby="h-legal" style="flex:999 1 520px; min-width:0; max-width:780px; display:flex; flex-direction:column; gap:36px; padding:clamp(22px, 3.4vw, 48px); border-radius:20px; border:1px solid var(--border); background:var(--surface); box-sizing:border-box;">
+      <header style="display:flex; flex-direction:column; gap:14px;">
+        <h1 id="h-legal" style="margin:0; font-weight:500; font-size:clamp(32px, 3.6vw, 54px); line-height:1.04; letter-spacing:-0.03em;">{{ doc.title }}</h1>
+        <p style="margin:0; font-size:19px; line-height:1.5; color:var(--ink2);">{{ doc.lede }}</p>
+        <p style="margin:0; font-size:15px; color:var(--ink2);">Last changed: {{ updated }}</p>
+      </header>
+      <sc-if value="{{ isPrivacy }}" hint-placeholder-val="{{ false }}"><div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; padding:16px 18px; border-radius:14px; border:1px solid var(--border2);"><span style="flex:1 1 260px; font-size:16px; line-height:1.5;">{{ consentText }}</span><button type="button" onClick="{{ flip }}" style="min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--border2); background:transparent; color:var(--ink); font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:var(--accent);">{{ consentBtn }}</button></div></sc-if>
+      <sc-for list="{{ doc.blocks }}" as="b" hint-placeholder-count="5">
+        <section style="display:flex; flex-direction:column; gap:12px;">
+          <h2 style="margin:0; font-size:21px; font-weight:600; letter-spacing:-0.01em;">{{ b.h }}</h2>
+          <sc-for list="{{ b.p }}" as="p" hint-placeholder-count="1"><p style="margin:0; font-size:17px; line-height:1.65; max-width:68ch;">{{ p }}</p></sc-for>
+          <sc-if value="{{ b.has }}" hint-placeholder-val="{{ false }}"><ul style="margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; font-size:17px; line-height:1.6; max-width:66ch;"><sc-for list="{{ b.li }}" as="i" hint-placeholder-count="3"><li>{{ i }}</li></sc-for></ul></sc-if>
+        </section>
+      </sc-for>
+      <p style="margin:0; display:flex; flex-wrap:wrap; gap:8px 24px; padding-top:22px; border-top:1px solid var(--border); font-weight:600;"><sc-for list="{{ doc.links }}" as="l" hint-placeholder-count="1"><a href="{{ l.href }}" style="min-height:44px; display:inline-flex; align-items:center;">{{ l.name }}</a></sc-for></p>
+    </article>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"path":{"editor":"text","default":"/legal/privacy"}}'>
+class Component extends DCLogic {
+  state = { D: null, ok: this.allowed() };
+  allowed() { try { return localStorage.getItem('ll-consent') === 'yes'; } catch (e) { return false; } }
+  componentDidMount() { import('./legal-data.js').catch(() => import(new URL('./legal-data.js', document.baseURI).href)).then((D) => this.setState({ D }, () => this.title())); }
+  componentDidUpdate(prev) { if (prev.path !== this.props.path) this.title(); }
+  cur() { const s = (this.props.path || '/legal').split('/')[2] || 'privacy'; return this.state.D && (this.state.D.DOCS.find((d) => d.slug === s) || this.state.D.DOCS[0]); }
+  title() { const d = this.cur(); if (d && !document.documentElement.hasAttribute("data-ll-prerender")) document.title = d.title + ' — LogLens AI'; }
+  renderVals() {
+    const d = this.cur(), ok = this.state.ok;
+    if (!d) return { nav: [], doc: { blocks: [], links: [] }, updated: '' };
+    return {
+      updated: this.state.D.UPDATED, isPrivacy: d.slug === 'privacy', consentText: ok ? 'Visitor statistics are on in this browser.' : 'Visitor statistics are off in this browser.', consentBtn: ok ? 'Turn them off' : 'Turn them on',
+      flip: () => { try { localStorage.setItem('ll-consent', ok ? 'no' : 'yes'); } catch (e) {} this.setState({ ok: !ok }); dispatchEvent(new CustomEvent('ll-consent', { detail: !ok })); },
+      nav: this.state.D.DOCS.map((x) => ({ title: x.title, href: '#/legal/' + x.slug, cur: x === d ? 'page' : undefined, bg: x === d ? 'var(--surface2)' : 'transparent', ink: x === d ? 'var(--ink)' : 'var(--ink2)' })),
+      doc: { ...d, links: d.links.map(([name, href]) => ({ name, href })), blocks: d.blocks.map((b) => ({ ...b, has: b.li.length > 0 })) },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
-  <section data-station="hwVendor" aria-labelledby="h-v" style="position:relative; min-height:92svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 48px; display:flex; flex-direction:column; justify-content:center; gap:26px;">
+  <section data-station="hwVendor" aria-labelledby="h-v" style="position:relative; min-height:calc(92svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 48px; display:flex; flex-direction:column; justify-content:center; gap:26px;">
   <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
     <nav aria-label="Breadcrumb" style="font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/" style="color:var(--ink3);">Home</a><span>/</span><a href="#/compare" style="color:var(--ink3);">Compare</a><span>/</span><span style="color:var(--ink);">{{ v.name }}</span></nav>
     <h1 id="h-v" style="margin:0; font-weight:500; font-size:clamp(36px, 4.8vw, 80px); line-height:1.02; letter-spacing:-0.035em; max-width:18ch; text-wrap:balance;">{{ v.h1 }}</h1>
     <p style="margin:0; max-width:640px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2); text-wrap:pretty;">{{ v.lede }}</p>
     <div style="display:flex; flex-wrap:wrap; gap:12px;">
       <a href="#/audit" style="display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Free log-cost audit</a>
-      <a href="#/open-source" style="display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600; background:rgba(var(--scrim),.6);" style-hover="border-color:var(--accent); color:var(--ink);">Try Core free</a>
+      <a href="#/core" style="display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600; background:rgba(var(--scrim),.6);" style-hover="border-color:var(--accent); color:var(--ink);">Try Core free</a>
     </div>
   </section>
 
@@ -59,6 +59,7 @@
     <p style="margin:12px 0 0; font-size:15px; color:var(--ink2);">More: <a href="#/compare">all comparisons</a> · <a href="#/academy/observability-bill-grows-faster-than-traffic">Why your observability bill outgrows your traffic</a> · <a href="#/about">About the founder</a></p>
   </section>
 </div>
+<section class="ll-section"><p><strong>Apex roadmap:</strong> forwarding, audit and savings features are proposed, not generally available. Results depend on your log mix, retention and vendor pricing. Review <a href="/benchmarks">measured benchmark evidence</a> separately.</p></section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 const BASE_ROWS = (name, where) => [
@@ -72,9 +73,9 @@ const V = {
   datadog: { name: 'Datadog', h1: 'Looking for a self-hosted Datadog alternative? Keep Datadog — send it less.',
     lede: 'Most teams searching for a self-hosted Datadog alternative want two things: a smaller bill and logs that stay on their own machines. LogLens AI gives you both without ripping anything out.',
     front: 'Apex reads every log line locally, detects and groups incidents, and forwards only a fraction of the volume to Datadog. Your dashboards, APM and on-call routing keep working. The complete record stays in the Apex log store on your disk, and an independent audit shows what was sent, what was held back, and why. [Reduction on your workload: measured in your free audit — no published figure yet.]',
-    alone: 'If you are evaluating log monitoring for the first time, or work in an environment where a hosted platform is not allowed, LogLens AI Core is a complete open-source option: detection, incident grouping and plain-language explanation, running fully offline.',
+    alone: 'If you are evaluating log monitoring for the first time, or work in an environment where a hosted platform is not allowed, LogLens AI Core is a complete free option: detection, incident grouping and plain-language explanation, running fully offline.',
     where: 'Hosted observability: dashboards, APM, log management',
-    faq: [['Do I have to leave Datadog?', 'No. LogLens AI is designed to sit in front of Datadog and reduce what it ingests. Nothing about your Datadog setup has to change.'], ['Will I lose logs by sending less?', 'No. Apex keeps the complete record in its own local store, so every line remains searchable on your disk.'], ['Is there an open-source alternative to Datadog logs?', 'For detection and investigation, LogLens AI Core is MIT-licensed and runs offline. It focuses on finding and explaining incidents rather than dashboards.']] },
+    faq: [['Do I have to leave Datadog?', 'No. LogLens AI is designed to sit in front of Datadog and reduce what it ingests. Nothing about your Datadog setup has to change.'], ['Will I lose logs by sending less?', 'No. Apex keeps the complete record in its own local store, so every line remains searchable on your disk.'], ['Is there a free alternative to Datadog logs?', 'For detection and investigation, LogLens AI Core is free to use and runs offline. It is closed source as of December 2026. It focuses on finding and explaining incidents rather than dashboards.']] },
   splunk: { name: 'Splunk', h1: 'Reduce Splunk ingest cost without leaving Splunk.', lede: 'LogLens AI sits in front of Splunk, keeps the full record locally and forwards a fraction.', front: 'Apex detects and groups incidents on-host and sends Splunk the lines that matter. Searches and dashboards keep working on what arrives; everything else stays in the local store with an audit of what was held back.', alone: 'Where Splunk is not an option, Core provides detection, incidents and explanation offline.', where: 'Indexing and search platform',
     faq: [['Do I have to migrate off Splunk?', 'No. LogLens AI reduces ingest in front of Splunk; it does not replace it.'], ['Where does the rest of the data go?', 'It stays in the Apex log store on your own disk.']] },
   'grafana-loki': { name: 'Grafana Loki', h1: 'A self-hosted companion to Grafana Loki.', lede: 'Loki stores and queries logs. LogLens AI detects, groups and explains them. They work side by side.', front: 'Run LogLens AI next to Loki to turn raw streams into a handful of explained incidents, and forward less volume where storage cost matters.', alone: 'Without Loki, LogLens AI still detects and explains incidents directly from files and streams.', where: 'Self-hosted log storage and query',

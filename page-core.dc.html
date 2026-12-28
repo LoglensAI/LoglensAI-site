@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="LogLens AI Core is free log anomaly detection for Python: template mining, incident grouping and plain-language explanation. Runs offline on your own machines.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LogLens AI Core","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","softwareVersion":"1.0.0","downloadUrl":"https://pypi.org/project/loglensai/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://loglensai.com/about/paras-rajput#person"},"publisher":{"@id":"https://loglensai.com/#org"}}</script>
+</helmet>
+<div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <section data-station="hwEngine" aria-labelledby="h-oss" style="position:relative; min-height:calc(100svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 64px; display:flex; flex-direction:column; justify-content:center; gap:32px;">
+  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+    <div style="display:flex; flex-direction:column; gap:22px; max-width:760px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <span style="display:inline-flex; align-items:center; height:28px; padding:0 10px; border-radius:6px; border:1px solid var(--border2); font-family:'JetBrains Mono', monospace; font-size:12px; background:rgba(var(--scrim),.8);">Free to use</span>
+        <span style="display:inline-flex; align-items:center; height:28px; padding:0 10px; border-radius:6px; border:1px solid var(--border2); font-family:'JetBrains Mono', monospace; font-size:12px; background:rgba(var(--scrim),.8);">Python · 3.10+</span>
+        <a href="#/releases" style="display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:6px; border:1px solid var(--border2); font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink); background:rgba(var(--scrim),.8);" style-hover="border-color:var(--accent); color:var(--ink);">Latest · v1.0.0</a>
+      </div>
+      <h1 id="h-oss" style="margin:0; font-weight:500; font-size:clamp(38px, 5vw, 84px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">LogLens AI Core. Log anomaly detection, free to run.</h1>
+      <p style="margin:0; max-width:600px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">One tool that reads your logs on your own machine, shows each problem once, and helps you to find the change behind it. 47 commands and a Python SDK.</p>
+      <p style="margin:0; align-self:flex-start; padding:4px 14px; border-radius:10px; border:1px solid var(--border); background:rgba(var(--scrim),.92); font-size:15px; line-height:1.55; color:var(--ink2);">Free to use, open to read, not to resell. <button type="button" onClick="{{ toNotice }}" style="background:none; border:0; padding:4px 0; font:600 15px 'Hanken Grotesk', sans-serif; color:var(--accent); cursor:pointer;">What the licence says ↓</button></p>
+    </div>
+    <div data-tilt="5" style="max-width:760px; border-radius:16px; border:1px solid var(--border2); background:var(--surface); overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.35);">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-bottom:1px solid var(--border);">
+        <span aria-hidden="true" style="display:flex; gap:6px;"><span style="width:10px; height:10px; border-radius:50%; border:1px solid var(--border2);"></span><span style="width:10px; height:10px; border-radius:50%; border:1px solid var(--border2);"></span><span style="width:10px; height:10px; border-radius:50%; border:1px solid var(--border2);"></span></span>
+        <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">terminal</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 16px; padding:clamp(16px, 2.4vw, 28px);">
+        <code style="font-family:'JetBrains Mono', monospace; font-size:clamp(14px, calc(9px + 1.6vw), 28px); max-width:100%; color:var(--ink); overflow-x:auto; white-space:nowrap;"><span style="color:var(--accent);">$</span> pip install loglensai</code>
+        <button type="button" onClick="{{ copyInstall }}" aria-live="polite" style="flex:none; min-width:96px; min-height:48px; padding:0 18px; border-radius:999px; border:1px solid var(--border2); background:{{ copyBg }}; color:{{ copyInk }}; font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ copyLabel }}</button>
+      </div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:12px;">
+      <a href="https://pypi.org/project/loglensai/" style="display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; background:var(--ink); color:var(--bg); font-weight:600;" style-hover="color:var(--bg); opacity:.9;">Get it on PyPI</a>
+      <a href="https://hub.docker.com/r/loglensai/loglens" style="display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Docker Hub</a>
+      <a href="https://github.com/LoglensAI/LogLens-AI" style="display:inline-flex; align-items:center; min-height:52px; padding:0 24px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">GitHub</a>
+    </div>
+  </section>
+
+  <section data-station="hwSources" aria-labelledby="h-qs" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:96px clamp(20px, 5vw, 72px); display:flex; flex-direction:column; gap:28px;">
+    <div style="display:flex; flex-direction:column; gap:12px; max-width:640px;">
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Quick start · under a minute</p>
+      <h2 id="h-qs" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em;">Three steps to your first incident.</h2>
+    </div>
+    <ol style="margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap:16px;">
+      <li data-tilt="" data-rise="" style="padding:24px; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.9); display:flex; flex-direction:column; gap:14px;">
+        <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">01 · install</span>
+        <pre style="margin:0; padding:14px; border-radius:10px; background:var(--surface2); font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.7; overflow-x:auto;">pipx install loglensai
+<span style="color:var(--ink3);"># or</span> pip install loglensai</pre>
+        <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink2);">No account, no API key, no network calls at runtime.</p>
+      </li>
+      <li data-tilt="" data-rise="" style="padding:24px; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.9); display:flex; flex-direction:column; gap:14px;">
+        <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">02 · analyse a file</span>
+        <pre style="margin:0; padding:14px; border-radius:10px; background:var(--surface2); font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.7; overflow-x:auto;">loglens analyze app.log</pre>
+        <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink2);">Templates are mined, anomalies detected, incidents grouped and explained.</p>
+      </li>
+      <li data-tilt="" data-rise="" style="padding:24px; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.9); display:flex; flex-direction:column; gap:14px;">
+        <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">03 · or from Python</span>
+        <pre style="margin:0; padding:14px; border-radius:10px; background:var(--surface2); font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.7; overflow-x:auto;">import loglens
+loglens.init("checkout")</pre>
+        <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink2);">Your app raises its own alarm — no separate agent.</p>
+      </li>
+    </ol>
+    <p style="margin:0; font-size:15px; color:var(--ink2);">Prefer containers? <code style="font-family:'JetBrains Mono', monospace; font-size:13.5px; padding:2px 6px; border-radius:6px; background:var(--surface2);">docker run --rm -v "$PWD:/data" loglensai/loglens analyze app.log</code> · Full reference in <a href="#/docs">the docs</a>.</p>
+  </section>
+
+  <section aria-labelledby="h-see" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:96px clamp(20px, 5vw, 72px); display:flex; flex-direction:column; gap:28px;">
+    <div style="display:flex; flex-direction:column; gap:12px; max-width:720px;">
+      <h2 id="h-see" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">See the daily work.</h2>
+      <p style="margin:0; font-size:18px; line-height:1.6; color:var(--ink2);">From a log you have never seen to the exact change that broke the tests.</p>
+    </div>
+    <dc-import name="video-shelf" ids="walkthrough 01-install-and-demo 04-explain 07-logs 13-agent 23-run 25-undo" hint-size="100%,640px"></dc-import>
+    <p style="margin:20px 0 0"><a href="/films/walkthrough">Walkthrough film transcript</a></p>
+  </section>
+
+  <section data-station="standalone" aria-labelledby="h-does" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:96px clamp(20px, 5vw, 72px); display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:16px;">
+    <div data-tilt="" data-rise="" style="padding:28px; border-radius:18px; border:1px solid var(--border2); background:rgba(var(--scrim),.92); display:flex; flex-direction:column; gap:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;"><h2 id="h-does" style="margin:0; font-size:24px; font-weight:600;">What Core does</h2><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);">FREE</span></div>
+      <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; border-top:1px solid var(--border); font-size:15.5px;">
+        <sc-for list="{{ coreList }}" as="c" hint-placeholder-count="9">
+          <li style="display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--border);"><span aria-hidden="true" style="color:var(--accent); font-family:'JetBrains Mono', monospace;">✓</span>{{ c }}</li>
+        </sc-for>
+      </ul>
+    </div>
+    <div data-tilt="" data-rise="" style="padding:28px; border-radius:18px; border:1px dashed var(--border2); background:rgba(var(--scrim),.85); display:flex; flex-direction:column; gap:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;"><h2 style="margin:0; font-size:24px; font-weight:600;">Where Apex begins</h2><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);">PAID · IN TESTING</span></div>
+      <p style="margin:0; font-size:15.5px; line-height:1.6; color:var(--ink2);">Core is complete for one team on one server. Apex is for many tenants, for a smaller bill at your vendor, and for companies that need an answer in writing. Core never stops detecting if you don't buy it.</p>
+      <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; border-top:1px solid var(--border); font-size:15.5px; color:var(--ink2);">
+        <sc-for list="{{ apexList }}" as="c" hint-placeholder-count="6">
+          <li style="display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--border);"><span aria-hidden="true" style="font-family:'JetBrains Mono', monospace; color:var(--ink3);">+</span>{{ c }}</li>
+        </sc-for>
+      </ul>
+      <a href="#/apex" style="align-self:flex-start; padding:10px 0; font-weight:600;">Tour Apex →</a>
+    </div>
+  </section>
+
+  <section ref="{{ noticeRef }}" aria-labelledby="h-closed" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:40px clamp(20px, 5vw, 72px) 140px; scroll-margin-top:90px;">
+    <div style="display:flex; flex-direction:column; gap:28px; padding:clamp(24px, 3vw, 44px); border-radius:18px; border:1px solid var(--border2); background:rgba(var(--scrim),.93);">
+      <div style="display:flex; flex-direction:column; gap:12px; max-width:720px;">
+        <h2 id="h-closed" style="margin:0; font-weight:500; font-size:clamp(28px, 3vw, 44px); line-height:1.05; letter-spacing:-0.025em;">Open to read. Free to use. Not for resale.</h2>
+        <p style="margin:0; font-size:17px; line-height:1.6; color:var(--ink2);">LogLens AI is source-available under the PolyForm Shield License 1.0.0. The whole code is on GitHub. Older articles call it open source; that was true up to version 0.13.1.</p>
+      </div>
+      <dl style="margin:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:20px 32px;">
+        <div style="display:flex; flex-direction:column; gap:8px; padding-top:16px; border-top:1px solid var(--border);"><dt style="font-weight:600; font-size:16px;">You may</dt><dd style="margin:0; font-size:15.5px; line-height:1.6; color:var(--ink2);">Use it at home, in a company and in production, on as many machines as you like. Read it, change it for yourself, and contribute.</dd></div>
+        <div style="display:flex; flex-direction:column; gap:8px; padding-top:16px; border-top:1px solid var(--border);"><dt style="font-weight:600; font-size:16px;">You may not</dt><dd style="margin:0; font-size:15.5px; line-height:1.6; color:var(--ink2);">Sell it, host it for others, or publish it as a competing product. For that there is the Platform licence.</dd></div>
+        <div style="display:flex; flex-direction:column; gap:8px; padding-top:16px; border-top:1px solid var(--border);"><dt style="font-weight:600; font-size:16px;">If you already use it</dt><dd style="margin:0; font-size:15.5px; line-height:1.6; color:var(--ink2);">Versions up to 0.13.1 were released under the MIT licence and keep it. Nothing changes for them.</dd></div>
+      </dl>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <a href="https://github.com/LoglensAI/LogLens-AI" style="display:inline-flex; align-items:center; min-height:48px; padding:0 20px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Read the code on GitHub</a>
+        <a href="#/legal/licence" style="display:inline-flex; align-items:center; min-height:48px; padding:0 20px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">The licence in plain words</a>
+        <a href="#/community/issue" style="display:inline-flex; align-items:center; min-height:48px; padding:0 20px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Report a problem</a>
+        <a href="#/reviews" style="display:inline-flex; align-items:center; min-height:48px; padding:0 20px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Review Core</a>
+      </div>
+    </div>
+  </section>
+</div>
+<section class="ll-section "><h2>Measured performance, not just promises</h2><p>Core enterprise validation: public 49-file log suite F1 0.951 (fast) and 0.949 (turbo); pinned BGL 2k F1 0.650. See the measured workloads, capacity, native Go historical scoreboard and limitations.</p><a class="ll-cta" href="/benchmarks">Explore benchmarks</a></section><section class="ll-section "><h2>Operational safety in Core</h2><p>Core includes deterministic anomaly detection, grouping, basic heartbeat and watchdog, reliable alert delivery, local data protection, the CLI and Python SDK. Deploy with independent health monitoring for critical workloads. Apex adds planned multi-signal correlation, distributed HA, failover, governed AI and enterprise management.</p><a class="ll-cta" href="/pricing">Compare Core and Apex</a></section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { copied: false };
+  noticeRef = React.createRef();
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const c = this.state.copied;
+    return {
+      noticeRef: this.noticeRef,
+      toNotice: () => { const el = this.noticeRef.current; if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+      copyInstall: () => {
+        const done = () => { this.setState({ copied: true }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ copied: false }), 1800); };
+        try { navigator.clipboard.writeText('pip install loglensai').then(done, done); } catch (e) { done(); }
+      },
+      copyLabel: c ? 'Copied' : 'Copy', copyBg: c ? 'var(--accent)' : 'transparent', copyInk: c ? 'var(--on-accent)' : 'var(--ink)',
+      coreList: ["Finds problems without training: new, rare, more often, slower, missing", "Every problem once, the worst first, with its place in the code", "Watches live, and tells Slack, Teams, Discord, PagerDuty or email", "Keeps and searches your logs, encrypted, on one server", "Answers Grafana with metrics and logs", "Learns from your own examples, with versions and a way back", "Finds the change that broke a command, and takes only that one out", "Reviews a change, and says if a deployment may go out", "Runs commands you do not trust without network or secrets", "Python SDK, Docker image, VS Code, GitHub Action"],
+      apexList: ["Many tenants, each with its own key", "Erasing a customer everywhere, backups included", "Sending your vendor less, with proof of what was left out", "Ranked causes with evidence for and against", "A digest of incidents for your AI agents", "A person who answers within an agreed time"],
+    };
+  }
+}
+</script>
+</body>
+</html>

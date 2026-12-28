@@ -2,9 +2,21 @@
   "name": "loglensai-site",
   "private": true,
   "version": "1.0.0",
-  "description": "LogLens AI public website — static pages plus two Vercel serverless functions (review, audit) relaying via SMTP.",
-  "engines": { "node": ">=18" },
+  "description": "LogLens AI public website \u2014 static pages plus Vercel serverless functions: the audit form, and reviews without a GitHub account.",
+  "engines": {
+    "node": "22.x || 24.x"
+  },
   "dependencies": {
-    "nodemailer": "^6.9.14"
+    "@supabase/supabase-js": "2.121.0",
+    "nodemailer": "11.4.1"
+  },
+  "scripts": {
+    "build:seo": "node scripts/build-seo.mjs",
+    "test:reviews": "node scripts/test-reviews.cjs",
+    "test:site": "python3 scripts/validate-site.py",
+    "test:review-db": "node scripts/test-review-db.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }

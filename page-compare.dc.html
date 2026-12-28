@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
@@ -12,7 +12,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is LogLens AI a replacement for my observability vendor?","acceptedAnswer":{"@type":"Answer","text":"No. LogLens AI sits in front of the vendor you already run and sends it less. It also works on its own if you have no vendor."}},{"@type":"Question","name":"Does LogLens AI send my logs anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. It runs on your machines and makes no runtime network calls. Forwarding to a vendor happens only if you configure it."}}]}</script>
 </helmet>
 <div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
-  <section data-station="compare" aria-labelledby="h-cmp" style="position:relative; min-height:90svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 48px; display:flex; flex-direction:column; justify-content:center; gap:28px;">
+  <section data-station="compare" aria-labelledby="h-cmp" style="position:relative; min-height:calc(90svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 48px; display:flex; flex-direction:column; justify-content:center; gap:28px;">
   <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
     <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI · Compare</p>
     <h1 id="h-cmp" style="margin:0; font-weight:500; font-size:clamp(38px, 5.2vw, 88px); line-height:1; letter-spacing:-0.035em; max-width:15ch; text-wrap:balance;">Not instead of. In front of.</h1>
@@ -54,6 +54,7 @@
     <p style="margin:16px 0 0; font-size:14px; color:var(--ink3);">General characteristics of hosted platforms; check each vendor's current documentation. <a href="#/audit">Get a free log-cost audit</a> for your own numbers.</p>
   </section>
 </div>
+<section class="ll-section"><p><strong>Apex roadmap:</strong> forwarding, audit and savings features are proposed, not generally available. Results depend on your log mix, retention and vendor pricing. Review <a href="/benchmarks">measured benchmark evidence</a> separately.</p></section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 const VENDORS = [

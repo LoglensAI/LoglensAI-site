@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <div style="flex:999 1 560px; min-width:0; display:flex; flex-direction:column; gap:14px;">
+    <sc-if value="{{ cur.playable }}" hint-placeholder-val="{{ true }}"><dc-import name="ll-video" src="{{ cur.src }}" poster="{{ cur.poster }}" label="{{ cur.title }}" cues="{{ cur.cues }}" on-ended="{{ next }}" hint-size="100%,520px"></dc-import></sc-if><sc-if value="{{ cur.unavailable }}" hint-placeholder-val="{{ false }}"><div style="position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--border2);background:#08090c;"><img src="{{ cur.poster }}" width="960" alt="{{ cur.title }}" style="display:block;width:100%;height:auto;"><div style="padding:14px 20px;background:var(--surface);color:var(--ink2);">Film file not included. <a href="{{ cur.href }}">Read the transcript</a> or choose a tutorial.</div></div></sc-if>
+    <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 20px;">
+      <p style="margin:0; font-size:17px; line-height:1.5; max-width:60ch;"><strong style="font-weight:600;">{{ cur.title }}.</strong> <span style="color:var(--ink2);">{{ cur.about }}</span></p>
+      <a href="{{ cur.href }}" style="display:inline-flex; align-items:center; min-height:44px; font-weight:600;">{{ cur.more }}</a>
+    </div>
+  </div>
+  <div role="group" aria-label="Choose a video" style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column; gap:8px;">
+    <sc-for list="{{ list }}" as="v" hint-placeholder-count="5">
+      <button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="display:flex; gap:14px; align-items:center; text-align:left; padding:8px; border-radius:14px; border:1px solid {{ v.bd }}; background:{{ v.bg }}; color:var(--ink); font-family:inherit; cursor:pointer;" style-hover="border-color:var(--accent);">
+        <img src="{{ v.poster }}" alt="" width="112" height="63" loading="lazy" style="flex:none; width:112px; height:63px; object-fit:cover; border-radius:8px; display:block; background:#07090d;">
+        <span style="display:flex; flex-direction:column; gap:3px; min-width:0;"><span style="font-size:15.5px; font-weight:600;">{{ v.title }}</span><span style="font-size:13.5px; line-height:1.4; color:var(--ink2);">{{ v.time }}</span></span>
+      </button>
+    </sc-for>
+    <a href="#/learn" style="display:inline-flex; align-items:center; min-height:48px; padding:0 8px; font-weight:600;">All 58 tutorials →</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":640},"ids":{"editor":"text","default":"02-analyze 05-watch 27-debug"}}'>
+// A player with a short list. ids: tutorial ids from learn-data.js, or "overview" / "walkthrough", separated by spaces.
+const clock = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+class Component extends DCLogic {
+  state = { items: [], i: 0 };
+  componentDidMount() {
+    const get = (f) => import('./' + f).catch(() => import(new URL('./' + f, document.baseURI).href));
+    Promise.all([get('learn-data.js'), get('videos-data.js'), get('film-availability.js')]).then(([L, F, AV]) => this.setState({ items: this.ids().map((id) => {
+      const f = F.VIDEOS[id];
+      if (f) { const playable=!!AV.FILMS[id]; return { title: f.title, about: f.short + '.', src: playable ? f.src : undefined, poster: f.poster, cues: f.cues, playable, unavailable: !playable, time: clock(f.cues[f.cues.length - 1][1]), href: '/films/'+id, more: playable ? 'Read film transcript' : 'Read film transcript →' }; }
+      const l = L.LESSONS.find((x) => x.id === id); if (!l) return null;
+      return { title: l.title, about: l.about, playable:true, unavailable:false, src: 'assets/videos/learn/' + id + '.mp4', poster: 'assets/videos/learn/' + id + '.jpg', time: clock(l.secs), href: '#/learn/' + l.slug, more: 'Read it step by step →' };
+    }).filter(Boolean) }));
+  }
+  ids() { return (this.props.ids || '02-analyze 05-watch 27-debug').split(/\s+/).filter(Boolean); }
+  renderVals() {
+    const { items, i } = this.state, cur = items[i] || {};
+    return { cur, next: () => this.setState({ i: (i + 1) % Math.max(1, items.length) }),
+      list: items.map((v, k) => ({ ...v, on: k === i ? 'true' : 'false', bd: k === i ? 'var(--accent)' : 'var(--border)', bg: k === i ? 'var(--surface2)' : 'rgba(var(--scrim),.92)', pick: () => this.setState({ i: k }) })) };
+  }
+}
+</script>
+</body>
+</html>

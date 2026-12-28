@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
@@ -11,7 +11,7 @@
 <meta name="description" content="Free observability cost audit from LogLens AI. Find out where your log volume and spend come from — no log uploads, no obligation.">
 </helmet>
 <div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
-  <section data-station="audit" aria-labelledby="h-audit" style="position:relative; min-height:100svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(110px, 15vh, 150px) clamp(16px, 5vw, 72px) 120px; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:40px clamp(32px, 5vw, 96px); align-items:start;">
+  <section data-station="audit" aria-labelledby="h-audit" style="position:relative; min-height:calc(100svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(110px, 15vh, 150px) clamp(16px, 5vw, 72px) 120px; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:40px clamp(32px, 5vw, 96px); align-items:start;">
   <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
     <div style="display:flex; flex-direction:column; gap:22px; position:sticky; top:120px;">
       <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Free · No obligation</p>
@@ -88,7 +88,7 @@
           <div aria-hidden="true" style="width:120px; height:120px; border-radius:50%; border:2px solid var(--accent); box-shadow:0 0 0 14px rgba(77,163,255,.06), 0 0 80px rgba(77,163,255,.35);"></div>
           <h2 style="margin:0; font-size:clamp(26px, 2.6vw, 36px); font-weight:500; letter-spacing:-0.02em;">Request received.</h2>
           <p style="margin:0; max-width:440px; font-size:17px; line-height:1.6; color:var(--ink2);">{{ doneText }}</p>
-          <a href="#/open-source" style="display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Install Core while you wait</a>
+          <a href="#/core" style="display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Install Core while you wait</a>
         </div>
       </sc-if>
     </div>

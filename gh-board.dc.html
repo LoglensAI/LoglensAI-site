@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex; flex-direction:column; gap:36px; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <sc-if value="{{ showCounts }}" hint-placeholder-val="{{ true }}">
+    <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:1px; border-radius:16px; overflow:hidden; border:1px solid var(--border); background:var(--border);">
+      <sc-for list="{{ counts }}" as="c" hint-placeholder-count="4"><li style="display:flex; background:var(--surface);"><a href="{{ c.href }}" target="_blank" rel="noopener" style="flex:1; display:flex; flex-direction:column; gap:4px; padding:20px 22px; color:var(--ink);" style-hover="background:var(--surface2); color:var(--ink);"><span style="font-size:34px; font-weight:500; letter-spacing:-0.02em; font-variant-numeric:tabular-nums;">{{ c.n }}</span><span style="font-size:15px; color:var(--ink2);">{{ c.name }}</span></a></li></sc-for>
+    </ul>
+  </sc-if>
+  <p aria-live="polite" style="margin:0; font-size:15px; line-height:1.55; color:var(--ink2);">{{ status }}</p>
+  <sc-if value="{{ showReviews }}" hint-placeholder-val="{{ true }}">
+    <section aria-labelledby="h-b-rev" style="display:flex; flex-direction:column; gap:18px;">
+      <h3 id="h-b-rev" style="margin:0; font-size:24px; font-weight:500; letter-spacing:-0.02em;">Reviews</h3>
+      <sc-if value="{{ noReviews }}" hint-placeholder-val="{{ false }}"><p style="margin:0; font-size:17px; line-height:1.55; color:var(--ink2);">{{ reviewsEmpty }} <a href="#/reviews">Write the first one</a></p></sc-if>
+      <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap:14px;">
+        <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="0"><li style="display:flex; flex-direction:column; gap:14px; padding:22px; border-radius:16px; border:1px solid var(--border2); background:var(--surface);"><span style="font-weight:600; font-size:20px;">{{ r.rating }} / 10</span><p style="margin:0; font-size:16px; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere;">{{ r.text }}</p><a href="{{ r.url }}" target="_blank" rel="noopener" style="margin-top:auto; font-size:15px;">{{ r.by }}</a></li></sc-for>
+      </ul>
+    </section>
+  </sc-if>
+  <sc-if value="{{ showSuggestions }}" hint-placeholder-val="{{ true }}">
+    <section aria-labelledby="h-b-sug" style="display:flex; flex-direction:column; gap:18px;">
+      <h3 id="h-b-sug" style="margin:0; font-size:24px; font-weight:500; letter-spacing:-0.02em;">Suggestions, and what became of them</h3>
+      <sc-if value="{{ noSuggestions }}" hint-placeholder-val="{{ false }}"><p style="margin:0; font-size:17px; line-height:1.55; color:var(--ink2);">{{ suggestionsEmpty }} <a href="#/community/suggestion">Make the first one</a></p></sc-if>
+      <ul style="list-style:none; margin:0; padding:0; border-top:1px solid var(--border);">
+        <sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="0"><li style="border-bottom:1px solid var(--border);"><a href="{{ s.url }}" target="_blank" rel="noopener" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; min-height:56px; padding:8px 0; color:var(--ink);" style-hover="color:var(--accent-hi);"><span style="flex:none; width:104px; font-size:14px; font-weight:600; color:{{ s.ink }};">{{ s.state }}</span><span style="flex:1 1 280px; min-width:0; font-size:17px; overflow-wrap:anywhere;">{{ s.title }}</span><span style="font-size:14px; color:var(--ink2); font-variant-numeric:tabular-nums;">{{ s.votes }}</span></a></li></sc-for>
+      </ul>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":700},"show":{"editor":"enum","options":["all","reviews","suggestions"],"default":"all"}}'>
+// Reads the public issues of the project from GitHub, live. show: all, reviews or suggestions.
+const INK = { Done: 'var(--low)', 'In progress': 'var(--accent)', Planned: 'var(--med)', New: 'var(--ink2)', 'Not planned': 'var(--ink3)' };
+class Component extends DCLogic {
+  state = { G: null, b: null, failed: false };
+  componentDidMount() {
+    import('./github.js').catch(() => import(new URL('./github.js', document.baseURI).href)).then((G) => { this.setState({ G }); return G.board(); }).then((b) => this.setState({ b })).catch(() => this.setState({ failed: true }));
+  }
+  renderVals() {
+    const { G, b, failed } = this.state, L = G ? G.LISTS : {}, show = this.props.show || 'all', n = (x) => (b ? String(x) : '–');
+    const wait = failed ? 'GitHub could not be reached from here, so nothing can be shown. The lists on GitHub always work.' : 'Loading from GitHub.';
+    return {
+      showCounts: show === 'all', showReviews: show !== 'suggestions', showSuggestions: show !== 'reviews',
+      counts: [{ n: n(b && b.suggestions.length), name: 'suggestions', href: L.suggestions }, { n: n(b && b.contributions), name: 'offers to contribute', href: L.contributions }, { n: n(b && b.issuesDone), name: b ? 'problems solved, ' + b.issuesOpen + ' open' : 'problems solved', href: L.issues }],
+      status: b ? 'Read live from the public GitHub project. ' + 'We remove spam and private data, not criticism.' : wait,
+      reviews: (b ? b.reviews : []).map((r) => ({ ...r, by: r.who + ', ' + r.date + ' on GitHub' })), noReviews: !!b && !b.reviews.length, reviewsEmpty: 'No reviews are published yet.',
+      suggestions: (b ? b.suggestions : []).slice(0, 40).map((s) => ({ ...s, ink: INK[s.state], votes: s.votes + (s.votes === 1 ? ' vote' : ' votes') })), noSuggestions: !!b && !b.suggestions.length, suggestionsEmpty: 'No suggestions yet.',
+    };
+  }
+}
+</script>
+</body>
+</html>

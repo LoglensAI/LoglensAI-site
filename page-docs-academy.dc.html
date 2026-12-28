@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
@@ -13,7 +13,7 @@
       <div style="display:flex; flex-direction:column; gap:10px; max-width:760px;">
         <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Docs Academy · hands-on</p>
         <h1 id="h-da" style="margin:0; font-weight:500; font-size:clamp(32px, 3.6vw, 56px); line-height:1.02; letter-spacing:-0.03em;">Learn the product by running it.</h1>
-        <p style="margin:0; font-size:17px; line-height:1.6; color:var(--ink2);">Six guided paths. Progress is saved on this device only, and every command you learn lights up on the constellation. For log analysis as a subject, see the <a href="#/academy">main Academy</a>.</p>
+        <p style="margin:0; font-size:17px; line-height:1.6; color:var(--ink2);">Eight guided paths. Progress is saved on this device only, and every command you learn lights up on the constellation. For a video of every command, see <a href="#/learn">Learn LogLens</a>. For log analysis as a subject, see the <a href="#/academy">main Academy</a>.</p>
         <div style="display:flex; align-items:center; gap:12px;">
           <div aria-hidden="true" style="flex:1; max-width:360px; height:6px; border-radius:3px; background:var(--border);"><div style="height:100%; width:{{ pct }}; border-radius:3px; background:var(--accent);"></div></div>
           <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink2);">{{ doneCount }} / {{ totalCount }} lessons</span>
@@ -71,7 +71,7 @@
         <button type="button" onClick="{{ toggleDone }}" aria-pressed="{{ donePressed }}" style="align-self:flex-start; min-height:48px; padding:0 20px; border-radius:999px; border:1.5px solid var(--accent); background:{{ doneBg }}; color:{{ doneInk }}; font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ doneLabel }}</button>
         <sc-if value="{{ teachesAny }}" hint-placeholder-val="{{ false }}"><p style="margin:0; font-size:13.5px; color:var(--ink3);">Lights up on the map: {{ teachesList }}</p></sc-if>
       </section>
-      <nav aria-label="Lesson navigation" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+      <nav aria-label="Lesson navigation" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:10px;">
         <a href="{{ prev.href }}" style="display:flex; flex-direction:column; gap:4px; padding:14px; border-radius:12px; border:1px solid var(--border); color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink3);">← Previous</span><span style="font-weight:600;">{{ prev.title }}</span></a>
         <a href="{{ next.href }}" style="display:flex; flex-direction:column; gap:4px; padding:14px; border-radius:12px; border:1px solid var(--border); color:var(--ink); text-align:right;" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink3);">Next →</span><span style="font-weight:600;">{{ next.title }}</span></a>
       </nav>
@@ -84,7 +84,7 @@ class Component extends DCLogic {
   state = { D: null, prog: {} };
   componentDidMount() {
     this.read();
-    import('/docs-data.js').then((D) => this.setState({ D }, () => this.meta()));
+    import('./docs-data.js').catch(() => import(new URL('./docs-data.js', document.baseURI).href)).then((D) => this.setState({ D }, () => this.meta()));
   }
   componentDidUpdate() { if (this._p !== this.props.path) this.meta(); }
   componentWillUnmount() { const s = document.getElementById('ld-academy'); if (s) s.remove(); }
@@ -98,7 +98,7 @@ class Component extends DCLogic {
     return { P, L };
   }
   meta() {
-    this._p = this.props.path; const { P, L } = this.loc(); if (!this.state.D) return;
+    this._p = this.props.path; if (document.documentElement.hasAttribute("data-ll-prerender")) return; const { P, L } = this.loc(); if (!this.state.D) return;
     const t = L ? L.title + ' — Docs Academy · LogLens AI' : 'Docs Academy — LogLens AI Documentation';
     document.title = t;
     let m = document.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); }

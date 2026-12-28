@@ -1,6 +1,6 @@
 // LogLens AI — the persistent 3D world.
 // One renderer, one scene, one camera rig. Pages/sections are stations in this world.
-import * as THREE from '/vendor/three.module.js';
+import * as THREE from './three.module.js';
 
 const V3 = THREE.Vector3;
 

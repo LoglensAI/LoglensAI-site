@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="Report a problem, suggest something, offer to contribute or ask about a paid plan. Everything goes to the public GitHub project, and you can follow what becomes of it.">
+</helmet>
+<div style="position:relative; background:rgba(var(--scrim),.84); color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <section data-station="reviews" aria-labelledby="h-com" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(108px, 15vh, 150px) clamp(20px, 5vw, 72px) 64px; display:flex; flex-direction:column; gap:40px;">
+    <div style="display:flex; flex-direction:column; gap:16px; max-width:860px;">
+      <h1 id="h-com" style="margin:0; font-weight:500; font-size:clamp(38px, 5vw, 84px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">Tell us in public. See what we do with it.</h1>
+      <p style="margin:0; max-width:640px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">Problems and ideas land on our public GitHub project, where everyone can read them, answer, and follow what becomes of them.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start;">
+      <nav aria-label="Kinds of messages" style="flex:1 1 220px; max-width:300px; display:flex; flex-direction:column; gap:4px;">
+        <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="4"><a href="{{ k.href }}" aria-current="{{ k.cur }}" style="min-height:52px; display:flex; align-items:center; padding:0 18px; border-radius:12px; background:{{ k.bg }}; color:{{ k.ink }}; font-size:17px; font-weight:600;" style-hover="color:var(--ink); background:var(--surface2);">{{ k.name }}</a></sc-for>
+        <a href="#/reviews" style="min-height:52px; display:flex; align-items:center; padding:0 18px; border-radius:12px; color:var(--ink2); font-size:17px; font-weight:600;" style-hover="color:var(--ink); background:var(--surface2);">Write a review</a>
+        <a href="https://github.com/LoglensAI/LogLens-AI/security/advisories/new" target="_blank" rel="noopener" style="min-height:52px; display:flex; align-items:center; padding:0 18px; color:var(--ink2); font-size:15px;" style-hover="color:var(--ink);">Security hole? Report it privately</a>
+      </nav>
+      <div style="flex:999 1 520px; min-width:0; max-width:860px;"><dc-import name="gh-form" kind="{{ kind }}" plan="{{ plan }}" hint-size="100%,640px"></dc-import></div>
+    </div>
+  </section>
+<!-- The board is hidden until there are real reviews and suggestions. To show it again, delete this line, the line that ends the comment, and the paragraph after it.
+  <section aria-labelledby="h-board" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:40px clamp(20px, 5vw, 72px) 140px;">
+    <div style="display:flex; flex-direction:column; gap:28px; padding:clamp(22px, 3vw, 44px); border-radius:20px; border:1px solid var(--border); background:rgba(var(--scrim),.93);">
+      <h2 id="h-board" style="margin:0; font-weight:500; font-size:clamp(28px, 3vw, 44px); letter-spacing:-0.025em;">The board</h2>
+      <dc-import name="gh-board" show="all" hint-size="100%,420px"></dc-import>
+      <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink2);">How we treat what you send: <a href="#/legal/community">community rules</a> and <a href="#/legal/privacy">privacy</a>.</p>
+    </div>
+  </section>
+  -->
+  <p style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:0 clamp(20px, 5vw, 72px) 120px; font-size:15px; line-height:1.55; color:var(--ink2);">How we treat what you send: <a href="#/legal/community">community rules</a> and <a href="#/legal/privacy">privacy</a>.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"path":{"editor":"text","default":"/community/suggestion"}}'>
+const KINDS = [['issue', 'Report a problem'], ['suggestion', 'Suggest something'], ['contribution', 'Contribute'], ['premium', 'Ask about a paid plan']];
+class Component extends DCLogic {
+  renderVals() {
+    const [, , k, plan] = (this.props.path || '/community').split('/'), kind = KINDS.some(([x]) => x === k) ? k : 'suggestion';
+    return { kind, plan: plan || '', kinds: KINDS.map(([id, name]) => ({ name, href: '#/community/' + id, cur: id === kind ? 'page' : undefined, bg: id === kind ? 'var(--surface2)' : 'transparent', ink: id === kind ? 'var(--ink)' : 'var(--ink2)' })) };
+  }
+}
+</script>
+</body>
+</html>

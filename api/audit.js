@@ -1,4 +1,4 @@
-const { send, guard, readJson, clip, validEmail } = require('./_mail');
+const { send, guard, readJson, clip, validEmail } = require('../server/_mail');
 
 module.exports = async (req, res) => {
   let b;

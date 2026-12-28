@@ -1,34 +1,26 @@
-// LogLens AI documentation data. Source of truth: the brief's command list + the public README.
+import { DEMOS } from './docs-demos.js';
+import { CLI } from './docs-cli.js';
+import { LESSONS } from './learn-data.js';
+// LogLens AI documentation data. The loglens commands come from the program itself (docs-cli.js), the guides from the docs/ folder on GitHub.
 // RULE: invent nothing. Unknown usage/flags/output are marked as GAP strings and rendered as visible gaps.
-export const VERSION = 'v0.13.0';
+export const VERSION = 'v1.0.0';
 const GAP = (s) => '[GAP · ' + s + ']';
 
 // ---------- Pipeline (corridor) ----------
 export const STAGES = [
-  { id: 'sources', name: 'Sources', what: 'Lines arrive from files, URLs and live commands. Apex adds OTLP in through lensd pipe.', dataIn: 'Raw bytes from a file, stream or command', dataOut: 'Individual log lines' },
+  { id: 'sources', name: 'Sources', what: 'Lines arrive from files, running commands, containers, the system journal, the SDK and OpenTelemetry.', dataIn: 'Raw bytes from a file, stream or command', dataOut: 'Individual log lines' },
   { id: 'parse', name: 'Parse', what: 'A streaming parser auto-detects the format — Apache, Linux, Mac, HDFS, Spark, Zookeeper, OpenStack, Thunderbird, BGL, HealthApp and generic.', dataIn: 'One raw line', dataOut: 'Timestamp, level, component, message' },
   { id: 'templates', name: 'Templates', what: 'Each message is reduced to its template: the fixed shape with variables masked. Volume statistics are kept per template.', dataIn: 'Message text', dataOut: 'Template + extracted variables' },
-  { id: 'detection', name: 'Detection', what: 'An ensemble score blends severity prior, template rarity, embedding distance, chronic-pattern damping and a global-rarity bonus. fast and turbo use TF-IDF; deep uses transformer embeddings on unique templates.', dataIn: 'Templates and their statistics', dataOut: 'Scored anomalies with reasons' },
-  { id: 'judgment', name: 'Judgment', sub: 'investigation & root cause', what: 'Every anomaly carries a plain-language reason. Optional --rca and ask add an LLM narrative from grouped anomaly summaries only (bring your own key).', dataIn: 'Scored anomalies', dataOut: 'Reasons, hypotheses, optional narrative' },
-  { id: 'incident', name: 'Incident', what: 'Repeated anomalies collapse into incident families with a ×N count. Output goes to the terminal, JSON or a self-contained offline HTML report.', dataIn: 'Anomalies with reasons', dataOut: 'Incident families, reports' },
-  { id: 'store', name: 'Store', apex: true, what: 'Apex keeps the complete record: lines go to a per-tenant write-ahead log, seal into immutable segments, are indexed, compressed and encrypted per tenant.', dataIn: 'Every line, per tenant and project', dataOut: 'Sealed, encrypted, indexed segments' },
-  { id: 'forward', name: 'Forward', apex: true, what: 'Deliver what matters: Slack, Teams or email alerts via loglens.init today; Apex adds OTLP out (lensd pipe) to send your existing vendor less.', dataIn: 'Incidents and selected lines', dataOut: 'Alerts, OTLP, reports' },
+  { id: 'detection', name: 'Detection', what: 'Several detectors work together: how serious a line is, how rare its form is, whether it comes more often, takes longer or is missing. deep adds a neural model. A model trained on your own examples can take part.', dataIn: 'Templates and their statistics', dataOut: 'Scored anomalies with reasons' },
+  { id: 'judgment', name: 'Judgment', sub: 'investigation & root cause', what: 'Every problem carries a reason in plain words. The optional --rca and ask send a short digest to an AI model of your choice, with your own key.', dataIn: 'Scored anomalies', dataOut: 'Reasons, hypotheses, optional narrative' },
+  { id: 'incident', name: 'Incident', what: 'The same problem is shown once, with how often it came and when. Output goes to the terminal, to JSON or to an HTML report that works offline.', dataIn: 'Anomalies with reasons', dataOut: 'Incident families, reports' },
+  { id: 'store', name: 'Store', what: 'The agent and the server keep all lines, compressed and encrypted, for loglens logs and Grafana. Apex does it for many tenants, each with its own key.', dataIn: 'Every line', dataOut: 'Encrypted, searchable records' },
+  { id: 'forward', name: 'Forward', what: 'Alerts go to Slack, Teams, Discord, PagerDuty, email or your own web hook. Grafana reads metrics and logs. Apex adds sending your existing vendor less.', dataIn: 'Incidents and selected lines', dataOut: 'Alerts, answers for Grafana, reports' },
 ];
 
 // ---------- Flags ----------
 // stages: which pipeline stations the flag changes (drives the 3D highlight). lanes: lights parallel lanes.
 export const FLAGS = {
-  'loglens:--source': { name: '--source', value: 'app.log', desc: 'The log file to analyse.', stages: ['sources'] },
-  'loglens:--turbo': { name: '--turbo', desc: 'Parallel engine: byte-range scanning across CPU cores plus template de-duplication. Same accuracy as fast mode, higher throughput.', stages: ['parse', 'templates', 'detection'], lanes: true },
-  'loglens:--deep': { name: '--deep', desc: 'Semantic detection with transformer embeddings, run on unique templates. Needs pip install "loglensai[deep]" or the :deep image.', stages: ['detection'] },
-  'loglens:--rca': { name: '--rca', desc: 'AI root-cause narrative. Bring your own key (OpenAI, Azure or Groq). Only grouped anomaly summaries are sent to the model — never the full log.', stages: ['judgment'], ai: true },
-  'loglens:--html': { name: '--html', value: 'report.html', desc: 'Write a self-contained, fully offline HTML report: severity and per-service breakdown, score distribution, and the RCA narrative when present.', stages: ['incident'] },
-  'loglens:--format': { name: '--format', value: 'bgl', desc: 'Name the log format instead of auto-detecting it, e.g. bgl.', stages: ['parse'] },
-  'loglens:--limit': { name: '--limit', value: 'N', desc: 'Cap how many lines are loaded (default: all). Accepted by benchmark and train.', stages: ['sources'] },
-  'loglens:--min-f1': { name: '--min-f1', value: '0.90', desc: 'CI gate: the benchmark fails when F1 falls below this value.', stages: ['judgment'] },
-  'loglens:--supervised': { name: '--supervised', desc: 'Also trains and evaluates a supervised RandomForest head next to the unsupervised baseline, so both are scored on the same labelled data in one run.', stages: ['detection'] },
-  'loglens:--json': { name: '--json', desc: 'Machine-readable JSON output (for version: version, commit and build date).', stages: ['incident'] },
-
   'lensd:--source': { name: '--source', value: 'app.log', desc: 'Input file. For watch, "-" reads standard input.', stages: ['sources'] },
   'lensd:--format': { name: '--format', value: 'json', desc: 'Output format, e.g. json.', stages: ['incident'] },
   'lensd:--limit': { name: '--limit', value: 'N', desc: 'Stop after N records.', stages: ['sources'] },
@@ -43,7 +35,7 @@ export const FLAGS = {
   'lensd:--project': { name: '--project', value: 'checkout', desc: 'Project ID within the tenant. Repeatable where shown with "...".', stages: ['store'] },
   'lensd:--source-name': { name: '--source', value: 'api.log', desc: 'Name recorded for the appended source.', stages: ['sources', 'store'] },
   'lensd:--source-glob': { name: '--source', value: '"api*"', desc: 'Filter by source name glob. Repeatable.', stages: ['store'] },
-  'lensd:--complete': { name: '--complete', desc: 'Declares the file finished, so a final line with no trailing newline is stored too. Without it, that last line is held back until it is complete.', stages: ['store'] },
+  'lensd:--complete': { name: '--complete', desc: GAP('exact semantics of --complete on append'), stages: ['store'] },
   'lensd:--json': { name: '--json', desc: 'Machine-readable JSON output.', stages: ['incident'] },
   'lensd:--from': { name: '--from', value: 'SEQ', desc: 'Start from this sequence number.', stages: ['store'] },
   'lensd:--meta': { name: '--meta', desc: 'Include record metadata.', stages: ['store'] },
@@ -52,49 +44,26 @@ export const FLAGS = {
   'lensd:--grouping': { name: '--grouping', value: 'strict', choices: ['legacy', 'strict'], desc: 'Template grouping rule: legacy or strict.', stages: ['templates'] },
   'lensd:--level': { name: '--level', value: 'fine', choices: ['fine', 'coarse'], desc: 'Comparison granularity: fine or coarse.', stages: ['templates'] },
 };
+CLI.forEach((c) => c.flags.forEach((f) => { FLAGS['loglens:' + c.sub + ':' + f.n] = { name: f.n, value: f.v || undefined, desc: f.d, stages: c.stages, lanes: f.n === '--turbo' || f.n === '--parallel' }; }));
 
 // ---------- Commands ----------
 // group: analysis | monitoring | benchmarking | storage | diagnostics | incidents
 // arg: positional placeholder. req: flags always included. flags: optional flags. store: part of the store visualiser it acts on.
-const L = (sub, group, summary, o = {}) => ({ engine: 'loglens', sub, group, summary, status: 'live', ...o });
 const A = (sub, group, summary, o = {}) => ({ engine: 'lensd', sub, group, summary, status: 'preview', ...o });
 
+const film = (id) => { const l = LESSONS.find((x) => x.id === id); return l && { id, slug: l.slug, title: l.title }; };
+export const HAS_DEMO = new Set(Object.keys(DEMOS));
 export const COMMANDS = [
-  L('analyze', 'analysis', 'Analyse a log file: the format is auto-detected, anomalies are scored and explained, and repeats are grouped into incidents.', {
-    arg: 'app.log', flags: ['loglens:--source', 'loglens:--turbo', 'loglens:--deep', 'loglens:--rca', 'loglens:--html'], stages: ['sources', 'parse', 'templates', 'detection', 'judgment', 'incident'],
-    examples: ['loglens analyze app.log', 'loglens analyze --source app.log', 'loglens analyze --source app.log --turbo', 'loglens analyze --source app.log --deep', 'loglens analyze --source app.log --turbo --rca --html report.html'],
-    body: ['Three engines share one unified score. fast is a from-scratch statistical engine (TF-IDF template embeddings, weighted density clustering, severity, rarity and chronic scoring — no ML libraries in the core). turbo gives the same accuracy at higher throughput through parallel byte-range scanning and template de-duplication. deep uses transformer embeddings that understand what a line means, run on unique templates for speed.', 'Repeated anomalies collapse into one incident family with a ×N count, and every flag ships with a plain-language reason rather than a bare score.'] }),
-  L('analyze-multi', 'analysis', 'Analyse multiple sources together.', { arg: '--source api=api.log --source db=db.log', stages: ['sources', 'parse', 'templates', 'detection', 'judgment', 'incident'], examples: ['loglens analyze-multi --source api=api.log --source db=db.log', 'loglens analyze-multi --source api=cmd:"docker logs -f api" --gap 5'], body: ['--source is repeatable and takes four forms: PATH, ID=PATH, ID=cmd:CMD and ID=https://URL. Anomalies that land within --gap seconds of each other across different sources are correlated into one incident, which is the point of the command.', '--mode fast|deep and --sensitivity low|normal|high behave as in analyze. --workers 0 auto-sizes to the cgroup and CPU affinity, reserving one core. For live sources --overflow sets backpressure: block is lossless and the default, drop-oldest sheds instead, and --max-memory bounds the per-source queue. --format terminal|json.'] }),
-  L('watch', 'monitoring', 'Live monitoring of a streaming command: prints only the problems, as they happen.', {
-    arg: '"docker logs -f my-api"', flags: ['loglens:--rca'], stages: ['sources', 'detection', 'incident', 'forward'],
-    examples: ['loglens watch "docker logs -f my-api"', 'loglens watch "Get-Content app.log -Wait"'],
-    body: ['Point it at docker logs -f, kubectl logs -f or journalctl -f. CRITICAL and FATAL lines surface immediately. Ctrl-C prints a summary — optionally with an AI root-cause narrative (--rca) and an HTML dashboard.'] }),
-  L('ask', 'analysis', 'Ask a natural-language question about a source and get an answer grounded in the detected anomalies.', {
-    arg: '"why did the payment service start timing out?"', flags: ['loglens:--source'], req: ['loglens:--source'], stages: ['judgment'],
-    examples: ['loglens ask "why did the payment service start timing out?" --source app.log'],
-    body: ['ask uses a language model you supply the key for (OpenAI, Azure or Groq). Only grouped anomaly summaries are sent — never the full log.'] }),
-  L('explain', 'analysis', 'Explain a detected incident.', { stages: ['judgment'], arg: '--source app.log', stages: ['judgment', 'incident'], examples: ['loglens explain --source app.log', 'loglens explain --source app.log --last 6h', 'loglens explain --source app.log --since "2026-01-01 00:00:00"'], body: ['Reads a source and sets out the reasoning behind what was found over a window you choose. The default looks back 24 hours from the newest event in the log, not from the clock.', '--last takes durations such as 24h, 6h, 2d or 90m. --since and --until set absolute bounds and override --last; --until defaults to the newest event.'] }),
-  L('explore', 'analysis', 'Explore templates and patterns interactively.', { stages: ['templates'], arg: 'app.loglens.json', stages: ['templates', 'incident'], examples: ['loglens analyze --source app.log', 'loglens explore app.loglens.json'], body: ['Takes a results file that analyze already saved — the .loglens.json written next to your log — and opens it for browsing: severity counts over time, and the anomalies themselves. Run analyze first; explore does not read raw logs.'] }),
-  L('train', 'analysis', 'Build baselines for an environment.', { stages: ['detection'], arg: 'labeled.log', stages: ['detection'], examples: ['loglens train labeled.log --out loglens-model.pkl', 'loglens train labeled.log --format jsonl --no-cv'], body: ['Supervised: it learns from a log you have already labelled and writes a model file that analyze --model can use afterwards. It does not build unsupervised baselines.', '--out sets the model path (default loglens-model.pkl). --format matches your labels: bgl, jsonl or labeled. --limit caps the lines loaded. --no-cv skips cross-validation, which is faster but leaves you without an accuracy estimate.'] }),
-  L('benchmark', 'benchmarking', 'Evaluate detection against a labelled dataset: precision, recall and F1, with a CI gate.', {
-    arg: 'labeled.log', flags: ['loglens:--min-f1', 'loglens:--format', 'loglens:--supervised'], stages: ['parse', 'detection', 'judgment'],
-    examples: ['loglens benchmark labeled.log --min-f1 0.90', 'loglens benchmark path/to/BGL.log --format bgl --supervised'],
-    body: ['Reports precision, recall and F1 on labelled data and supports grid search. --min-f1 turns it into a CI gate.'] }),
-  L('bench', 'benchmarking', 'Quick performance benchmark: lines per second, time to insight and peak memory across modes.', { stages: ['parse', 'detection'], arg: 'app.log', stages: ['parse', 'detection'], examples: ['loglens bench app.log', 'loglens bench app.log --modes fast,deep,turbo --out bench.md'], body: ['Measures throughput on a log file rather than accuracy. --modes takes a comma-separated list of fast, deep and turbo (default fast,turbo), --workers sets the worker count, and --out writes the results as markdown.'] }),
-  L('bench-suite', 'benchmarking', 'Run the full benchmark suite.', { stages: ['detection', 'judgment'], examples: ['loglens bench-suite --dir testlogs', 'loglens bench-suite --dir testlogs --min-f1 0.90 --md report.md'], body: ['Scores a whole directory of logs against a labels.json ground truth, which is what bench-fetch produces.', '--dir points at that directory (default testlogs), --mode is fast or deep, --seed makes scoring reproducible, --exclude skips named files, --out writes JSON, --md writes markdown, and --min-f1 exits non-zero when micro-F1 falls below the threshold — the CI gate.'] }),
-  L('bench-fetch', 'benchmarking', 'Fetch public benchmark datasets.', { stages: ['sources'], stages: ['sources'], examples: ['loglens bench-fetch --system bgl --sample', 'loglens bench-fetch --system hdfs --src HDFS.log --labels anomaly_label.csv'], body: ['Downloads a public benchmark dataset and writes the log plus a labels.json into --out (default benchdata).', '--system is bgl, hdfs or thunderbird. --sample fetches the small labelled 2k BGL sample from GitHub, which is the quickest way to try the benchmark. --src points at a full dataset you already downloaded from Zenodo, and --labels supplies the HDFS anomaly_label.csv that maps each block to Normal or Anomaly.'] }),
-  L('bench-routineness', 'benchmarking', 'Routineness benchmark.', { stages: ['detection', 'judgment'], examples: ['loglens bench-routineness --dir benchdata', 'loglens bench-routineness --download bgl --max-lines 200000'], body: ['Routineness asks how ordinary a template is in this environment — a severe line that fires constantly is routine, and routine lines should not page anyone. This command re-tests that measure against labelled data, reporting template-level AUC with a bootstrap confidence interval.', '--dir uses a labelled suite you already have. --download bgl|thunderbird fetches a dataset, evaluates it and deletes it again, leaving nothing behind unless you pass --keep; --max-lines caps what is fetched. --min-count sets how many occurrences a template needs before routineness is measured, --boot sets bootstrap resamples, --seed makes it reproducible, and --format is terminal or json.'] }),
-  L('version', 'diagnostics', 'Print the installed version.', { flags: ['loglens:--json'], examples: ['loglens version', 'loglens version --json'], body: ['--json prints the version, commit and build date.'] }),
-  L('help', 'diagnostics', 'Show command help.', { examples: ['loglens help'], examples: ['loglens help', 'loglens --help', 'loglens analyze --help'], body: ['loglens help and loglens --help both list the commands. For one command, put --help after it: loglens analyze --help prints that command\'s own arguments and flags.'] }),
+  ...CLI.map((c) => ({ engine: 'loglens', status: 'live', sub: c.sub, group: c.group, summary: c.summary, body: c.body, arg: c.arg, stages: c.stages, examples: c.ex, videos: c.videos.map(film).filter(Boolean), flags: c.flags.map((f) => 'loglens:' + c.sub + ':' + f.n) })),
 
   A('version', 'diagnostics', 'Print the lensd version.', { examples: ['lensd version'] }),
   A('analyze', 'analysis', 'Analyse a file with the Apex engine.', { req: ['lensd:--source'], flags: ['lensd:--source', 'lensd:--format', 'lensd:--limit'], stages: ['sources', 'parse', 'templates', 'detection', 'incident'] }),
   A('watch', 'monitoring', 'Watch a file or standard input live.', { req: ['lensd:--source'], flags: ['lensd:--source', 'lensd:--window', 'lensd:--from-start'], stages: ['sources', 'detection', 'incident'] }),
-  A('run', 'analysis', 'Process a file across parallel lanes.', { arg: 'app.log', stages: ['parse', 'templates', 'detection'], lanes: true, arg: 'app.log', stages: ['parse', 'templates', 'detection'], lanes: true, examples: ['lensd run app.log --lanes 8', 'lensd run app.log --lanes 8 --metrics :9090 --json'], body: ['Processes a file across parallel lanes. --lanes N sets the lane count and defaults to every core. --rate N caps the feed to N lines per second, 0 meaning full speed. --metrics ADDR serves /metrics — :9090 binds to 127.0.0.1 only, 0.0.0.0:9090 listens on every interface. --json gives machine-readable output.', 'The engine target for this path is at least 200,000 lines per second on eight cores against BGL, with an identical hash between a one-core and an eight-core run, under 500 MB resident.'] }),
-  A('replay', 'analysis', 'Replay a file in epochs and emit a digest for each epoch.', { arg: 'app.log', stages: ['sources', 'detection', 'incident'], arg: 'app.log', stages: ['sources', 'detection', 'incident'], examples: ['lensd replay app.log --epoch 60s', 'lensd replay app.log --epoch-lines 10000 --budget 1/7'], body: ['Replays a file in epochs and prints a digest for each one, so two runs over the same input can be compared hash for hash. --epoch sets a time-based epoch such as 60s; --epoch-lines sets a line-based one instead. --lanes sets workers.', 'For structured inputs: --ts-fields gives the zero-based field indexes holding the timestamp, --strip-fields removes the first N fields before analysis, and --label-field with --label-normal identifies the label column and the value that means normal.', 'Detection behaviour: --budget sets a false-rejection budget per day as N/D, --routine marks a severe template routine once it has appeared in at least N/D of past epochs, --unknown-k sizes the unknown-form table, --dismiss takes a file of template texts the severity rule must never alert on, and --no-severity turns the severity rule off entirely, leaving the count and presence tests.'] }),
+  A('run', 'analysis', 'Process a file across parallel lanes.', { arg: 'app.log', stages: ['parse', 'templates', 'detection'], lanes: true, gaps: ['flags accepted by run'] }),
+  A('replay', 'analysis', 'Replay a file in epochs and emit a digest for each epoch.', { arg: 'app.log', stages: ['sources', 'detection', 'incident'], gaps: ['flags accepted by replay'] }),
   A('verify', 'diagnostics', 'Prove that a 1-core run and an N-core run produce the same hash. Determinism you can check yourself.', { arg: 'app.log', flags: ['lensd:--lanes'], stages: ['parse', 'templates', 'detection', 'incident'], lanes: true,
     body: ['Detection in LogLens AI is deterministic: the same logs always give the same result. verify makes that claim testable on your own data — run it on one core and on N lanes and compare the hashes.'] }),
-  A('pipe', 'monitoring', 'OTLP in, OTLP out.', { stages: ['sources', 'forward'], stages: ['sources', 'forward'], body: ['Planned, not yet in the engine: an OTLP in, OTLP out mode so LogLens can sit in the telemetry path between your collectors and the vendor you already pay for. It is documented here because the surrounding Apex surface is documented ahead of availability; it is not among lensd\'s commands today.'] }),
+  A('pipe', 'monitoring', 'OTLP in, OTLP out.', { stages: ['sources', 'forward'], gaps: ['pipe configuration and flags'] }),
   A('mask', 'analysis', 'Show the template each line masks to.', { arg: 'app.log', flags: ['lensd:--templates'], stages: ['templates'], examples: ['lensd mask app.log', 'lensd mask --templates app.log'], body: ['With --templates, print unique templates only, with exact de-duplication.'] }),
   A('templates', 'analysis', 'Group lines and show their templates.', { arg: 'app.log', stages: ['templates'] }),
   A('rate', 'analysis', 'Find templates that are firing abnormally.', { arg: 'app.log', stages: ['templates', 'detection'] }),
@@ -115,30 +84,40 @@ export const COMMANDS = [
   A('secrets init', 'storage', 'Initialise this instance\'s secrets.', { stages: ['store'], store: 'keys' }),
   A('secrets status', 'storage', 'Show the status of this instance\'s secrets.', { stages: ['store'], store: 'keys' }),
 
-  A('ctoie run', 'incidents', 'Run the incident engine: a deterministic alert stream, hashed.', { stages: ['detection', 'incident'], stages: ['detection', 'incident'], examples: ['lensd ctoie run --format synthetic --input stream.log --alerts out.jsonl', 'lensd ctoie run --format bgl --input BGL.log --alerts out.jsonl --metrics m.json'], body: ['Runs the incident engine over an input stream and writes the alerts it produced. --format is synthetic or bgl, --input is the log, and --alerts names the output file. --incidents writes the incident records, --metrics writes a metrics file, --evidence keeps the supporting lines, and --warm-end marks the timestamp where warm-up finishes so the measured window starts clean.', 'The command prints the SHA-256 of the final alert stream. Two runs over the same input produce the same hash — which is what lets an auditor repeat your result instead of taking it on trust.'] }),
-  A('ctoie explain', 'incidents', 'Produce a human-readable incident report.', { stages: ['judgment', 'incident'], stages: ['judgment', 'incident'], examples: ['lensd ctoie run --format bgl --input BGL.log --incidents incidents.json', 'lensd ctoie explain --incidents incidents.json'], body: ['Turns an incidents file into a readable report. --incidents takes the JSON that ctoie run wrote with its own --incidents flag.'] }),
-  A('ctoie gen', 'incidents', 'Generate test data.', { stages: ['sources'], stages: ['sources'], examples: ['lensd ctoie gen > stream.log'], body: ['Generates a synthetic labelled stream, which is what score, labeleval and blockeval measure against. Use it to check the engine end to end without needing a labelled production log.'] }),
-  A('ctoie score', 'incidents', 'Score results against labels.', { stages: ['judgment'], stages: ['judgment'], examples: ['lensd ctoie score'], body: ['Scores an alert stream against the labels of a synthetic stream produced by ctoie gen.'] }),
-  A('ctoie labeleval', 'incidents', 'Label-level evaluation.', { stages: ['judgment'], stages: ['judgment'], examples: ['lensd ctoie labeleval'], body: ['Evaluation at label level: how the alerts line up with individual labelled events.'] }),
-  A('ctoie blockeval', 'incidents', 'Block-level evaluation.', { stages: ['judgment'], stages: ['judgment'], examples: ['lensd ctoie blockeval'], body: ['Evaluation at block level: how the alerts line up with labelled blocks rather than single events.'] }),
+  A('ctoie run', 'incidents', 'Run the incident engine: a deterministic alert stream, hashed.', { stages: ['detection', 'incident'], gaps: ['ctoie run inputs and flags'] }),
+  A('ctoie explain', 'incidents', 'Produce a human-readable incident report.', { stages: ['judgment', 'incident'], gaps: ['ctoie explain inputs and flags'] }),
+  A('ctoie gen', 'incidents', 'Generate test data.', { stages: ['sources'], gaps: ['ctoie gen options'] }),
+  A('ctoie score', 'incidents', 'Score results against labels.', { stages: ['judgment'], gaps: ['ctoie score inputs'] }),
+  A('ctoie labeleval', 'incidents', 'Label-level evaluation.', { stages: ['judgment'], gaps: ['ctoie labeleval inputs'] }),
+  A('ctoie blockeval', 'incidents', 'Block-level evaluation.', { stages: ['judgment'], gaps: ['ctoie blockeval inputs'] }),
   A('ctoie version', 'incidents', 'Print the incident engine version.', {}),
 
   A('rig', 'diagnostics', 'Compare rejections with labels.', { arg: 'file.ndjson', flags: ['lensd:--gap'], stages: ['judgment'] }),
   A('parsebench', 'diagnostics', 'Benchmark parsing against a structured CSV.', { arg: 'structured.csv', flags: ['lensd:--grouping', 'lensd:--level'], stages: ['parse', 'templates'] }),
+  A('backup', 'diagnostics', 'Back up the store.', { stages: ['store'], store: 'segments', gaps: ['backup options and destination'] }),
+  A('query', 'diagnostics', 'Query.', { stages: ['store'], gaps: ['what lensd query (top-level) queries, and its flags'] }),
+  A('init', 'diagnostics', 'Initialise.', { gaps: ['what lensd init initialises, and its flags'] }),
+  A('info', 'diagnostics', 'Show instance information.', { gaps: ['lensd info output and flags'] }),
 ].map((c) => ({
   ...c,
   id: c.engine + ' ' + c.sub,
   slug: c.sub.replace(/\s+/g, '-'),
   href: (c.engine === 'loglens' ? '#/docs/cli/' : '#/docs/apex/') + c.sub.replace(/\s+/g, '-'),
-  flags: c.flags || [], req: c.req || [], repeat: c.repeat || [], examples: c.examples || [], body: c.body || [], gaps: (c.gaps || []).map(GAP), stages: c.stages || [],
+  flags: c.flags || [], req: c.req || [], repeat: c.repeat || [], examples: c.examples || [], body: c.body || [], gaps: (c.gaps || []).map(GAP), stages: c.stages || [], videos: c.videos || [],
 }));
 
-export const GROUP_NAMES = { analysis: 'Analysis', monitoring: 'Monitoring', benchmarking: 'Benchmarking', storage: 'Storage', incidents: 'Incident engine', diagnostics: 'Diagnostics' };
+export const GROUP_NAMES = { logs: 'Look into logs', watching: 'Watch all the time', code: 'While you write code', teach: 'Teach it your logs', team: 'For a team', safety: 'Safety', computer: 'Your computer', itself: 'LogLens itself', analysis: 'Analysis', monitoring: 'Monitoring', benchmarking: 'Benchmarking', storage: 'Storage', incidents: 'Incident engine', diagnostics: 'Diagnostics' };
 
 export const EDGES = [
-  ['loglens analyze', 'loglens analyze-multi'], ['loglens analyze', 'loglens explain'], ['loglens analyze', 'loglens ask'], ['loglens analyze', 'loglens explore'],
-  ['loglens analyze', 'loglens watch'], ['loglens train', 'loglens analyze'], ['loglens benchmark', 'loglens bench-fetch'], ['loglens bench', 'loglens bench-suite'],
-  ['loglens benchmark', 'loglens bench-suite'], ['loglens bench-routineness', 'loglens bench-suite'], ['loglens version', 'loglens help'],
+  ['loglens analyze', 'loglens explain'], ['loglens analyze', 'loglens watch'], ['loglens analyze', 'loglens analyze-multi'], ['loglens analyze', 'loglens ask'], ['loglens analyze', 'loglens explore'], ['loglens analyze', 'loglens train'],
+  ['loglens watch', 'loglens agent start'], ['loglens watch', 'loglens why'], ['loglens logs', 'loglens agent start'], ['loglens logs', 'loglens serve'], ['loglens cluster', 'loglens analyze-multi'], ['loglens timeline', 'loglens analyze-multi'], ['loglens demo', 'loglens analyze'],
+  ['loglens agent start', 'loglens agent status'], ['loglens agent start', 'loglens agent stop'], ['loglens agent start', 'loglens agent install'], ['loglens agent install', 'loglens agent uninstall'], ['loglens agent start', 'loglens agent test-alert'], ['loglens agent start', 'loglens serve'], ['loglens serve', 'loglens grafana'],
+  ['loglens setup', 'loglens errors'], ['loglens setup', 'loglens setup-js'], ['loglens setup', 'loglens serve'], ['loglens ship check', 'loglens ship watch'], ['loglens ship check', 'loglens review'], ['loglens ship watch', 'loglens agent start'], ['loglens why', 'loglens guard'], ['loglens why', 'loglens verdict'],
+  ['loglens run', 'loglens blame'], ['loglens blame', 'loglens undo'], ['loglens run', 'loglens fixes'], ['loglens run', 'loglens rewind'], ['loglens debug', 'loglens errors'], ['loglens debug', 'loglens dev'], ['loglens debug', 'loglens blame'], ['loglens prove', 'loglens review'], ['loglens prove', 'loglens run'], ['loglens review', 'loglens logcheck'], ['loglens lsp', 'loglens errors'], ['loglens mcp', 'loglens run'], ['loglens undo', 'loglens rewind'],
+  ['loglens train', 'loglens models list'], ['loglens models list', 'loglens models show'], ['loglens models show', 'loglens models test'], ['loglens models use', 'loglens models rollback'], ['loglens models rollback', 'loglens models list'], ['loglens models export', 'loglens models import'], ['loglens models delete', 'loglens models list'], ['loglens train', 'loglens benchmark'],
+  ['loglens check', 'loglens same'], ['loglens check', 'loglens ship check'], ['loglens flow', 'loglens autopilot'], ['loglens flow', 'loglens fleet'], ['loglens autopilot', 'loglens fleet'], ['loglens autopilot', 'loglens audit'], ['loglens config', 'loglens check'],
+  ['loglens seal', 'loglens audit'], ['loglens seal', 'loglens mcp'], ['loglens vault status', 'loglens vault rotate'], ['loglens vault rotate', 'loglens vault purge'], ['loglens vault purge', 'loglens vault open'], ['loglens vault status', 'loglens audit'],
+  ['loglens verdict', 'loglens wrapped'], ['loglens daemon start', 'loglens daemon status'], ['loglens daemon status', 'loglens daemon restart'], ['loglens daemon restart', 'loglens daemon stop'], ['loglens version', 'loglens feedback'], ['loglens version', 'loglens help'], ['loglens help', 'loglens demo'], ['loglens benchmark', 'loglens bench'], ['loglens benchmark', 'loglens bench-suite'], ['loglens bench-fetch', 'loglens bench-suite'], ['loglens bench-suite', 'loglens bench-routineness'],
   ['lensd analyze', 'lensd run'], ['lensd run', 'lensd replay'], ['lensd run', 'lensd verify'], ['lensd mask', 'lensd templates'], ['lensd templates', 'lensd rate'], ['lensd rate', 'lensd baseline'],
   ['lensd watch', 'lensd pipe'], ['lensd store init', 'lensd store append'], ['lensd store append', 'lensd store wal'], ['lensd store wal', 'lensd store seal'],
   ['lensd store seal', 'lensd store segments'], ['lensd store segments', 'lensd store dump'], ['lensd store dump', 'lensd store query'], ['lensd store keys', 'lensd store rotate-key'],
@@ -149,109 +128,180 @@ export const EDGES = [
 ];
 
 // ---------- Terminal recordings ----------
-// Only sample output, explicitly labelled. Replace with real recordings: same shape, real text.
-export const RECORDINGS = {
-  'loglens analyze --source app.log': ['LogLens AI · mode: fast · format: auto-detected', 'scanned 48,212 lines · 312 templates', '3 incident families', '  CRITICAL  0.97  ×126  could not acquire db connection (timeout=5000ms)', '            reason: rare template · severe · inside a burst', '  ERROR     0.88  ×41   upstream 503 from payments', '            reason: new template · burst', '  WARN      0.71  ×3    slow query over 2000 ms', '            reason: numeric degradation'],
-  'loglens watch "docker logs -f my-api"': ['watching: docker logs -f my-api   (Ctrl-C for summary)', '14:02:13  CRITICAL  could not acquire db connection (timeout=5000ms)', '14:02:14  ERROR     upstream 503 from payments  ×12', '^C', 'summary · 2 incident families · 138 anomalies'],
-  'lensd verify app.log --lanes 8': ['1 lane    hash 9f2c…a41e', '8 lanes   hash 9f2c…a41e', 'match · deterministic'],
-};
+// Real output, taken from docs-demos.js (the short excerpt of each demo).
+export const RECORDINGS = Object.fromEntries(Object.values(DEMOS).flat().filter((d) => d.o).reverse().map((d) => [d.cmd, d.o.slice(d.w[0], d.w[1])]));
 
 // ---------- Concept pages ----------
 export const PAGES = {
-  install: { title: 'Install LogLens AI', desc: 'Install the open-source loglens CLI with the install script, pip, pipx or Docker, and verify it. Runs offline.', blocks: [
-    { h: 'Install script (macOS and Linux)', p: 'One line. Reads the script from the official repository.', code: 'curl -fsSL https://raw.githubusercontent.com/LoglensAI/LogLens-AI/main/scripts/install.sh | sh' },
-    { h: 'Windows', p: 'Three options. winget is the shortest; the MSI (loglens-windows-x86_64.msi, from the GitHub releases page) installs machine-wide by double-click.', code: 'winget install LoglensAI.LogLens\n\nscoop bucket add loglens https://github.com/LoglensAI/scoop-bucket\nscoop install loglens' },
-    { h: 'Homebrew (Apple Silicon and Intel)', p: 'Homebrew works on both Apple Silicon and Intel Macs.', code: 'brew install loglensai/tap/loglens' },
-    { h: 'Python (pip or pipx)', p: 'Python 3.10 or newer. The base install includes fast and turbo detection, watch, alerts, the SDK and RCA.', code: 'pipx install loglensai            # or: pip install loglensai' },
-    { h: 'Semantic detection extra', p: 'Adds the transformer-based deep mode.', code: 'pip install "loglensai[deep]"' },
-    { h: 'Docker', p: 'Nothing to install. Multi-arch images for linux/amd64 and linux/arm64. Mount the folder that holds your logs.', code: 'docker run --rm -v "$PWD:/data" loglensai/loglens analyze --source app.log\ndocker run --rm -v "$PWD:/data" loglensai/loglens:deep analyze --source app.log --deep' },
-    { h: 'Verify', p: 'Confirm the install. --json adds the commit and build date.', code: 'loglens version\nloglens version --json' },
-    { h: 'Offline and air-gapped machines', p: 'Download the wheel on a connected machine, carry it across, and install with no index.', code: 'pip download loglensai -d ./wheels\npip install --no-index --find-links ./wheels loglensai' },
+  install: { title: 'Install LogLens AI', desc: 'Install the free loglens command with pip, Docker or an installer. It runs offline.', blocks: [
+    { h: 'Python (pip or pipx)', p: 'Needs Python 3.10 or newer.', code: 'pipx install loglensai            # or: pip install loglensai' },
+    { h: 'Docker', p: 'Nothing to install. One image for amd64 and arm64. Mount the folder that holds your logs.', code: 'docker run --rm -v "$PWD:/data" loglensai/loglens analyze app.log' },
+    { h: 'Linux and macOS without Python', p: 'For Linux on x86-64 and Macs with Apple Silicon. It installs to ~/.local and needs no sudo.', code: 'curl -fsSL https://raw.githubusercontent.com/LoglensAI/LogLens-AI/main/scripts/install.sh | sh' },
+    { h: 'Windows without Python', p: 'In PowerShell. Open a new terminal afterwards. An .msi for all users of a computer is on the releases page on GitHub.', code: 'irm https://raw.githubusercontent.com/LoglensAI/LogLens-AI/main/scripts/install.ps1 | iex' },
+    { h: 'The neural model', p: 'Only needed for --deep. It brings about 2 GB.', code: 'pip install "loglensai[deep]"' },
+    { h: 'Check that it works', p: 'demo shows LogLens on an example, without a log of your own.', code: 'loglens version\nloglens demo' },
+    { h: 'A computer without internet', p: 'Download on a connected machine, carry it across, and install from the folder.', code: 'pip download loglensai -d ./wheels\npip install --no-index --find-links ./wheels loglensai' },
+    { h: 'Check who built it', p: 'Every release is built in public, with a signed proof.', code: 'pip download --no-deps loglensai\ngh attestation verify loglensai-*.whl --repo LoglensAI/LogLens-AI' },
   ] },
-  quickstart: { title: 'Quickstart: first result in under 60 seconds', desc: 'Install LogLens AI and analyse your first log file in under a minute — no account, no agent, no cloud.', blocks: [
-    { h: '1 · Install', p: 'No account, no API key.', code: 'pipx install loglensai' },
-    { h: '2 · Analyse a file', p: 'The format is auto-detected and incidents are grouped.', code: 'loglens analyze --source app.log' },
-    { h: '3 · Watch something live', p: 'Prints only the problems.', code: 'loglens watch "docker logs -f my-api"' },
-    { h: '4 · Alert from your own app', p: 'One line of Python: Slack, Teams or email on serious events, including uncaught crashes. De-duplicated, rate-limited, from a background thread.', code: 'import loglens\nloglens.init(app_name="checkout-api")' },
+  quickstart: { title: 'Quickstart: your first result in a minute', desc: 'Install LogLens AI and look into your first log. No account, no agent, no cloud.', blocks: [
+    { h: '1 · Install', p: 'No account and no key.', code: 'pipx install loglensai' },
+    { h: '2 · Look into a log', p: 'Every problem once, the worst first. The format is found by itself.', code: 'loglens analyze app.log' },
+    { h: '3 · Watch something live', p: 'It tells only what is unusual.', code: 'loglens watch "docker logs -f api"' },
+    { h: '4 · Watch without a terminal', p: 'In the background, for all containers, with alerts.', code: 'loglens agent start --docker --alert-to https://hooks.slack.com/services/...' },
+    { h: '5 · Find the change that broke it', p: 'Run your tests through LogLens. When they fail, blame finds the exact change.', code: 'loglens run pytest -q\nloglens blame' },
+    { h: '6 · Let your program report its errors', p: 'setup finds the place in your project and puts the two lines in.', code: 'loglens setup' },
   ] },
-  sdk: { title: 'Python SDK reference', desc: 'The LogLens AI Python SDK: analyze(), analyze_async(), LogLensHandler, LiveDetector, and results with rca(), ask() and save_html().', blocks: [
-    { h: 'analyze()', p: '"Here are logs, give me the problems." Accepts a file path, lines=[...] or cmd="docker logs api". analyze_async() is the async form.', code: 'from loglens import analyze\nresult = analyze("app.log")\nfor a in result.anomalies:\n    print(a.level, a.score, a.message, a.reasons)' },
-    { h: 'Results', p: '.rca(), .ask(...), .save_html(...) and .save_rca(...) work on any result or live session. rca and ask need your own model key.', code: 'print(result.rca().report)' },
-    { h: 'LogLensHandler', p: 'A logging.Handler subclass: attach it and every record your app logs is scored as it is emitted. Takes an optional on_anomaly callback, a standard level, an existing detector, and any remaining keyword arguments are passed through to the LiveDetector it creates. Anomalies also accumulate on .anomalies.', code: 'import logging\nfrom loglens import LogLensHandler\n\nlogging.getLogger().addHandler(LogLensHandler(lambda a: print(a.level, a.message)))' },
-    { h: 'LiveDetector', p: 'Feed a custom stream line by line and get anomalies out; it powers loglens watch. feed() takes a raw line, feed_entry() takes an already-parsed LogEntry. Both return the anomalies found in that step, so an empty list means nothing was flagged.', code: 'from loglens import LiveDetector\n\nd = LiveDetector()\nfor line in stream:\n    for a in d.feed(line):\n        print(a.level, a.score, a.message)' },
-    { h: 'loglens.init()', p: 'Sentry-style self-alerting to Slack, Teams or email. Works fully offline with built-in cause hints; a model key only enriches the narrative.', code: 'import loglens\nloglens.init(app_name="checkout-api")' },
+  sdk: { title: 'Python SDK', desc: 'The LogLens AI Python SDK: init, context, steps, metrics, LogLensHandler, LiveDetector and analyze.', blocks: [
+    { h: 'Start', p: 'app is your FastAPI, Flask, Starlette, Quart, WSGI or ASGI application, and may be left out. From then on every error is kept with the line that caused it, and requests are measured.', code: 'import loglens\n\nloglens.init("shop", app=app)' },
+    { h: 'Django', p: 'Add "loglens.django" to the top of MIDDLEWARE, and this to settings.py.', code: 'import loglens\nloglens.init("shop")' },
+    { h: 'Add details', p: 'They are shown with the next error. Without init these lines do nothing.', code: 'loglens.context(customer=42, plan="pro")\n\nwith loglens.step("charge the card", order=7):\n    ...\n\nloglens.count("orders", currency="EUR")\nloglens.note("cache was empty")' },
+    { h: 'An error you handle yourself', p: '', code: 'try:\n    ...\nexcept PaymentError as error:\n    loglens.capture(error)' },
+    { h: 'Only the logging handler', p: 'It works in a thread of its own.', code: 'import logging\nfrom loglens import LogLensHandler\n\nlogging.getLogger().addHandler(\n    LogLensHandler(on_anomaly=lambda a: print("unusual:", a.message)))' },
+    { h: 'A stream of your own', p: 'Feed line by line. The model is optional.', code: 'from loglens import LiveDetector\n\nlive = LiveDetector(model="shop")\nfor line in lines:\n    for a in live.feed(line):\n        print(a.level, a.message, a.reasons)' },
+    { h: 'A file from Python', p: 'Also lines=[...] or cmd="docker logs api".', code: 'from loglens import analyze\n\nresult = analyze("app.log")\nfor a in result.anomalies[:5]:\n    print(a.level, a.service, a.message)\nresult.save_html("report.html")' },
+    { h: 'JavaScript', p: 'One file, without packages. It reports uncaught errors with the line of your code.', code: 'loglens setup-js > loglens.js' },
   ] },
-  formats: { title: 'Supported log formats and detection', desc: 'LogLens AI auto-detects 10+ log formats including Apache, Linux, HDFS, Spark, OpenStack and BGL, and explains every anomaly it flags.', blocks: [
-    { h: 'Auto-detected formats', p: 'Apache, Linux, Mac, HDFS, Spark, Zookeeper, OpenStack, Thunderbird, BGL, HealthApp and a generic fallback. No configuration. Use --format to name one explicitly.', code: '' },
-    { h: 'Ingestion', p: 'Files, URLs and live commands (watch).', code: '' },
-    { h: 'How a line is scored', p: 'Severity prior, template rarity, embedding distance, chronic-pattern damping and a global-rarity bonus are blended into one calibrated score.', code: '' },
-    { h: 'Engines', p: 'fast: from-scratch statistical. turbo: same accuracy, parallel. deep: transformer embeddings on unique templates.', code: '' },
+  formats: { title: 'Log formats, and how a problem is found', desc: 'LogLens AI recognises common log formats by itself and explains why a line was chosen.', blocks: [
+    { h: 'Formats', p: 'Plain text, JSON and logfmt, Kubernetes, Apache, Linux and macOS, HDFS, Spark, Zookeeper, OpenStack, BGL and others are recognised. Several lines that belong together, such as a traceback, stay together. --dry-run says what it is.', code: 'loglens analyze app.log --dry-run' },
+    { h: 'Where logs may come from', p: 'Files, also compressed ones, web addresses, standard input and running commands. The agent adds containers, pods, the system journal, and everything that speaks OpenTelemetry.', code: 'docker logs api | loglens analyze -' },
+    { h: 'How a problem is found', p: 'How serious the line is, how rare its form is, whether it comes more often than usual, takes longer, breaks the usual order, or is missing. --explain shows the points of each line.', code: 'loglens analyze app.log --explain' },
+    { h: 'Three ways', p: 'The normal way is best for most logs. --turbo is a quick scan for very large files and knows less. --deep adds a neural model.', code: 'loglens analyze big.log --turbo' },
   ] },
-  output: { title: 'Reading the output: incidents and evidence', desc: 'How to read LogLens AI output: anomaly level, score, message and reasons, incident families, and offline HTML reports.', blocks: [
-    { h: 'Each anomaly', p: 'level, score, message and reasons. The reasons explain why — rare, severe, inside a burst — in plain language.', code: '' },
-    { h: 'Incident families', p: 'Repeated anomalies collapse into one family with a ×N count, so 200 identical errors are one line to read.', code: '' },
-    { h: 'Severity, confidence and priority', p: 'In the open-source engine an anomaly carries two different numbers and they are easy to confuse. level is the log line\'s own severity, taken from the log itself: debug, info, warning, error, critical or fatal. score is the engine\'s anomaly score from 0 to 1 — how unusual this line is here, blended from severity prior, template rarity, embedding distance, chronic-pattern damping and global rarity. A fatal line that happens constantly can score low; an info line never seen before can score high. reasons says which of those drove it. Priority as a third, separately computed value belongs to the Apex judgment model and is in testing — it is not emitted by the open-source engine.', code: '' },
-    { h: 'HTML report', p: 'A self-contained, offline dashboard: severity and per-service breakdown, score distribution, and the RCA narrative when --rca is used.', code: 'loglens analyze --source app.log --html report.html' },
+  output: { title: 'Reading the output', desc: 'How to read what LogLens AI shows: problems, levels, times, places in the code, and reports.', blocks: [
+    { h: 'One problem, once', p: 'Twenty lines with different order numbers are one problem. The second line says how often it came, and when.', code: 'loglens analyze app.log' },
+    { h: 'The place in the code', p: 'explain adds the file and the line, the way there, and what the problem stopped.', code: 'loglens explain app.log' },
+    { h: 'Live', p: 'watch says why it tells you: new, back, more often, slower, stopped, or another order than usual.', code: 'loglens watch "docker logs -f api"' },
+    { h: 'For other people', p: 'One HTML file that works offline.', code: 'loglens analyze app.log --html report.html' },
+    { h: 'For programs', p: 'JSON with every problem, its level, times and reasons. --fail-on sets the exit code.', code: 'loglens analyze app.log --format json\nloglens analyze build.log --fail-on error' },
   ] },
-  benchmarks: { title: 'Benchmarks: measuring and reproducing results', desc: 'Reproduce LogLens AI accuracy on Loghub datasets: precision, recall and F1, speed benchmarks, and the --min-f1 CI gate.', blocks: [
-    { h: 'Published results', p: 'Measured on Loghub BGL (500,000 lines, 206,847 labelled alerts): F1 0.948 for fast and turbo, 0.957 for deep, recall 1.000 in every mode. Accuracy is measured on Loghub line-level labels. Full method and harness in BENCHMARK.md in the repository.', code: '' },
-    { h: 'Evaluate on labelled data', p: 'Precision, recall and F1, with an optional CI gate.', code: 'loglens benchmark labeled.log --min-f1 0.90\nloglens benchmark path/to/BGL.log --format bgl --supervised' },
-    { h: 'Speed', p: 'Lines per second, time to insight and peak memory across modes.', code: 'loglens bench' },
-    { h: 'Suites and datasets', p: 'bench-suite scores a directory of logs against a labels.json ground truth: --dir, --mode fast|deep, --seed, --exclude, --out for JSON, --md for markdown and --min-f1 as a CI gate. bench-fetch downloads a public dataset: --system bgl|hdfs|thunderbird, --out, --sample for the small labelled BGL sample, --src for a full local dataset and --labels for the HDFS anomaly_label.csv. bench-routineness re-tests routineness on labelled data: --dir, or --download to fetch, evaluate and delete in one pass, with --max-lines, --keep, --min-count, --boot and --seed.', code: 'loglens bench-suite --dir testlogs --min-f1 0.90\nloglens bench-fetch --system bgl --sample --out benchdata\nloglens bench-routineness --download bgl --max-lines 200000' },
-    { h: 'In CI', p: 'A composite GitHub Action. Inputs: source (a path, a glob or a list), fail-on to fail the job at a severity, mode, min-score, limit, comment-on-pr, sarif, upload-report, report-name, version and python-version. It sets anomaly-count, incident and report-json as outputs for later steps.', code: '- uses: LoglensAI/LogLens-AI@v1\n  with:\n    source: logs/*.log\n    mode: turbo\n    fail-on: error\n    comment-on-pr: true' },
+  agent: { title: 'Agent, containers and alerts', desc: 'Watch logs in the background with LogLens AI: files, containers, pods and the journal, with alerts to Slack, Teams, PagerDuty and others.', blocks: [
+    { h: 'Start it', p: 'The same as watch, but without a terminal that stays open.', code: 'loglens agent start --docker\nloglens agent status' },
+    { h: 'What it can follow', p: 'Repeat --log for more files. --kubernetes follows all pods of a node, --journal the system journal.', code: 'loglens agent start --log shop=/var/log/shop/*.log --docker' },
+    { h: 'Alerts', p: 'A web hook of Slack, Teams, Discord or Google Chat, or telegram:, pagerduty: and opsgenie:. The same problem is told once, then less and less often, and never more than 30 times an hour.', code: 'export LOGLENS_SLACK_WEBHOOK=https://hooks.slack.com/services/...\nloglens agent start --docker --alert\nloglens agent test-alert' },
+    { h: 'Search what it read', p: '', code: 'loglens logs timeout -retry --app shop --level error --since 2h\nloglens logs --apps' },
+    { h: 'Start it with the computer', p: 'As a service of your user. uninstall takes that back.', code: 'loglens agent install --docker --alert' },
+    { h: 'Several machines', p: 'Collect here, keep it there. The token may only send.', code: 'export LOGLENS_SEND_TOKEN=...\nloglens agent start --docker --to https://logs.example.com' },
+    { h: 'Limits', p: 'One server, no cluster, no second copy. The files for Kubernetes were checked for their form, but not yet run on a real cluster by us.', code: '' },
   ] },
-  docker: { title: 'Docker and the warm daemon', desc: 'Run LogLens AI in Docker: analyse files, watch other containers through the Docker socket, choose image tags, and use the warm daemon.', blocks: [
-    { h: 'Analyse a file', p: 'Mount the folder that holds it.', code: 'docker run --rm -v "$PWD:/data" loglensai/loglens analyze --source app.log' },
-    { h: 'Watch another container', p: 'Mount the Docker socket read-only.', code: 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro \\\n  loglensai/loglens watch "docker logs -f my-api" --rca' },
-    { h: 'Semantic mode image', p: 'The :deep tag adds transformer-based detection.', code: 'docker run --rm -v "$PWD:/data" loglensai/loglens:deep analyze --source app.log --deep' },
-    { h: 'Tags', p: 'latest tracks the newest release, deep adds transformer-based detection, and each release is also published under its own version tag (the current documented release is ' + VERSION + '). All tags are multi-arch for linux/amd64 and linux/arm64.', code: 'docker pull loglensai/loglens:latest\ndocker pull loglensai/loglens:deep' },
-    { h: 'The warm daemon', p: 'A resident process that keeps the engine warm between runs, so each invocation skips the roughly 1.7 second machine-learning import cost. Worth it when you run loglens many times in a row — a CI loop, a script, an interactive session. Native installers start it automatically; with pip it is off by default, enabled either by setting LOGLENS_DAEMON=1 or by starting it explicitly.', code: 'loglens daemon start\nloglens daemon status\nloglens daemon stop\nloglens daemon restart' },
+  grafana: { title: 'Grafana, metrics and logs', desc: 'LogLens AI as the data source of Grafana: metrics with PromQL, logs with LogQL, errors, and a ready dashboard.', blocks: [
+    { h: 'A ready setup', p: 'It writes a folder with LogLens, Grafana, the data source and a dashboard.', code: 'loglens grafana\ncd monitoring\nexport LOGLENS_TOKEN=$(openssl rand -hex 24) LOGLENS_KEY=$(openssl rand -base64 32)\ndocker compose up -d' },
+    { h: 'You already have Grafana', p: 'It sets up the data source and the dashboard there.', code: 'GRAFANA_TOKEN=... loglens grafana --push https://grafana.example.com --source http://loglens:9464' },
+    { h: 'Send to it', p: 'OpenTelemetry, Prometheus (scraping and remote write), Promtail, Grafana Alloy, Fluent Bit, Vector, Filebeat and Logstash work without our code.', code: 'OTEL_EXPORTER_OTLP_ENDPOINT=http://loglens:9464\nOTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf' },
+    { h: 'Logs in Grafana', p: 'A data source of the type Loki with the same address. Selection by app and level, text filters, and counting over time.', code: '{app="shop", level="error"} |= "timeout" != "retry"' },
+    { h: 'When to stay with Prometheus', p: 'About 27,000 samples a second on two processor cores, and at most 200,000 time series. No native histograms, recording rules or alert rules. Both can run side by side.', code: '' },
+  ] },
+  training: { title: 'Train a model on your own logs', desc: 'Teach LogLens AI what a problem is for you, with honest tests, versions and a way back.', blocks: [
+    { h: 'Say which lines were problems', p: 'A small text file: line numbers, a text, or a /regular expression/, one per row.', code: '# problems.txt\n120\n340-355\nasked twice\n/payment \\d+ (lost|stuck)/' },
+    { h: 'Train', p: 'It learns from the first part and is tested on what came later. A worse model does not take over.', code: 'loglens train shop.log --problems problems.txt --name shop' },
+    { h: 'Use it', p: 'Also live. While it runs, a new version is taken over by itself.', code: 'loglens analyze new.log --model shop\nloglens watch "docker logs -f api" --model shop\nloglens agent start --docker --alert --model web=shop' },
+    { h: 'Versions', p: '', code: 'loglens models list\nloglens models rollback shop\nloglens models use shop 2\nloglens models test shop last_week.log --problems p.txt --min-f1 0.9' },
+    { h: 'Limits', p: 'One training runs on one computer and in memory: a million lines take 50 seconds and 2 GB.', code: '' },
+  ] },
+  code: { title: 'From error to fix', desc: 'Find the change that broke it, the line that caused it, and take only that one out, with LogLens AI.', blocks: [
+    { h: 'Which change broke it?', p: 'run remembers when a command works. blame then tries the changes in private copies and proves which one it was.', code: 'loglens run pytest -q\nloglens blame' },
+    { h: 'Take it out', p: 'Only that change. All other work stays.', code: 'loglens undo' },
+    { h: 'Which line caused it?', p: 'A traceback shows where the program noticed the error. debug follows the wrong value back to where it came from.', code: 'loglens debug python app.py' },
+    { h: 'Are my changes tested?', p: 'prove takes each change out again. If the tests still pass, nobody checks it.', code: 'loglens prove pytest -q' },
+    { h: 'Back to a state that worked', p: 'Every time a command works under run, LogLens keeps the state.', code: 'loglens rewind' },
+    { h: 'Read the right part first', p: 'review finds security holes, calls that cannot work and names that do not exist.', code: 'loglens review' },
+  ] },
+  ci: { title: 'Pipelines and GitHub', desc: 'Use LogLens AI in a pipeline: exit codes, the GitHub Action, reviews of pull requests, and checks after a deployment.', blocks: [
+    { h: 'Stop a build', p: 'Exit code 2 if something is this serious or worse.', code: 'loglens analyze build.log --fail-on error' },
+    { h: 'GitHub Action', p: 'It analyses the logs, comments on the pull request, and can stop the build. It runs on your runner.', code: '- uses: LoglensAI/LogLens-AI@v1.0.0\n  with:\n    source: logs/*.log\n    fail-on: error\n    comment-on-pr: "true"' },
+    { h: 'Review a pull request', p: '', code: 'loglens review --pr 42' },
+    { h: 'The same checks for everyone', p: 'In .loglens.toml, for the team and the pipeline.', code: 'loglens check --init\nloglens check --since origin/main' },
+    { h: 'Before and after a deployment', p: 'watch compares with the time before, and can take the deployment back.', code: 'loglens ship check\n./deploy.sh 2.5.0\nloglens ship watch --app shop --rollback "./deploy.sh 2.4.0"' },
+    { h: 'Compare two versions live', p: '', code: 'loglens watch "./app-v1" --for 10m --save-as good\nloglens watch "./app-v2" --for 10m --compare good --fail' },
+  ] },
+  editor: { title: 'Editors and AI assistants', desc: 'LogLens AI in VS Code, Neovim and other editors, and as a server for AI coding assistants.', blocks: [
+    { h: 'VS Code', p: 'The extension LogLens AI shows the errors of your programs on the line that caused them, reviews your change, and starts the dev server with explanations.', code: 'code --install-extension loglens.vsix' },
+    { h: 'Other editors', p: 'loglens lsp is a language server. For Neovim:', code: 'vim.lsp.start({ name = "loglens", cmd = { "loglens", "lsp" },\n  root_dir = vim.fs.root(0, ".git") })' },
+    { h: 'AI coding assistants', p: 'It gives Claude Code, Cursor, VS Code and others the real errors and test results. It runs only the commands you allow.', code: 'loglens mcp --config\nloglens mcp --allow "pytest*"' },
+  ] },
+  config: { title: 'Settings and rules', desc: 'Settings of LogLens AI for a project, a person and a whole machine.', blocks: [
+    { h: 'For a project', p: '.loglens.toml stays with the code. config shows what applies. Settings that send data away are not accepted from this file.', code: '[analyze]\nmodel = "shop"\nfail-on = "error"\n\n[check.tests]\nrun = "pytest -q"' },
+    { h: 'For a person', p: 'LOGLENS_STATE_DIR says where LogLens keeps its data, LOGLENS_URL and LOGLENS_TOKEN name your own server.', code: 'export LOGLENS_STATE_DIR=~/.loglens' },
+    { h: 'For a whole machine', p: '/etc/loglens/policy.toml, which users can’t lift. It limits where LogLens may connect and whether an AI model may be used.', code: '[network]\nallow = ["hooks.slack.com"]\n\n[ai]\nenabled = false\n\n[data]\nkeep-days = 90' },
+  ] },
+  security: { title: 'Security and your data', desc: 'What LogLens AI keeps, how it is protected, what can leave the machine, and what is not covered.', blocks: [
+    { h: 'What stays here', p: 'Everything. There is no account, no telemetry and no server of ours. Data leaves only when you set up an AI model, a channel for alerts, or your own LogLens server.', code: '' },
+    { h: 'Encryption', p: 'Log lines, models and results are encrypted with AES-256-GCM. Give it a key of your own in production.', code: 'export LOGLENS_KEY_FILE=/run/secrets/loglens\nloglens vault status' },
+    { h: 'Commands you do not trust', p: 'seal runs a command without network, secrets, or writing outside of the project. Linux and WSL only.', code: 'loglens seal sh setup.sh' },
+    { h: 'What LogLens did by itself', p: 'Every entry is chained to the one before, so a change is noticed.', code: 'loglens audit' },
+    { h: 'What is not covered', p: 'No certification and no audit by an outside company so far. No user accounts or single sign-on: the server knows two tokens. The metrics file is not encrypted. Secrets are masked by pattern, so an unusual one can get through.', code: '' },
+  ] },
+  benchmarks: {"title": "Benchmarks: measuring and reproducing Core and Apex results", "desc": "Current Core accuracy and capacity, the pinned BGL gate, and historical Go engine data with clear limitations.", "blocks": [{"h": "Core accuracy — public log-file suite", "p": "49 public log files, 32,209 lines: fast precision 0.958, recall 0.944, F1 0.951; turbo precision 0.969, recall 0.929, F1 0.949. On pinned BGL 2k, 2,000 lines, 143 labeled anomalies: precision 0.481, recall 1.000, F1 0.650. CI threshold 0.640.", "code": "loglens benchmark benchmarks/BGL_2k.log --format bgl --min-f1 0.64"}, {"h": "Offline public dataset evaluation", "p": "BGL first half F1 0.923 and second half 0.845 (development-exposed). HDFS block F1 0.643 without training and 0.764 with training. Block and line F1 are not interchangeable. Synthetic micro-F1 0.995 is a regression measurement, not independent validation.", "code": "loglens benchmark labelled.log --format labeled"}, {"h": "Sustained Core ingest and detection", "p": "250,000 high-cardinality synthetic lines: 17,348 lines/s ingestion, ~3,031 lines/s including final drain; all stored and processed, zero observed skips or failures. Peak process-tree RSS 282.8 MiB; p95 batch latency 1,078.54 ms. This is a local benchmark, not a production SLA.", "code": ""}, {"h": "Native Go — historical measured baseline", "p": "The October 2026 public lensd M0 grouping benchmark measured HDFS GA 0.958 vs Python 0.001, Zookeeper 0.975 vs 0.849, and mean GA 0.564 vs 0.655 across 16 datasets. It is a historical masker comparison, not current anomaly detection or throughput parity. Current like-for-like Apex results are pending.", "code": ""}, {"h": "Reproducibility and production acceptance", "p": "Use the pinned fixture; verify exact line counts and labels; measure on representative logs, record hardware and configuration, measure cold and warm runs and separate ingest from detection completion. See /benchmarks and the public LogLens Bench scoreboard. Test failover, alerting and independent detector health before relying on critical incident coverage.", "code": ""}]},
+  docker: { title: 'Docker and the warm daemon', desc: 'Run LogLens AI in Docker, next to your containers, and understand the warm daemon.', blocks: [
+    { h: 'Look into a file', p: 'Mount the folder that holds it.', code: 'docker run --rm -v "$PWD:/data" loglensai/loglens analyze app.log' },
+    { h: 'Next to your containers', p: 'One more service in your compose file. A small proxy lets it read logs and nothing else, so it never gets Docker’s socket.', code: 'curl -O https://raw.githubusercontent.com/LoglensAI/LogLens-AI/main/docker-compose.yml\nexport LOGLENS_TOKEN=$(openssl rand -hex 24) LOGLENS_KEY=$(openssl rand -base64 32)\ndocker compose -f compose.yml -f docker-compose.yml up -d' },
+    { h: 'Leave one out, or rename it', p: 'With labels on the container.', code: 'loglens.enable=false\nloglens.name=shop' },
+    { h: 'The warm daemon', p: 'It keeps LogLens in memory between commands. That matters only for --deep. It ends by itself after 30 quiet minutes.', code: 'loglens daemon start\nloglens daemon status\nloglens daemon stop' },
   ] },
 };
+
+// Release-oriented operational guidance shared by the interactive and static docs.
+for (const key of ['install', 'quickstart', 'agent', 'security', 'config', 'ci', 'grafana']) {
+  PAGES[key].blocks.push({h:'1.0.0 operational acceptance',p:'Use the published version and verify it with loglens version. Core includes basic detector heartbeat/watchdog, alert delivery and local data protection. On critical systems validate independent health checks, source freshness, alert retry and recovery, permissions, retention and replay on representative workloads. Passing CI is not a production availability guarantee.',code:''});
+}
+PAGES.security.blocks.push({h:'Apex safety and governance roadmap',p:'Planned: signed egress audits, versioned redaction policy, data-class rules, per-team and per-incident token budgets, local-first model routing, tenant crypto-erase and automated licensing and signing. Verify key lifecycle, backup scope and retention before relying on erasure or compliance evidence. Deterministic detection stays LLM-free.',code:''});
+PAGES.agent.blocks.push({h:'Detector liveness',p:'Monitor the detector independently of its own alert path. In production, use the documented health endpoint, external probes and an end-to-end canary that must actually reach the alert recipient. Test alert destination failure and recovery.',code:''});
 
 // ---------- Docs Academy ----------
 const les = (slug, title, objective, commands, expected, outcomes, teaches = [], note = '') => ({ slug, title, objective, commands, expected, outcomes, teaches, note });
 export const PATHS = [
   { slug: 'first-ten-minutes', title: 'Your first ten minutes', status: 'live', blurb: 'Install, analyse a file, and understand what just happened.', lessons: [
     les('install', 'Install', 'Get loglens on your machine and confirm it runs.', ['pipx install loglensai', 'loglens version'], 'loglens version prints the installed version.', ['Install loglens with pipx, pip or Docker', 'Confirm the version'], ['loglens version']),
-    les('first-file', 'Analyse your first file', 'Run detection on a real log file.', ['loglens analyze --source app.log'], 'A list of anomalies, grouped into incident families, each with a reason. The format is detected for you.', ['Run analyze on any log file', 'Know that no configuration was needed'], ['loglens analyze']),
-    les('read-output', 'Read the output', 'Know what each field in the output means.', ['loglens analyze --source app.log'], 'Each anomaly shows level, score, message and reasons.', ['Read level, score, message and reasons', 'Tell an anomaly from an incident family'], ['loglens analyze']),
-    les('find-incident', 'Find the incident', 'Go from a long log to the one thing that matters.', ['loglens analyze --source app.log --html report.html'], 'A self-contained HTML report you can open offline, with severity and per-service breakdowns.', ['Spot the largest incident family', 'Share an offline HTML report'], ['loglens analyze']),
+    les('first-file', 'Analyse your first file', 'Run detection on a real log file.', ['loglens analyze app.log'], 'A short list of problems, the worst first. The format is found for you.', ['Run analyze on any log file', 'Know that no configuration was needed'], ['loglens analyze']),
+    les('read-output', 'Read the output', 'Know what each field in the output means.', ['loglens analyze app.log'], 'Each problem shows its level, the program, the message, how often it came and when.', ['Read level, program, message and times', 'Tell an anomaly from an incident family'], ['loglens analyze']),
+    les('find-incident', 'Find the incident', 'Go from a long log to the one thing that matters.', ['loglens analyze app.log --html report.html'], 'A self-contained HTML report you can open offline, with severity and per-service breakdowns.', ['Spot the largest incident family', 'Share an offline HTML report'], ['loglens analyze']),
     les('what-engine-did', 'What the engine just did', 'Understand the pipeline behind one command.', [], 'Nothing to run — this lesson walks the pipeline: parse, template, embed, detect, group, explain, deliver.', ['Name the stages a line passes through', 'Explain why the result is the same every time'], []),
   ] },
   { slug: 'monitoring-live', title: 'Monitoring something live', status: 'live', blurb: 'watch, streams, containers and self-alerting.', lessons: [
-    les('watch', 'watch', 'Monitor a running service and see only the problems.', ['loglens watch "docker logs -f my-api"'], 'Quiet until something is wrong. CRITICAL and FATAL appear immediately. Ctrl-C prints a summary.', ['Start and stop a live watch', 'Read the closing summary'], ['loglens watch']),
+    les('watch', 'watch', 'Monitor a running service and see only the problems.', ['loglens watch "cat app.log"'], 'Quiet until something is unusual, and then the reason. Ctrl-C ends it.', ['Start and stop a live watch', 'Read the closing summary'], ['loglens watch']),
     les('streaming-sources', 'Streaming sources', 'Point watch at any command that streams logs.', ['loglens watch "Get-Content app.log -Wait"'], 'The same live behaviour on Windows, tailing a file.', ['Use docker logs, kubectl logs, journalctl or Get-Content as a source'], ['loglens watch']),
     les('docker-logs', 'Docker container logs', 'Watch another container from inside a container.', ['docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro loglensai/loglens watch "docker logs -f my-api" --rca'], 'Live problems from my-api, with an RCA narrative on exit if a model key is set.', ['Mount the Docker socket read-only', 'Add --rca to the summary'], ['loglens watch']),
-    les('warm-daemon', 'The warm daemon', 'Understand when to keep the engine warm.', [], '', ['Decide when a warm daemon helps'], [], 'A resident process keeps the engine warm between runs, skipping about 1.7 seconds of machine-learning import on every invocation. It earns its keep when loglens runs repeatedly — in CI, in a script, or while you iterate. Native installs start it for you; a pip install leaves it off until you set LOGLENS_DAEMON=1 or start it yourself. For a single one-off analysis it makes no difference.'),
-    les('self-alerting', 'Application self-alerting', 'Make your own app raise the alarm.', ['import loglens\nloglens.init(app_name="checkout-api")'], 'Slack, Teams or email alerts on serious events, including uncaught crashes — de-duplicated and rate-limited.', ['Add self-alerting in one line', 'Know it works offline with built-in cause hints'], []),
+    les('warm-daemon', 'The warm daemon', 'Understand when to keep the engine warm.', ['loglens daemon start', 'loglens daemon status'], 'The daemon reports that it is ready. Later commands skip the loading time.', ['Decide when a warm daemon helps'], ['loglens daemon start', 'loglens daemon status']),
+    les('self-alerting', 'Application self-alerting', 'Make your own app raise the alarm.', ['import loglens\nloglens.init("checkout")'], 'Slack, Teams or email alerts on serious events, including uncaught crashes — de-duplicated and rate-limited.', ['Add self-alerting in one line', 'Know it works offline with built-in cause hints'], []),
+  ] },
+  { slug: 'all-the-time', title: 'Watching all the time', status: 'live', blurb: 'The agent, alerts, Grafana, and deployments that take themselves back.', lessons: [
+    les('agent', 'The agent', 'Watch logs without a terminal that stays open.', ['loglens agent start --docker', 'loglens agent status'], 'Every container with the number of lines it has sent.', ['Start, check and stop the agent'], ['loglens agent start', 'loglens agent status', 'loglens agent stop']),
+    les('search', 'Search what it kept', 'Find lines of all programs at once.', ['loglens logs "timed out" --limit 5', 'loglens logs --level error --count'], 'The lines that fit, newest last.', ['Search by word, program, level and time'], ['loglens logs']),
+    les('alerts', 'Alerts that stay quiet', 'Get one message for a problem, not eighty.', ['export LOGLENS_WEBHOOK_URL=http://localhost:9000/hook; loglens agent test-alert'], 'A check mark for each channel that works.', ['Set up a channel and test it'], ['loglens agent test-alert']),
+    les('grafana', 'Grafana', 'Get a dashboard without Prometheus or Loki.', ['loglens grafana'], 'A folder with everything that Docker needs to start it.', ['Start Grafana with LogLens as its data source'], ['loglens grafana', 'loglens serve']),
+    les('deploy', 'Before and after a deployment', 'Know if a version may go out, and if it should stay.', ['loglens ship check; echo "exit code $?"'], 'One answer: it can go out, or it should wait.', ['Use ship check and ship watch in a pipeline'], ['loglens ship check', 'loglens ship watch']),
+  ] },
+  { slug: 'error-to-fix', title: 'From error to fix', status: 'live', blurb: 'Which change, which line, and how to take only that one out.', lessons: [
+    les('run', 'Run it through LogLens', 'Let LogLens remember when your tests worked.', ['loglens run pytest -q'], 'Your normal output. When it fails, a box with what is new and what was changed.', ['Use run for any command'], ['loglens run']),
+    les('blame', 'Find the change', 'Prove which change broke it.', ['loglens blame --yes'], 'The exact lines, and a proof in both directions.', ['Read the proof'], ['loglens blame']),
+    les('undo', 'Take only that one out', 'Repair it and keep all other work.', ['loglens undo --yes'], 'The tests that had failed run again, and pass.', ['Undo one change'], ['loglens undo', 'loglens rewind']),
+    les('debug', 'Find the line', 'See where a wrong value came from.', ['loglens debug python hello.py 2>/dev/null'], 'The cause, the line where it broke, and the way between them.', ['Tell the cause from the place of the crash'], ['loglens debug', 'loglens errors']),
+    les('prove', 'Is it tested?', 'See which of your changes no test checks.', ['loglens prove --yes pytest -q'], 'Each change that can be taken out without a test noticing it.', ['Find missing tests'], ['loglens prove']),
   ] },
   { slug: 'understanding-output', title: 'Understanding the output', status: 'live', blurb: 'Templates, evidence, grouping and reports.', lessons: [
-    les('templates', 'Templates', 'See your logs as templates.', [], '', ['Explain what a template is and why detection runs on templates'], ['loglens explore'], 'explore opens a results file that analyze saved — the .loglens.json next to your log — and lets you move through it interactively: severity counts over time, and the anomalies themselves. Run analyze first, then point explore at what it wrote.'),
-    les('evidence', 'Evidence', 'Trace a finding back to the lines that caused it.', ['loglens analyze --source app.log'], 'Each anomaly carries its message and reasons.', ['Find the source line behind an anomaly'], ['loglens analyze']),
-    les('grouping', 'Incident grouping', 'Understand ×N families.', ['loglens analyze --source app.log'], 'Repeated anomalies appear once with a ×N count.', ['Read an incident family', 'Know why 200 identical errors become one'], ['loglens analyze']),
-    les('severity-confidence-priority', 'Severity vs confidence vs priority', 'Tell three different numbers apart.', [], '', ['Distinguish severity, confidence and priority'], [], 'Two numbers travel with every anomaly and they measure different things. level is the line\'s own severity from the log: debug, info, warning, error, critical, fatal. score is how unusual the line is here, from 0 to 1. They move independently — a fatal that fires every minute scores low because it is routine, and a first-seen info line can score high. reasons names what drove the score. Priority, computed from confidence, severity and impact together, is part of the Apex judgment model and is in testing; the open-source engine does not emit it.'),
-    les('why-flagged', 'Why something was flagged', 'Read the reason, not just the score.', ['loglens explain'], '', ['Read a plain-language reason'], ['loglens explain'], 'explain reads a source and writes the reasoning behind what it found, over a window you choose. By default it looks back 24 hours from the newest event; --last takes 6h, 2d, 90m and the like, while --since and --until set absolute bounds and override it.'),
-    les('html-reports', 'HTML reports', 'Produce a report anyone can open offline.', ['loglens analyze --source app.log --html report.html'], 'One self-contained HTML file, no CDN.', ['Generate and share an offline report'], ['loglens analyze']),
+    les('templates', 'Templates', 'See your logs as templates.', ['loglens explore app.log.loglens.json'], 'A small menu where you can browse and search the problem families in a saved result.', ['Explain what a template is and why detection runs on templates'], ['loglens explore']),
+    les('evidence', 'Evidence', 'Trace a finding back to the lines that caused it.', ['loglens analyze app.log'], 'Each anomaly carries its message and reasons.', ['Find the source line behind an anomaly'], ['loglens analyze']),
+    les('grouping', 'Incident grouping', 'Understand why twenty lines are one problem.', ['loglens analyze app.log'], 'A repeated problem appears once, with how often it came and when.', ['Read an incident family', 'Know why 200 identical errors become one'], ['loglens analyze']),
+    les('why-flagged', 'Why something was flagged', 'Read the reason, not just the score.', ['loglens explain app.log'], 'One card per problem: what happened, its impact, when, how often, and the reason it was flagged.', ['Read a plain-language reason'], ['loglens explain']),
+    les('html-reports', 'HTML reports', 'Produce a report anyone can open offline.', ['loglens analyze app.log --html report.html'], 'One self-contained HTML file, no CDN.', ['Generate and share an offline report'], ['loglens analyze']),
   ] },
   { slug: 'going-deeper', title: 'Going deeper', status: 'live', blurb: 'Semantic detection, root cause, the SDK and baselines.', lessons: [
-    les('deep', '--deep semantic detection', 'Trade some speed for precision.', ['pip install "loglensai[deep]"', 'loglens analyze --source app.log --deep'], 'The same report, scored with transformer embeddings on unique templates.', ['Install the deep extra', 'Know when deep is worth it'], ['loglens analyze']),
-    les('rca', '--rca root-cause analysis', 'Add a narrative — knowing exactly what is sent.', ['loglens analyze --source app.log --turbo --rca --html report.html'], 'A root-cause narrative in the terminal and the HTML report.', ['Use your own model key', 'Know only grouped summaries are sent, never the full log'], ['loglens analyze', 'loglens ask']),
+    les('deep', '--deep semantic detection', 'Trade some speed for precision.', ['pip install "loglensai[deep]"', 'loglens analyze app.log --deep'], 'The same report, scored with transformer embeddings on unique templates.', ['Install the deep extra', 'Know when deep is worth it'], ['loglens analyze']),
+    les('rca', '--rca root-cause analysis', 'Add a narrative — knowing exactly what is sent.', ['loglens analyze app.log --rca --html report.html'], 'A root-cause narrative in the terminal and the HTML report.', ['Use your own model key', 'Know only grouped summaries are sent, never the full log'], ['loglens analyze', 'loglens ask']),
     les('sdk', 'The Python SDK', 'Call detection from code.', ['from loglens import analyze\nresult = analyze("app.log")'], 'A result object with anomalies, each with level, score, message and reasons.', ['Use analyze() and read result.anomalies'], []),
-    les('train', 'Training a supervised model', 'Learn from logs you have already labelled.', ['loglens train labeled.log --out loglens-model.pkl', 'loglens analyze --source app.log --model loglens-model.pkl'], 'A model file you can reuse on later runs.', ['Build a baseline for an environment'], ['loglens train'], 'train is supervised: it learns from a log you have already labelled, and writes a model file that analyze --model can then use. --format matches your label format (bgl, jsonl or labeled), --limit caps the lines loaded, and --no-cv skips cross-validation when you want speed over an accuracy estimate.'),
+    les('train', 'Training your own model', 'Teach the engine from logs you have labelled.', ['loglens train old.log --problems problems.txt --name shop'], 'How well it did on lines it had not seen, and a first version of the model for analyze --model.', ['Train a model on your own examples'], ['loglens train']),
   ] },
   { slug: 'proving-it-works', title: 'Proving it works', status: 'live', blurb: 'Benchmark, reproduce, and read numbers honestly.', lessons: [
-    les('labelled', 'Benchmarking against labelled data', 'Measure precision, recall and F1 on your own labels.', ['loglens benchmark labeled.log --min-f1 0.90'], 'Precision, recall and F1, and a failure if F1 is below 0.90.', ['Run a benchmark', 'Use --min-f1 as a CI gate'], ['loglens benchmark']),
-    les('public-datasets', 'Public datasets', 'Fetch the same data the published numbers use.', ['loglens bench-fetch'], '', ['Download public benchmark datasets'], ['loglens bench-fetch'], '--system chooses the dataset: bgl, hdfs or thunderbird. --out names the output directory, which receives the log and a labels.json. --sample pulls the small labelled 2k BGL sample from GitHub instead of the full set, which is the quickest way to try the benchmark. --src points at a full dataset you already downloaded from Zenodo, and --labels supplies the HDFS anomaly_label.csv.'),
+    les('labelled', 'Benchmarking against labelled data', 'Measure precision, recall and F1 on your own labels.', ['loglens benchmark shop.labeled --format labeled'], 'Precision, recall and F1. Add --min-f1 0.90 to fail below that.', ['Run a benchmark', 'Use --min-f1 as a CI gate'], ['loglens benchmark']),
+    les('public-datasets', 'Public datasets', 'Fetch the same data the published numbers use.', ['loglens bench-fetch --system bgl --sample'], 'A labelled log and a labels.json file in the benchdata folder.', ['Download public benchmark datasets'], ['loglens bench-fetch']),
     les('reproduce', 'Reproducing the published results', 'Re-run the BGL benchmark yourself.', ['loglens benchmark path/to/BGL.log --format bgl --supervised'], 'Numbers you can compare with BENCHMARK.md.', ['Reproduce a published figure'], ['loglens benchmark', 'loglens bench-suite']),
     les('numbers', 'What the numbers mean — and what they do not', 'Read benchmark results without over-reading them.', [], 'Line-level labels on Loghub data measure one thing well. They do not promise the same figure on your logs.', ['Explain precision, recall and F1', 'Say what a benchmark cannot tell you'], []),
   ] },
   { slug: 'apex-engine', title: 'The Apex engine', status: 'preview', blurb: 'The model behind lensd — documented ahead of general availability.', lessons: [
-    les('what-changes', 'What changes when Apex arrives', 'See what lensd adds to the open-source engine.', [], 'A second engine with a log store, memory and an incident engine, sharing the same deterministic core.', ['Name what Apex adds'], ['lensd version']),
+    les('what-changes', 'What changes when Apex arrives', 'See what lensd adds to the free Core engine.', [], 'A second engine with a log store, memory and an incident engine, sharing the same deterministic core.', ['Name what Apex adds'], ['lensd version']),
     les('verify', 'Determinism you can verify', 'Understand how lensd proves determinism.', ['lensd verify app.log --lanes 8'], 'Two hashes — one core and eight lanes — that match.', ['Explain what verify proves'], ['lensd verify', 'lensd run']),
     les('store-tenants', 'The log store and the tenant model', 'Learn Organisation → Tenant → Project.', ['lensd store init --data-dir ./lensd-data --tenant acme --project checkout', 'lensd store append --data-dir ./lensd-data --tenant acme --project checkout app.log', 'lensd store seal --data-dir ./lensd-data --tenant acme'], 'Writes land in the write-ahead log, then seal into an immutable segment.', ['Explain tenant isolation', 'Describe WAL → segment'], ['lensd store init', 'lensd store append', 'lensd store seal']),
     les('erase', 'Encryption and cryptographic erase', 'Understand why destroying a key erases everything.', ['lensd store keys --data-dir ./lensd-data --tenant acme', 'lensd store erase --data-dir ./lensd-data --tenant acme --confirm acme'], 'The tenant\'s key is destroyed; every copy of its data, backups included, is unreadable.', ['Explain per-tenant keys', 'Explain why erase covers backups'], ['lensd store keys', 'lensd store rotate-key', 'lensd store erase']),
-    les('ctoie', 'The incident engine', 'Meet CTOIE: a deterministic, hashed alert stream.', ['lensd ctoie run', 'lensd ctoie explain'], '', ['Describe what a hashed alert stream gives an auditor'], ['lensd ctoie run', 'lensd ctoie explain'], 'run takes a format and an input stream and writes the alerts it produced: --format synthetic or bgl, --input the log, --alerts the output file, with --metrics for a metrics file and --warm-end to mark where warm-up ends. explain takes an incidents file instead and renders it as a readable report. gen produces a synthetic labelled stream, and score, labeleval and blockeval measure alerts against those labels.'),
+    les('ctoie', 'The incident engine', 'Meet CTOIE: a deterministic, hashed alert stream.', ['lensd ctoie run', 'lensd ctoie explain'], '', ['Describe what a hashed alert stream gives an auditor'], ['lensd ctoie run', 'lensd ctoie explain'], GAP('ctoie inputs')),
   ] },
 ];
 PATHS.forEach((p) => p.lessons.forEach((l, i) => { l.path = p.slug; l.key = p.slug + '/' + l.slug; l.href = '#/docs/academy/' + p.slug + '/' + l.slug; l.n = i + 1; }));
@@ -259,14 +309,14 @@ PATHS.forEach((p) => p.lessons.forEach((l, i) => { l.path = p.slug; l.key = p.sl
 // ---------- Constellation layout (relative to the constellation centre) ----------
 export function layout() {
   const nodes = [], edges = [];
-  const engines = { loglens: [-34, 2, 14], lensd: [36, -2, -34] };
+  const engines = { loglens: [-46, 2, 14], lensd: [44, -2, -34] };
   Object.entries(engines).forEach(([e, p]) => nodes.push({ id: e, kind: 'engine', layer: e === 'loglens' ? 'oss' : 'apex', p }));
   Object.keys(engines).forEach((e) => {
     const cmds = COMMANDS.filter((c) => c.engine === e);
     const groups = [...new Set(cmds.map((c) => c.group))];
     groups.forEach((g, gi) => {
       const a = (gi / groups.length) * Math.PI * 2 + (e === 'lensd' ? 0.4 : 0);
-      const ep = engines[e], R = e === 'lensd' ? 26 : 21;
+      const ep = engines[e], R = e === 'lensd' ? 26 : 34;
       const gc = [ep[0] + Math.cos(a) * R, ep[1] + Math.sin(a) * R * 0.62, ep[2] + Math.sin(a + 1.1) * 9];
       const inG = cmds.filter((c) => c.group === g);
       inG.forEach((c, ci) => {
@@ -274,7 +324,7 @@ export function layout() {
         const cp = [gc[0] + Math.cos(b) * r, gc[1] + Math.sin(b) * r * 0.8, gc[2] + Math.sin(b * 1.7) * 3];
         nodes.push({ id: c.id, kind: 'cmd', layer: c.status === 'live' ? 'oss' : 'apex', p: cp, group: g });
         edges.push([e, c.id, 'orbit']);
-        const fl = c.flags;
+        const fl = c.flags.slice(0, 5); // more would hide the map
         fl.forEach((f, fi) => {
           const t = (fi / fl.length) * Math.PI * 2, u = fi % 2 ? 0.7 : -0.7;
           nodes.push({ id: c.id + ' ' + FLAGS[f].name + '#' + fi, label: FLAGS[f].name, kind: 'flag', layer: c.status === 'live' ? 'oss' : 'apex', parent: c.id, flag: f, p: [cp[0] + Math.cos(t) * 2.8, cp[1] + Math.sin(t) * 2.2, cp[2] + u * 1.6] });

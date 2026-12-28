@@ -1,8 +1,108 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": false,
+  "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/open-source",
+      "destination": "/core",
+      "permanent": true
+    },
+    {
+      "source": "/videos",
+      "destination": "/learn",
+      "permanent": true
+    },
+    {
+      "source": "/community/review",
+      "destination": "/reviews",
+      "permanent": true
+    },
+    {
+      "source": "/legal",
+      "destination": "/legal/privacy",
+      "permanent": true
+    }
+  ],
   "headers": [
+    {
+      "source": "/reviews/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/((?:.*\\.dc)(?:\\.html)?)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/((?:benchmark-content|apex-roadmap-content)(?:\\.html)?)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/scripts/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/reviews/confirm",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
     {
       "source": "/fonts/(.*)",
       "headers": [
@@ -13,25 +113,7 @@
       ]
     },
     {
-      "source": "/vendor/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
       "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=2592000"
-        }
-      ]
-    },
-    {
-      "source": "/uploads/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -55,12 +137,37 @@
   ],
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "/api/:path*"
+      "source": "/server/:path*",
+      "destination": "/api/not-found"
     },
     {
-      "source": "/((?!api/|assets/|fonts/|vendor/|uploads/|.*\\.[a-z0-9]+$).*)",
-      "destination": "/LogLens%20AI.dc.html"
+      "source": "/supabase/:path*",
+      "destination": "/api/not-found"
+    },
+    {
+      "source": "/scripts/:path*",
+      "destination": "/api/not-found"
+    },
+    {
+      "source": "/repository-patch/:path*",
+      "destination": "/api/not-found"
     }
-  ]
+  ],
+  "functions": {
+    "api/review.js": {
+      "maxDuration": 60
+    },
+    "api/review-admin.js": {
+      "maxDuration": 60
+    },
+    "api/review-confirm.js": {
+      "maxDuration": 60
+    },
+    "api/review-github-webhook.js": {
+      "maxDuration": 60
+    },
+    "api/release-status.js": {
+      "maxDuration": 30
+    }
+  }
 }

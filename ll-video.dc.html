@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div ref="{{ boxRef }}" style="position:relative; aspect-ratio:16/9; border-radius:{{ radius }}; overflow:hidden; background:#07090d; border:1px solid var(--border2); box-shadow:0 30px 80px rgba(0,0,0,.4); box-sizing:border-box; font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <video ref="{{ videoRef }}" src="{{ src }}" poster="{{ poster }}" preload="none" playsinline="" controls="{{ controls }}" aria-label="{{ label }}" onEnded="{{ ended }}" onPlay="{{ onPlay }}" onPause="{{ onPause }}" onVolumeChange="{{ onVolume }}" onError="{{ onError }}" style="position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:contain; background:#07090d;"></video>
+  <sc-if value="{{ showPlay }}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{ play }}" aria-label="{{ playLabel }}" style="position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; background:linear-gradient(rgba(11,13,18,.05), rgba(11,13,18,.45)); cursor:pointer; display:grid; place-items:center;">
+      <span aria-hidden="true" style="width:clamp(56px, 6vw, 88px); aspect-ratio:1; border-radius:50%; background:#E8ECF4; display:grid; place-items:center; box-shadow:0 10px 40px rgba(0,0,0,.5);"><svg width="34%" viewBox="0 0 12 14" fill="#0B0D12" style="margin-left:8%;"><path d="M0 0l12 7-12 7z"></path></svg></span>
+    </button>
+  </sc-if>
+  <sc-if value="{{ showSound }}" hint-placeholder-val="{{ false }}">
+    <button type="button" onClick="{{ sound }}" style="position:absolute; right:12px; top:12px; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid rgba(255,255,255,.3); background:rgba(7,9,13,.82); color:#E8ECF4; font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:#4DA3FF;">Turn sound on</button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":540},"src":{"editor":"text","default":"assets/videos/learn/02-analyze.mp4"},"poster":{"editor":"text","default":"assets/videos/learn/02-analyze.jpg"},"label":{"editor":"text","default":"loglens analyze"},"autoplay":{"editor":"boolean","default":true}}'>
+// Plays by itself without sound when it comes into view, and stops when it leaves it. With "Reduce motion" it waits for a click.
+class Component extends DCLogic {
+  boxRef = React.createRef(); videoRef = React.createRef();
+  state = { started: false, playing: false, muted: true, blob: '', failed: false };
+  componentDidMount() {
+    this.reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    this.onOther = (e) => { const v = this.videoRef.current; if (e.detail !== this && v && !v.paused) v.pause(); };
+    addEventListener('ll-video', this.onOther);
+    this.io = new IntersectionObserver((es) => es.forEach((e) => this.seen(e.intersectionRatio >= 0.55)), { threshold: [0, 0.55, 1] });
+    if (this.boxRef.current) this.io.observe(this.boxRef.current);
+    this.captions();
+  }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); removeEventListener('ll-video', this.onOther); if (this.state.blob) URL.revokeObjectURL(this.state.blob); this.world(false); }
+  componentDidUpdate(prev) {
+    if (prev.src === this.props.src) return;
+    this.byUser = false; this.captions();
+    if (this.state.failed || this.state.blob) this.setState({ failed: false, blob: '' });
+    if (this.inView && (this.auto() || this.state.started)) this.begin();
+  }
+  auto() { return this.props.autoplay !== false && !this.reduce.matches; }
+  seen(on) {
+    this.inView = on; const v = this.videoRef.current; if (!v) return;
+    if (on) { if (this.auto() && !this.byUser) this.begin(); } else if (!v.paused) { this.leaving = true; v.pause(); }
+  }
+  begin() {
+    const v = this.videoRef.current; if (!v) return;
+    v.muted = this.state.muted; this.setState({ started: true });
+    const p = v.play(); if (p) p.catch(() => { if (!this.state.playing) this.setState({ started: false }); });
+  }
+  world(paused) { const w = window.__llWorld; if (w && w.setPaused) w.setPaused(paused); }
+  captions() {
+    const v = this.videoRef.current, cues = this.props.cues; if (!v || !window.VTTCue || !cues && !this.track) return;
+    const t = this.track || (this.track = v.addTextTrack('captions', 'English', 'en'));
+    t.mode = 'hidden'; while (t.cues && t.cues.length) t.removeCue(t.cues[0]);
+    (cues || []).forEach(([a, b, s]) => t.addCue(new VTTCue(a, b, s)));
+    t.mode = cues ? 'showing' : 'disabled';
+  }
+  renderVals() {
+    const { started, playing, muted, blob } = this.state, p = this.props;
+    return {
+      boxRef: this.boxRef, videoRef: this.videoRef, src: blob || p.src || undefined, poster: p.poster, radius: p.radius || '18px',
+      label: p.label || 'LogLens AI video', playLabel: 'Play: ' + (p.label || 'video'), controls: started, showPlay: !started, showSound: started && playing && muted,
+      play: () => { this.byUser = false; this.setState({ muted: false }, () => this.begin()); },
+      sound: () => { const v = this.videoRef.current; if (!v) return; v.muted = false; this.setState({ muted: false }); this.world(true); v.focus({ preventScroll: true }); },
+      onPlay: () => { this.byUser = false; this.setState({ playing: true, started: true }); dispatchEvent(new CustomEvent('ll-video', { detail: this })); if (!this.state.muted) this.world(true); },
+      onPause: () => { const v = this.videoRef.current; if (!this.leaving && v && !v.ended && this.inView) this.byUser = true; this.leaving = false; this.setState({ playing: false }); this.world(false); },
+      onVolume: () => { const v = this.videoRef.current; if (v && v.muted !== this.state.muted) this.setState({ muted: v.muted }); },
+      ended: () => { if (p.onEnded) p.onEnded(); },
+      // Some previews can't serve parts of a file, so load the whole file once.
+      onError: () => { if (this.state.failed || !p.src) return; this.setState({ failed: true }); fetch(p.src).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b && b.size) this.setState({ blob: URL.createObjectURL(b) }, () => this.inView && this.auto() && this.begin()); }).catch(() => {}); },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="description" content="Learn LogLens AI: 58 short video tutorials with real commands and real output, for every command and the Python SDK. Free, no account.">
+</helmet>
+<div style="position:relative; background:rgba(var(--scrim),.84); color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+<sc-if value="{{ isHub }}" hint-placeholder-val="{{ true }}">
+  <section data-station="academy" aria-labelledby="h-learn" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(108px, 15vh, 150px) clamp(20px, 5vw, 72px) 40px; display:flex; flex-direction:column; gap:32px;">
+    <div style="display:flex; flex-direction:column; gap:16px; max-width:820px;">
+      <h1 id="h-learn" style="margin:0; font-weight:500; font-size:clamp(38px, 5vw, 84px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">Learn LogLens by watching it work.</h1>
+      <p style="margin:0; max-width:640px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">{{ count }} short tutorials, one for every command and for the Python SDK. Real commands, real output, all on example logs. Each one takes about half a minute.</p>
+      <p style="margin:0; font-size:17px; line-height:1.55;">An error on your screen right now? <a href="#/errors" style="font-weight:600;">Search 163 errors, with their fixes</a></p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:24px; align-items:stretch;">
+      <div style="flex:999 1 600px; min-width:0; display:flex; flex-direction:column; gap:14px;">
+        <dc-import name="ll-video" src="{{ cur.src }}" poster="{{ cur.poster }}" label="{{ cur.title }}" on-ended="{{ playNext }}" hint-size="100%,520px"></dc-import>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px;">
+          <p style="margin:0; font-size:17px; line-height:1.5;"><strong style="font-weight:600;">{{ cur.title }}.</strong> <span style="color:var(--ink2);">{{ cur.about }}</span></p>
+          <a href="{{ cur.href }}" style="display:inline-flex; align-items:center; min-height:44px; font-weight:600;">Read it step by step →</a>
+        </div>
+      </div>
+      <div style="flex:1 1 320px; min-width:0; position:relative; min-height:320px;">
+        <div tabindex="0" role="group" aria-label="Playlist" style="position:absolute; inset:0; overflow:auto; border:1px solid var(--border); border-radius:16px; background:rgba(var(--scrim),.92); padding:8px;">
+          <sc-for list="{{ playlist }}" as="v" hint-placeholder-count="8">
+            <button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="width:100%; min-height:44px; display:flex; align-items:center; gap:12px; padding:6px 12px; border:0; border-radius:10px; background:{{ v.bg }}; color:{{ v.ink }}; font:500 15px 'Hanken Grotesk', sans-serif; text-align:left; cursor:pointer;" style-hover="color:var(--ink);"><span style="flex:none; width:24px; font-size:13px; font-variant-numeric:tabular-nums; color:var(--ink3);">{{ v.n }}</span><span style="flex:1; min-width:0;">{{ v.title }}</span><span style="font-size:13px; font-variant-numeric:tabular-nums; color:var(--ink3);">{{ v.time }}</span></button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="All tutorials" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:40px clamp(20px, 5vw, 72px) 120px; display:flex; flex-direction:column; gap:56px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px 32px;">
+      <label style="flex:1 1 320px; max-width:520px; display:flex; flex-direction:column; gap:8px; font-weight:600;">Find a command
+        <input type="search" value="{{ q }}" onChange="{{ setQ }}" placeholder="watch, debug, Slack, Grafana" style="min-height:52px; padding:0 18px; border-radius:12px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font:400 16px 'Hanken Grotesk', sans-serif;">
+      </label>
+      <p aria-live="polite" style="margin:0; font-size:15px; color:var(--ink2);">{{ progress }}</p>
+    </div>
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+      <section aria-labelledby="{{ g.id }}" style="display:flex; flex-direction:column; gap:20px;">
+        <h2 id="{{ g.id }}" style="margin:0; font-weight:500; font-size:clamp(26px, 2.6vw, 38px); letter-spacing:-0.025em;">{{ g.name }}</h2>
+        <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap:24px 18px;">
+          <sc-for list="{{ g.items }}" as="l" hint-placeholder-count="4">
+            <li style="display:flex;"><a href="{{ l.href }}" style="flex:1; display:flex; flex-direction:column; gap:10px; color:var(--ink);" style-hover="color:var(--accent-hi);">
+              <span style="position:relative; display:block; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#07090d; border:1px solid var(--border2);"><img src="{{ l.poster }}" alt="" width="640" height="360" loading="lazy" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;"><span style="position:absolute; right:8px; bottom:8px; padding:2px 8px; border-radius:6px; background:rgba(7,9,13,.86); color:#E8ECF4; font-size:13px; font-variant-numeric:tabular-nums;">{{ l.time }}</span><sc-if value="{{ l.done }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; left:8px; bottom:8px; padding:2px 8px; border-radius:6px; background:#4DA3FF; color:#06101f; font-size:13px; font-weight:600;">Seen</span></sc-if></span>
+              <span style="font-size:17px; font-weight:600; line-height:1.3;">{{ l.title }}</span>
+              <span style="margin-top:-4px; font-size:15px; line-height:1.5; color:var(--ink2);">{{ l.about }}</span>
+            </a></li>
+          </sc-for>
+        </ul>
+      </section>
+    </sc-for>
+    <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p style="margin:0; font-size:17px; color:var(--ink2);">Nothing found for “{{ q }}”. Try the name of a command, or look in <a href="#/docs/cli">all commands</a>.</p></sc-if>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px 40px; padding:28px; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.92);">
+      <p style="margin:0; max-width:62ch; font-size:17px; line-height:1.55;">Want the theory behind it? The <a href="#/academy">Academy</a> teaches log analysis itself. The <a href="#/docs">docs</a> have every option of every command.</p>
+      <a href="#/community/suggestion" style="display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Suggest a tutorial</a>
+    </div>
+  </section>
+</sc-if>
+
+<sc-if value="{{ isLesson }}" hint-placeholder-val="{{ false }}">
+  <article aria-labelledby="h-lesson" style="box-sizing:border-box; max-width:1120px; margin:0 auto; padding:clamp(100px, 13vh, 130px) clamp(20px, 5vw, 48px) 120px; display:flex; flex-direction:column; gap:36px;">
+    <nav aria-label="Breadcrumb" style="display:flex; flex-wrap:wrap; gap:8px; font-size:15px; color:var(--ink2);"><a href="#/learn">Learn LogLens</a><span>/</span><span>{{ L.cat }}</span></nav>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <h1 id="h-lesson" style="margin:0; font-weight:500; font-size:clamp(32px, 4vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">{{ L.title }}</h1>
+      <p style="margin:0; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2); max-width:60ch;">{{ L.about }}</p>
+    </div>
+    <dc-import name="ll-video" src="{{ L.src }}" poster="{{ L.poster }}" label="{{ L.title }}" on-ended="{{ markSeen }}" hint-size="100%,600px"></dc-import>
+    <sc-if value="{{ hasCmds }}" hint-placeholder-val="{{ true }}">
+      <p style="margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:15px; color:var(--ink2);">All options: <sc-for list="{{ cmdLinks }}" as="c" hint-placeholder-count="2"><a href="{{ c.href }}" style="display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border2); color:var(--ink); background:rgba(var(--scrim),.85); font:500 14px 'JetBrains Mono', monospace;" style-hover="border-color:var(--accent); color:var(--ink);">{{ c.name }}</a></sc-for></p>
+    </sc-if>
+
+    <section aria-labelledby="h-steps" style="display:flex; flex-direction:column; gap:36px; background:rgba(var(--scrim),.88); border-radius:18px;">
+      <h2 id="h-steps" style="margin:0; font-size:clamp(24px, 2.4vw, 34px); font-weight:500; letter-spacing:-0.02em;">Do it yourself</h2>
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; display:flex; gap:14px; font-size:18px; line-height:1.55; max-width:70ch;"><span aria-hidden="true" style="flex:none; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--accent); display:grid; place-items:center; font-size:14px; font-weight:600;">{{ s.n }}</span><span>{{ s.say }}</span></p>
+          <sc-if value="{{ s.isTerm }}" hint-placeholder-val="{{ true }}">
+            <figure style="margin:0; border-radius:14px; border:1px solid var(--border2); background:#07090d; color:#E8ECF4; overflow:hidden;">
+              <div style="display:flex; align-items:center; gap:12px; padding:8px 8px 8px 16px; border-bottom:1px solid #262C38;">
+                <code style="flex:1; min-width:0; font-family:'JetBrains Mono', monospace; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere;"><span aria-hidden="true" style="color:#4DA3FF; user-select:none;">{{ s.prompt }}</span>{{ s.head }}</code>
+                <button type="button" onClick="{{ s.copy }}" aria-label="{{ s.copyAria }}" style="flex:none; min-height:44px; min-width:74px; border-radius:9px; border:1px solid #3a4456; background:transparent; color:#E8ECF4; font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:#4DA3FF;">{{ s.copyLabel }}</button>
+              </div>
+              <sc-if value="{{ s.hasOut }}" hint-placeholder-val="{{ true }}">
+                <pre tabindex="0" aria-label="Output" style="margin:0; padding:14px 0; overflow:auto; font-family:'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size:13px; line-height:1.65;"><div style="width:max-content; min-width:100%;"><sc-for list="{{ s.lines }}" as="l" hint-placeholder-count="6"><div style="padding:0 16px; min-height:1.65em; white-space:pre; color:{{ l.ink }}; background:{{ l.bg }}; box-shadow:{{ l.bar }};">{{ l.t }}</div></sc-for></div></pre>
+              </sc-if>
+              <sc-if value="{{ s.canExpand }}" hint-placeholder-val="{{ false }}">
+                <div style="border-top:1px solid #262C38; padding:4px 16px;"><button type="button" onClick="{{ s.toggle }}" aria-expanded="{{ s.open }}" style="min-height:44px; padding:0; border:0; background:transparent; color:#78b8ff; font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ s.toggleLabel }}</button></div>
+              </sc-if>
+            </figure>
+          </sc-if>
+          <sc-if value="{{ s.isCard }}" hint-placeholder-val="{{ false }}">
+            <div style="overflow-x:auto; border:1px solid var(--border); border-radius:14px; background:var(--surface);">
+              <table style="width:100%; border-collapse:collapse; font-size:15px;"><caption style="text-align:left; padding:14px 18px 6px; font-weight:600;">{{ s.title }}</caption><tbody>
+                <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="3"><tr><th scope="row" style="text-align:left; padding:12px 18px; border-top:1px solid var(--border); font:500 14px 'JetBrains Mono', monospace; vertical-align:top;">{{ r.a }}</th><td style="padding:12px 18px; border-top:1px solid var(--border); color:var(--ink2); line-height:1.5;">{{ r.b }}</td></tr></sc-for>
+              </tbody></table>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px;">
+      <button type="button" onClick="{{ toggleDone }}" aria-pressed="{{ donePressed }}" style="min-height:52px; padding:0 24px; border-radius:999px; border:1px solid var(--accent); background:{{ doneBg }}; color:{{ doneInk }}; font:600 16px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ doneLabel }}</button>
+      <a href="#/community/issue" style="display:inline-flex; align-items:center; min-height:44px; color:var(--ink2); font-weight:600;" style-hover="color:var(--ink);">It did something else? Tell us</a>
+    </div>
+    <nav aria-label="More tutorials" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:14px;">
+      <a href="{{ prev.href }}" style="display:flex; flex-direction:column; gap:4px; padding:18px 20px; border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.9); color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-size:14px; color:var(--ink2);">← Before</span><span style="font-weight:600;">{{ prev.title }}</span></a>
+      <a href="{{ nxt.href }}" style="display:flex; flex-direction:column; gap:4px; padding:18px 20px; border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.9); color:var(--ink); text-align:right;" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-size:14px; color:var(--ink2);">Next →</span><span style="font-weight:600;">{{ nxt.title }}</span></a>
+    </nav>
+  </article>
+</sc-if>
+
+<sc-if value="{{ missing }}" hint-placeholder-val="{{ false }}">
+  <section style="min-height:calc(80svh / var(--z, 1)); box-sizing:border-box; max-width:1120px; margin:0 auto; padding:160px clamp(20px, 5vw, 48px); display:flex; flex-direction:column; gap:20px;"><h1 style="margin:0; font-weight:500; font-size:clamp(32px, 4vw, 60px);">There is no tutorial here.</h1><p style="margin:0; font-size:18px;"><a href="#/learn">See all tutorials</a></p></section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const clock = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const file = (id, ext) => 'assets/videos/learn/' + id + '.' + ext;
+class Component extends DCLogic {
+  state = { D: null, i: 0, q: '', seen: {}, open: {}, copied: -1 };
+  componentDidMount() {
+    try { this.setState({ seen: JSON.parse(localStorage.getItem('ll-learn') || '{}') || {} }); } catch (e) {}
+    import('./learn-data.js').catch(() => import(new URL('./learn-data.js', document.baseURI).href)).then((D) => this.setState({ D }, () => this.meta()));
+  }
+  componentDidUpdate(prev) { if (prev.path !== this.props.path) { this.setState({ open: {}, copied: -1 }); this.meta(); } }
+  componentWillUnmount() { clearTimeout(this.t); const s = document.getElementById('ld-learn'); if (s) s.remove(); }
+  slug() { return (this.props.path || '/learn').split('/')[2] || ''; }
+  mark(id, on) { const seen = { ...this.state.seen }; if (on) seen[id] = 1; else delete seen[id]; try { localStorage.setItem('ll-learn', JSON.stringify(seen)); } catch (e) {} this.setState({ seen }); }
+  meta() {
+    if (document.documentElement.hasAttribute("data-ll-prerender")) return;
+    const D = this.state.D; if (!D) return; const l = D.LESSONS.find((x) => x.slug === this.slug());
+    document.title = l ? l.title + ' — Learn LogLens AI' : 'Learn LogLens AI — video tutorials for every command';
+    let m = document.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); }
+    m.content = l ? l.about + ' A short LogLens AI video with the commands and their real output.' : 'Learn LogLens AI: 58 short video tutorials with real commands and real output.';
+    let s = document.getElementById('ld-learn'); if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-learn'; document.head.appendChild(s); }
+    const vo = (x) => ({ '@type': 'VideoObject', name: 'LogLens AI: ' + x.title, description: x.about, thumbnailUrl: 'https://loglensai.com/' + file(x.id, 'jpg'), contentUrl: 'https://loglensai.com/' + file(x.id, 'mp4'), uploadDate: '2026-12-24', duration: 'PT' + x.secs + 'S' });
+    s.textContent = JSON.stringify(l ? { '@context': 'https://schema.org', ...vo(l) } : { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Learn LogLens AI', itemListElement: D.LESSONS.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: 'https://loglensai.com/learn/' + x.slug, name: x.title })) });
+  }
+  renderVals() {
+    const { D, i, q, seen, open, copied } = this.state, slug = this.slug();
+    const none = { cur: {}, playlist: [], groups: [], steps: [], cmdLinks: [], L: {}, prev: {}, nxt: {}, q, count: 58, progress: '', setQ: (e) => this.setState({ q: e.target.value }) };
+    if (!D) return { ...none, isHub: !slug };
+    const all = D.LESSONS, card = (l) => ({ title: l.title, about: l.about, cat: l.cat, src: file(l.id, 'mp4'), poster: file(l.id, 'jpg'), href: '#/learn/' + l.slug, time: clock(l.secs), done: !!seen[l.id] });
+    if (!slug) {
+      const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const hit = (l) => { const t = (l.title + ' ' + l.about + ' ' + l.cat + ' ' + l.steps.map((s) => (s.cmd || '') + ' ' + (s.say || '') + ' ' + (s.rows || []).flat().join(' ')).join(' ')).toLowerCase(); return words.every((w) => t.includes(w)); };
+      const groups = D.CATS.map((c, k) => ({ id: 'learn-' + k, name: c, items: all.filter((l) => l.cat === c && hit(l)).map(card) })).filter((g) => g.items.length);
+      const n = all.filter((l) => seen[l.id]).length;
+      return { ...none, isHub: true, count: all.length, cur: card(all[i]), groups, none: !groups.length, progress: n ? n + ' of ' + all.length + ' seen. Saved on this device only.' : all.length + ' tutorials, ' + Math.round(all.reduce((a, l) => a + l.secs, 0) / 60) + ' minutes in all',
+        playNext: () => { this.mark(all[i].id, true); this.setState({ i: (i + 1) % all.length }); },
+        playlist: all.map((l, k) => ({ n: k + 1, title: l.title, time: clock(l.secs), on: k === i ? 'true' : 'false', bg: k === i ? 'var(--surface2)' : 'transparent', ink: k === i ? 'var(--ink)' : 'var(--ink2)', pick: () => this.setState({ i: k }) })) };
+    }
+    const at = all.findIndex((l) => l.slug === slug); if (at < 0) return { ...none, missing: true };
+    const l = all[at], done = !!seen[l.id], pv = all[(at - 1 + all.length) % all.length], nx = all[(at + 1) % all.length];
+    const steps = l.steps.map((s, k) => {
+      const base = { n: k + 1, say: s.say, isTerm: s.k === 'cmd' || s.k === 'file', isCard: s.k === 'card' };
+      if (s.k === 'card') return { ...base, title: s.title, rows: s.rows.map(([a, b]) => ({ a, b })) };
+      if (s.k === 'page') return base;
+      const out = s.o, full = s.k === 'file' || !!open[k], [a, b] = s.w || [0, out.length], hot = new Set(s.h || []);
+      const lines = out.slice(full ? 0 : a, full ? out.length : b).map((t, j) => { const h = hot.has((full ? 0 : a) + j); return { t: t || ' ', ink: h ? '#FFFFFF' : '#A9B3C6', bg: h ? 'rgba(77,163,255,.16)' : 'transparent', bar: h ? 'inset 3px 0 0 #4DA3FF' : 'none' }; });
+      if (full && s.more) lines.push({ t: '… and ' + s.more + ' more lines', ink: '#A9B3C6', bg: 'transparent', bar: 'none' });
+      const text = s.k === 'file' ? out.join('\n') : s.cmd;
+      return { ...base, prompt: s.k === 'cmd' ? '$ ' : '', head: s.k === 'cmd' ? s.cmd : s.name, lines, hasOut: out.length > 0, canExpand: s.k === 'cmd' && out.length > b - a, open: full ? 'true' : 'false', toggleLabel: full ? 'Show the short version' : 'Show full output',
+        toggle: () => this.setState({ open: { ...open, [k]: !open[k] } }), copyLabel: copied === k ? 'Copied' : 'Copy', copyAria: s.k === 'file' ? 'Copy the file ' + s.name : 'Copy the command',
+        copy: () => { const ok = () => { this.setState({ copied: k }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ copied: -1 }), 1500); }; try { navigator.clipboard.writeText(text).then(ok, () => {}); } catch (e) {} } };
+    });
+    return { ...none, isLesson: true, L: card(l), steps, hasCmds: l.cmds.length > 0, cmdLinks: l.cmds.map((c) => ({ name: 'loglens ' + c, href: '#/docs/cli/' + c.replace(/ /g, '-') })),
+      markSeen: () => this.mark(l.id, true), toggleDone: () => this.mark(l.id, !done), donePressed: done ? 'true' : 'false', doneLabel: done ? 'Seen ✓' : 'Mark as seen', doneBg: done ? 'var(--accent)' : 'transparent', doneInk: done ? 'var(--on-accent)' : 'var(--ink)',
+      prev: { title: pv.title, href: '#/learn/' + pv.slug }, nxt: { title: nx.title, href: '#/learn/' + nx.slug } };
+  }
+}
+</script>
+</body>
+</html>

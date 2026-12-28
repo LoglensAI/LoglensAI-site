@@ -1,78 +1,141 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
+<helmet>
+<meta name="description" content="163 common errors explained in simple words: what each one means, how to confirm the cause, and the commands that fix it. PostgreSQL, Kubernetes, Docker, Node.js, Python, Java, nginx, Git, AWS and more.">
+</helmet>
 <div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
-  <sc-if value="{{ isIndex }}" hint-placeholder-val="{{ false }}">
-    <section data-station="hwEngine" aria-labelledby="h-errs" style="position:relative; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 140px; display:flex; flex-direction:column; gap:28px;">
-  <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
-      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI · Error explainers</p>
-      <h1 id="h-errs" style="margin:0; font-weight:500; font-size:clamp(36px, 4.6vw, 76px); line-height:1; letter-spacing:-0.035em; max-width:16ch;">What that log line actually means.</h1>
-      <p style="margin:0; max-width:620px; font-size:18px; line-height:1.6; color:var(--ink2);">Plain-language explanations of common errors in production logs: what triggers them, how to confirm the cause, and how to fix it.</p>
-      <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap:12px;">
-        <sc-for list="{{ all }}" as="e" hint-placeholder-count="4">
-          <li style="display:flex;"><a href="{{ e.href }}" style="flex:1; display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:16px; border:1px solid var(--border); background:rgba(var(--scrim),.92); color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);"><code style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ e.line }}</code><span style="font-size:18px; font-weight:600;">{{ e.title }}</span><span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">{{ e.source }}</span></a></li>
-        </sc-for>
-      </ul>
-      <p style="margin:0; font-size:14px; color:var(--ink3);">[Existing /errors pages migrate into this template at export — one entry per current slug.]</p>
+  <sc-if value="{{ isIndex }}" hint-placeholder-val="{{ true }}">
+    <section data-station="hwEngine" aria-labelledby="h-errs" style="position:relative; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(108px, 15vh, 150px) clamp(20px, 5vw, 72px) 140px; display:flex; flex-direction:column; gap:36px;">
+      <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(110px, 16vh, 200px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
+      <div style="display:flex; flex-direction:column; gap:16px; max-width:900px;">
+        <h1 id="h-errs" style="margin:0; font-weight:500; font-size:clamp(38px, 5vw, 84px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">What that error means, and how to fix it.</h1>
+        <p style="margin:0; max-width:640px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2);">{{ count }} errors that developers meet again and again, in simple words. What each one means, how to be sure of the cause, and the commands that repair it.</p>
+      </div>
+      <label style="max-width:760px; display:flex; flex-direction:column; gap:8px; font-weight:600;">Paste your error, or type a few words
+        <input type="search" value="{{ q }}" onChange="{{ setQ }}" placeholder="connect ECONNREFUSED 127.0.0.1:5432" autocomplete="off" spellcheck="false" style="min-height:58px; padding:0 20px; border-radius:14px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font-family:'JetBrains Mono', monospace; font-size:16px;">
+      </label>
+      <div role="group" aria-label="Show only one area" style="display:flex; flex-wrap:wrap; gap:8px;">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="12"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="min-height:44px; padding:0 16px; border-radius:999px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.ink }}; font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:var(--accent);">{{ c.name }} <span style="font-weight:500; font-variant-numeric:tabular-nums; opacity:.75;">{{ c.n }}</span></button></sc-for>
+      </div>
+      <p aria-live="polite" style="margin:0; font-size:15px; color:var(--ink2);">{{ status }}</p>
+      <sc-if value="{{ found }}" hint-placeholder-val="{{ false }}"><ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap:12px;"><sc-for list="{{ hits }}" as="e" hint-placeholder-count="0"><li style="display:flex; min-width:0;"><a href="{{ e.href }}" style="flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; padding:18px 20px; border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.94); color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-size:17px; font-weight:600; line-height:1.35; overflow-wrap:anywhere;">{{ e.title }}</span><code style="font-family:'JetBrains Mono', monospace; font-size:13px; line-height:1.5; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ e.line }}</code></a></li></sc-for></ul></sc-if>
+      <div style="display:flex; flex-direction:column; gap:52px;">
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3"><section aria-labelledby="{{ g.id }}" style="display:flex; flex-direction:column; gap:18px;"><h2 id="{{ g.id }}" style="margin:0; font-weight:500; font-size:clamp(26px, 2.6vw, 38px); letter-spacing:-0.025em;">{{ g.name }}</h2><ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap:12px;"><sc-for list="{{ g.items }}" as="e" hint-placeholder-count="4"><li style="display:flex; min-width:0;"><a href="{{ e.href }}" style="flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; padding:18px 20px; border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.94); color:var(--ink);" style-hover="border-color:var(--accent); color:var(--ink);"><span style="font-size:17px; font-weight:600; line-height:1.35; overflow-wrap:anywhere;">{{ e.title }}</span><code style="font-family:'JetBrains Mono', monospace; font-size:13px; line-height:1.5; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ e.line }}</code></a></li></sc-for></ul></section></sc-for>
+      </div>
+      <p style="margin:0; padding:20px 24px; border-radius:14px; border:1px solid var(--border); background:rgba(var(--scrim),.94); font-size:16px; line-height:1.55;">Your error is not here? <a href="#/community/suggestion">Tell us which one is missing</a>, so that we can add it.</p>
     </section>
   </sc-if>
-  <sc-if value="{{ isEntry }}" hint-placeholder-val="{{ true }}">
-    <article data-station="hwIncident" aria-labelledby="h-err" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(116px, 16vh, 160px) clamp(20px, 5vw, 72px) 140px;">
-      <div data-tilt="" data-rise="" style="max-width:780px; margin:0 auto; padding:clamp(20px, 3vw, 44px); border-radius:22px; background:rgba(var(--scrim),.95); border:1px solid var(--border); display:flex; flex-direction:column; gap:24px;">
-        <nav aria-label="Breadcrumb" style="font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/" style="color:var(--ink3);">Home</a><span>/</span><a href="#/errors" style="color:var(--ink3);">Errors</a><span>/</span><span style="color:var(--ink2);">{{ e.source }}</span></nav>
-        <h1 id="h-err" style="margin:0; font-weight:500; font-size:clamp(30px, 3.6vw, 52px); line-height:1.05; letter-spacing:-0.03em; text-wrap:balance;">{{ e.title }}</h1>
-        <pre style="margin:0; padding:16px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.6; overflow-x:auto; white-space:pre-wrap; word-break:break-word;"><span style="color:var(--crit);">▲</span> {{ e.line }}</pre>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:1px; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:var(--border);">
-          <div style="padding:14px 16px; background:var(--surface); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">SOURCE</span><span>{{ e.source }}</span></div>
-          <div style="padding:14px 16px; background:var(--surface); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">TYPICAL SEVERITY</span><span style="display:flex; align-items:center; gap:8px;"><span style="width:9px; height:9px; border-radius:50%; background:{{ e.sevColor }};"></span>{{ e.sev }}</span></div>
-          <div style="padding:14px 16px; background:var(--surface); display:flex; flex-direction:column; gap:4px;"><span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">TEMPLATE</span><code style="font-family:'JetBrains Mono', monospace; font-size:12.5px; word-break:break-word;">{{ e.template }}</code></div>
-        </div>
-        <section style="display:flex; flex-direction:column; gap:10px;"><h2 style="margin:0; font-size:22px; font-weight:600;">What it means</h2><p style="margin:0; font-size:17px; line-height:1.7;">{{ e.means }}</p></section>
-        <section style="display:flex; flex-direction:column; gap:10px;"><h2 style="margin:0; font-size:22px; font-weight:600;">Common causes</h2>
-          <ol style="margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; font-size:16.5px; line-height:1.6;"><sc-for list="{{ e.causes }}" as="c" hint-placeholder-count="3"><li>{{ c }}</li></sc-for></ol></section>
-        <section style="display:flex; flex-direction:column; gap:10px;"><h2 style="margin:0; font-size:22px; font-weight:600;">How to fix it</h2>
-          <ol style="margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; font-size:16.5px; line-height:1.6;"><sc-for list="{{ e.fixes }}" as="c" hint-placeholder-count="3"><li>{{ c }}</li></sc-for></ol></section>
-        <aside style="padding:20px; border-radius:14px; border:1.5px solid var(--accent); background:rgba(77,163,255,.06); display:flex; flex-direction:column; gap:8px;">
-          <h2 style="margin:0; font-size:15px; font-family:'JetBrains Mono', monospace; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); font-weight:500;">How LogLens AI handles it</h2>
-          <p style="margin:0; font-size:16px; line-height:1.6;">{{ e.loglens }}</p>
-          <a href="#/open-source" style="font-weight:600;">Try it on your own logs, free →</a>
+  <sc-if value="{{ isEntry }}" hint-placeholder-val="{{ false }}">
+    <article data-station="hwIncident" aria-labelledby="h-err" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(108px, 15vh, 150px) clamp(20px, 5vw, 72px) 140px;">
+      <div style="max-width:860px; margin:0 auto; padding:clamp(20px, 3vw, 44px); border-radius:22px; background:rgba(var(--scrim),.96); border:1px solid var(--border); display:flex; flex-direction:column; gap:36px; box-sizing:border-box;">
+        <header style="display:flex; flex-direction:column; gap:18px;">
+          <nav aria-label="Breadcrumb" style="font-size:15px; color:var(--ink2); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/errors" style="color:var(--ink2);">All errors</a><span aria-hidden="true">/</span><span>{{ e.cat }}</span></nav>
+          <h1 id="h-err" style="margin:0; font-weight:500; font-size:clamp(28px, 3.4vw, 48px); line-height:1.1; letter-spacing:-0.03em; text-wrap:balance; overflow-wrap:anywhere;">{{ e.title }}</h1>
+          <pre tabindex="0" style="margin:0; padding:16px 18px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); font-family:'JetBrains Mono', monospace; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere;">{{ e.line }}</pre>
+          <p style="margin:0; display:flex; flex-wrap:wrap; gap:6px 24px; font-size:15px; color:var(--ink2);"><span>Comes from: <strong style="font-weight:600; color:var(--ink);">{{ e.source }}</strong></span><span style="display:inline-flex; align-items:center; gap:8px;">Usually: <span aria-hidden="true" style="width:9px; height:9px; border-radius:50%; background:{{ e.sevColor }};"></span><strong style="font-weight:600; color:var(--ink);">{{ e.sevText }}</strong></span></p>
+        </header>
+        <section style="display:flex; flex-direction:column; gap:12px;"><h2 style="margin:0; font-size:24px; font-weight:600; letter-spacing:-0.01em;">What it means</h2><p style="margin:0; font-size:18px; line-height:1.65;">{{ e.means }}</p></section>
+        <section style="display:flex; flex-direction:column; gap:12px;"><h2 style="margin:0; font-size:24px; font-weight:600; letter-spacing:-0.01em;">Why it happens</h2>
+          <ul style="margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px; font-size:17px; line-height:1.6;"><sc-for list="{{ causes }}" as="c" hint-placeholder-count="3"><li style="overflow-wrap:anywhere;">{{ c }}</li></sc-for></ul></section>
+        <section style="display:flex; flex-direction:column; gap:16px;"><h2 style="margin:0; font-size:24px; font-weight:600; letter-spacing:-0.01em;">Find your cause</h2>
+          <ol style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:18px;">
+            <sc-for list="{{ checks }}" as="s" hint-placeholder-count="3"><li style="display:flex; gap:14px; min-width:0;"><span aria-hidden="true" style="flex:none; width:26px; height:26px; margin-top:1px; border-radius:50%; border:1px solid var(--border2); display:grid; place-items:center; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ink2);">{{ s.n }}</span>
+              <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;"><p style="margin:0; font-size:17px; line-height:1.6; overflow-wrap:anywhere;">{{ s.t }}</p>
+                <sc-if value="{{ s.cmd }}"><div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:flex-end; gap:0 8px; padding:6px 6px 6px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface2);"><code tabindex="0" style="flex:1 1 230px; min-width:0; padding:10px 0; font-family:'JetBrains Mono', monospace; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere;">{{ s.cmd }}</code><button type="button" onClick="{{ s.copy }}" aria-label="{{ s.aria }}" style="flex:none; min-width:72px; min-height:44px; border-radius:9px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:var(--accent);">{{ s.label }}</button></div></sc-if></div></li></sc-for>
+          </ol></section>
+        <section style="display:flex; flex-direction:column; gap:16px;"><h2 style="margin:0; font-size:24px; font-weight:600; letter-spacing:-0.01em;">Fix it</h2>
+          <ol style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:18px;">
+            <sc-for list="{{ fixes }}" as="s" hint-placeholder-count="3"><li style="display:flex; gap:14px; min-width:0;"><span aria-hidden="true" style="flex:none; width:26px; height:26px; margin-top:1px; border-radius:50%; border:1px solid var(--border2); display:grid; place-items:center; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ink2);">{{ s.n }}</span>
+              <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;"><p style="margin:0; font-size:17px; line-height:1.6; overflow-wrap:anywhere;">{{ s.t }}</p>
+                <sc-if value="{{ s.cmd }}"><div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:flex-end; gap:0 8px; padding:6px 6px 6px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface2);"><code tabindex="0" style="flex:1 1 230px; min-width:0; padding:10px 0; font-family:'JetBrains Mono', monospace; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere;">{{ s.cmd }}</code><button type="button" onClick="{{ s.copy }}" aria-label="{{ s.aria }}" style="flex:none; min-width:72px; min-height:44px; border-radius:9px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:var(--accent);">{{ s.label }}</button></div></sc-if></div></li></sc-for>
+          </ol>
+          <p style="margin:0; font-size:15px; line-height:1.55; color:var(--ink2);">Names such as my-app, users or example.com are examples. Put your own in, and read a command before you run it.</p></section>
+        <aside aria-labelledby="h-ll" style="padding:24px; border-radius:16px; border:1px solid var(--accent); background:rgba(77,163,255,.06); display:flex; flex-direction:column; gap:14px;">
+          <h2 id="h-ll" style="margin:0; font-size:20px; font-weight:600;">With LogLens</h2>
+          <p style="margin:0; font-size:16px; line-height:1.6;">{{ e.ll }}</p>
+          <ol style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:18px;">
+            <sc-for list="{{ tool }}" as="s" hint-placeholder-count="3"><li style="display:flex; gap:14px; min-width:0;"><span aria-hidden="true" style="flex:none; width:26px; height:26px; margin-top:1px; border-radius:50%; border:1px solid var(--border2); display:grid; place-items:center; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ink2);">{{ s.n }}</span>
+              <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;"><p style="margin:0; font-size:17px; line-height:1.6; overflow-wrap:anywhere;">{{ s.t }}</p>
+                <sc-if value="{{ s.cmd }}"><div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:flex-end; gap:0 8px; padding:6px 6px 6px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface2);"><code tabindex="0" style="flex:1 1 230px; min-width:0; padding:10px 0; font-family:'JetBrains Mono', monospace; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere;">{{ s.cmd }}</code><button type="button" onClick="{{ s.copy }}" aria-label="{{ s.aria }}" style="flex:none; min-width:72px; min-height:44px; border-radius:9px; border:1px solid var(--border2); background:var(--surface); color:var(--ink); font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:var(--accent);">{{ s.label }}</button></div></sc-if></div></li></sc-for>
+          </ol>
+          <a href="#/core" style="font-weight:600; min-height:44px; display:inline-flex; align-items:center;">Install it, free</a>
         </aside>
-        <p style="margin:0; font-size:15px; color:var(--ink2);">Related: <a href="#/academy/observability-bill-grows-faster-than-traffic">Why your observability bill outgrows your traffic</a> · <a href="#/about">About the author</a></p>
+        <section aria-labelledby="h-more" style="display:flex; flex-direction:column; gap:14px;"><h2 id="h-more" style="margin:0; font-size:24px; font-weight:600; letter-spacing:-0.01em;">Often next to it</h2><ul style="list-style:none; margin:0; padding:0; border-top:1px solid var(--border);"><sc-for list="{{ related }}" as="r" hint-placeholder-count="4"><li style="border-bottom:1px solid var(--border);"><a href="{{ r.href }}" style="display:flex; align-items:center; min-height:52px; padding:6px 0; font-size:17px; color:var(--ink); overflow-wrap:anywhere;" style-hover="color:var(--accent-hi);">{{ r.title }}</a></li></sc-for></ul></section>
+        <p style="margin:0; font-size:15px; color:var(--ink2);">Something wrong or missing on this page? <a href="#/community/issue">Tell us</a>.</p>
       </div>
     </article>
   </sc-if>
+  <sc-if value="{{ missing }}" hint-placeholder-val="{{ false }}"><section style="box-sizing:border-box; max-width:860px; margin:0 auto; padding:200px 24px; display:flex; flex-direction:column; gap:16px;"><h1 style="margin:0; font-weight:500; font-size:42px;">We have no page for this error</h1><p style="margin:0; font-size:18px;"><a href="#/errors">Search all errors</a></p></section></sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
-const ERRS = {
-  'postgres-remaining-connection-slots-reserved': { source: 'PostgreSQL', sev: 'Critical', sevColor: 'var(--crit)', title: 'PostgreSQL: "remaining connection slots are reserved"',
-    line: 'FATAL:  remaining connection slots are reserved for non-replication superuser connections', template: 'FATAL: remaining connection slots are reserved for <*>',
-    means: 'The database has reached max_connections minus the slots kept back for superusers. Every new ordinary connection is refused until one is released. Usually this is the symptom, not the cause: something upstream is opening connections faster than it closes them.',
-    causes: ['A connection leak on an error path — a connection acquired but never released when a call fails', 'Pool sizes across many service replicas add up to more than max_connections', 'A slow query or lock holds connections for far longer than normal'],
-    fixes: ['Find which service holds the connections: query pg_stat_activity grouped by application_name and state', 'Release connections in a finally block (or a context manager) on every exit path', 'Put a pooler such as PgBouncer in front, and size pools against max_connections'],
-    loglens: 'LogLens AI groups the FATAL lines and every downstream error they cause into one incident, and ranks the service whose errors began first as the likely origin, with the source lines cited.' },
-  'kubernetes-oomkilled': { source: 'Kubernetes', sev: 'High', sevColor: 'var(--high)', title: 'Kubernetes: container OOMKilled (exit code 137)',
-    line: 'Last State: Terminated  Reason: OOMKilled  Exit Code: 137', template: 'Reason: OOMKilled Exit Code: <*>',
-    means: 'The container used more memory than its limit and the kernel killed it. Kubernetes then restarts it, which can turn into a crash loop.',
-    causes: ['Memory limit set below real peak usage', 'A memory leak that grows with uptime or traffic', 'A single large request or batch that loads too much into memory'],
-    fixes: ['Compare the limit with observed peak usage over a full traffic cycle', 'Look for steady growth between restarts — a leak — versus spikes tied to specific requests', 'Stream large payloads instead of loading them whole'],
-    loglens: 'LogLens AI detects the crash-and-restart pattern and the silence between restarts, and ties them to the last lines the container wrote before each kill.' },
-};
+const SEV = { Critical: ['var(--crit)', 'critical, look at it now'], High: ['var(--high)', 'serious, something does not work'], Medium: ['var(--med)', 'one task fails, the rest goes on'], Low: ['var(--low)', 'small, quickly repaired'] };
+const words = (t) => [...new Set(t.toLowerCase().replace(/([a-z])[’']([a-z])/g, '$1$2').split(/[^a-z0-9_]+/).filter((w) => w.length > 1 && !/^\d+$/.test(w) || /^(1040|1045|1064|1205|1213|1452|2002|2006|111|137|403|413|429|502|504|521)$/.test(w)))];
 class Component extends DCLogic {
+  state = { D: null, q: '', cat: '', copied: '' };
+  componentDidMount() {
+    import('./errors-data.js').catch(() => import(new URL('./errors-data.js', document.baseURI).href)).then((D) => {
+      this.idx = D.ERRORS.map((e) => ({ e, main: new Set(words(e.title + ' ' + e.line + ' ' + e.source)), all: new Set(words(e.means + ' ' + e.causes.join(' ') + ' ' + e.cat)) }));
+      this.df = {}; this.idx.forEach((x) => x.main.forEach((w) => { this.df[w] = (this.df[w] || 0) + 1; }));
+      this.setState({ D }, () => this.meta());
+    });
+  }
+  componentDidUpdate(prev) { if (prev.slug !== this.props.slug) { this.setState({ copied: '' }); this.meta(); } }
+  componentWillUnmount() { clearTimeout(this.t); const s = document.getElementById('ld-errors'); if (s) s.remove(); }
+  cur() { const D = this.state.D; return D && this.props.slug ? D.ERRORS.find((x) => x.slug === this.props.slug) : null; }
+  meta() {
+    if (document.documentElement.hasAttribute("data-ll-prerender")) return;
+    const D = this.state.D; if (!D) return; const e = this.cur(), url = 'https://loglensai.com/errors';
+    document.title = e ? e.title + ' — meaning and fix · LogLens AI' : 'Common errors explained, with fixes — LogLens AI';
+    let m = document.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); }
+    m.content = e ? (e.means.length > 155 ? e.means.slice(0, 152).replace(/\s+\S*$/, '') + '…' : e.means) : D.ERRORS.length + ' common errors in simple words: what they mean, how to confirm the cause, and the commands that fix them.';
+    let s = document.getElementById('ld-errors'); if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-errors'; document.head.appendChild(s); }
+    s.textContent = JSON.stringify(e ? { '@context': 'https://schema.org', '@type': 'TechArticle', headline: e.title, description: e.means, url: url + '/' + e.slug, about: e.source, author: { '@type': 'Organization', name: 'LogLens AI' } } : { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Common errors explained', itemListElement: D.ERRORS.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: url + '/' + x.slug, name: x.title })) });
+  }
+  // Rare words count more than common ones, so a whole pasted line finds its error although names and numbers differ.
+  search(q, cat) {
+    const W = words(q); if (!W.length) return [];
+    const n = this.idx.length, got = [];
+    this.idx.forEach((x) => {
+      if (cat && x.e.cat !== cat) return; let s = 0, rare = false;
+      W.forEach((w, i) => {
+        const last = i === W.length - 1 && w.length > 2;
+        const inMain = x.main.has(w) || (last && [...x.main].some((m) => m.startsWith(w)));
+        if (inMain) { s += Math.log(1 + n / (this.df[w] || 4)); if ((this.df[w] || 9) < 9 || last) rare = true; } else if (x.all.has(w)) s += 0.5;
+      });
+      if (s > 0 && (rare || W.length < 4)) got.push([s / Math.sqrt(8 + x.main.size), s, x.e]);
+    });
+    got.sort((a, b) => b[0] - a[0]); const top = got.length ? got[0][0] : 0;
+    return got.filter((g) => g[0] > top * 0.45).slice(0, 24).map((g) => g[2]);
+  }
+  steps(list, key) {
+    return list.map(([t, cmd], i) => { const id = key + i, on = this.state.copied === id;
+      return { n: i + 1, t, cmd: cmd || '', label: on ? 'Copied' : 'Copy', aria: 'Copy the command: ' + t, copy: () => { const ok = () => { this.setState({ copied: id }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ copied: '' }), 1500); }; try { navigator.clipboard.writeText(cmd).then(ok, () => {}); } catch (err) {} } }; });
+  }
   renderVals() {
-    const slug = this.props.slug;
-    const e = ERRS[slug];
-    return {
-      isIndex: !e, isEntry: !!e,
-      all: Object.entries(ERRS).map(([k, v]) => ({ href: '#/errors/' + k, title: v.title, line: v.line, source: v.source })),
-      e: e || { causes: [], fixes: [] },
-    };
+    const { D, q, cat } = this.state, slug = this.props.slug;
+    const none = { isIndex: !slug, isEntry: false, missing: false, count: 163, q, setQ: (ev) => this.setState({ q: ev.target.value }), chips: [], groups: [], hits: [], found: false, status: '', e: {}, causes: [], checks: [], fixes: [], tool: [], related: [] };
+    if (!D) return { ...none, status: 'Loading the errors.' };
+    const card = (e) => ({ title: e.title, line: e.line, href: '#/errors/' + e.slug });
+    if (!slug) {
+      const typed = q.trim().length > 1, hits = typed ? this.search(q, cat) : [];
+      return { ...none, count: D.ERRORS.length, found: hits.length > 0, hits: hits.map(card),
+        status: !typed ? '' : hits.length ? (hits.length === 1 ? '1 error fits. ' : hits.length + ' errors fit, the best first.') : 'Nothing found. Try the part of the message that has no names or numbers of your own.',
+        chips: [['', 'All', D.ERRORS.length], ...D.CATS.map((c) => [c, c, D.ERRORS.filter((e) => e.cat === c).length])].map(([id, name, n]) => ({ name, n, on: id === cat ? 'true' : 'false', bg: id === cat ? 'var(--ink)' : 'rgba(var(--scrim),.9)', ink: id === cat ? 'var(--bg)' : 'var(--ink)', bd: id === cat ? 'var(--ink)' : 'var(--border2)', pick: () => this.setState({ cat: id }) })),
+        groups: typed ? [] : D.CATS.filter((c) => !cat || c === cat).map((c) => ({ id: 'err-' + D.CATS.indexOf(c), name: c, items: D.ERRORS.filter((e) => e.cat === c).map(card) })) };
+    }
+    const e = this.cur(); if (!e) return { ...none, missing: true };
+    const mine = new Set(e.source.split(', ')), same = D.ERRORS.filter((x) => x.cat === e.cat && x !== e), at = D.ERRORS.indexOf(e);
+    const near = (x) => (x.source.split(', ').some((s) => mine.has(s)) ? 0 : 1000) + Math.abs(D.ERRORS.indexOf(x) - at);
+    const [tt, tc] = D.TOOL[e.cat];
+    return { ...none, isEntry: true, e: { ...e, sevColor: SEV[e.sev][0], sevText: SEV[e.sev][1] }, causes: e.causes, checks: this.steps(e.checks, 'k'), fixes: this.steps(e.fixes, 'f'), tool: this.steps([[tt, tc]], 't'), related: [...same].sort((a, b) => near(a) - near(b)).slice(0, 5).map(card) };
   }
 }
 </script>

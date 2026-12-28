@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <title>LogLens AI — Self-hosted log intelligence</title>
 <meta name="description" content="LogLens AI is self-hosted log intelligence: deterministic anomaly detection and incident investigation that runs on your own machines, fully offline.">
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:#0B0D12;color:#E8ECF4;-webkit-font-smoothing:antialiased}
 a{color:#4DA3FF;text-decoration:none}
@@ -46,13 +48,13 @@ a:hover{color:#8EC4FF}
 
   <header style="position:fixed; top:0; left:0; right:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:16px clamp(20px, 4vw, 56px); background:linear-gradient(#0B0D12f2, #0B0D1200);">
     <a href="#" aria-label="LogLens AI home" style="display:flex; align-items:center; gap:10px; color:#E8ECF4; font-weight:600; font-size:17px; letter-spacing:-0.01em; min-height:44px;">
-      <img src="/assets/logo-ring-64.png" alt="" width="28" height="28" style="mix-blend-mode:screen; display:block;">
+      <img src="assets/logo-ring-64.png" alt="" width="28" height="28" style="mix-blend-mode:screen; display:block;">
       <span>LogLens AI</span>
     </a>
     <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
       <nav aria-label="Primary" style="display:flex; gap:28px; font-size:14.5px;">
         <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Apex</a>
-        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Open source</a>
+        <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Core</a>
         <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">How it works</a>
         <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Compare</a>
         <a href="#" style="color:#A9B1C3;" style-hover="color:#E8ECF4;">Pricing</a>
@@ -68,7 +70,7 @@ a:hover{color:#8EC4FF}
   <main id="main" style="position:relative; z-index:1;">
     <section data-station="heroSide" aria-labelledby="h-hero" style="position:relative; min-height:100svh; display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:40px; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(104px, 15vh, 150px) clamp(20px, 5vw, 72px) clamp(24px, 4vh, 44px); text-align:center;">
       <div style="display:flex; flex-direction:column; align-items:center; gap:24px; max-width:900px;">
-        <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:#A9B1C3;">Self-hosted log intelligence · Open-source core</p>
+        <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:#A9B1C3;">Self-hosted log intelligence · Free core</p>
         <h1 id="h-hero" style="margin:0; font-weight:500; font-size:clamp(40px, 5.6vw, 96px); line-height:1; letter-spacing:-0.035em; text-wrap:balance;">Every log, read on your own machines.</h1>
         <p style="margin:0; max-width:620px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:#A9B1C3; text-wrap:pretty;">LogLens AI turns thousands of log lines into a handful of explained incidents — on your hardware, with nothing uploaded and nothing phoning home.</p>
         <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
@@ -124,7 +126,7 @@ class Component extends DCLogic {
     this.boot();
   }
   boot() {
-    import('/world.js').then((m) => {
+    import('./world.js').catch(() => import(new URL('./world.js', document.baseURI).href)).then((m) => {
       const c = this.canvasRef.current;
       if (!c) return;
       const w = m.createWorld(c, { tier: this.props.tier ?? 'auto', station: 'heroSide' });

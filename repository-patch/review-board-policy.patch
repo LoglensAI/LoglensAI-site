@@ -1,0 +1,41 @@
+--- a/REVIEWS.md
++++ b/REVIEWS.md
+@@ -6,21 +6,21 @@
+ 
+ | | |
+ |---|---|
+-| **Without a GitHub account** | [Write it on loglensai.com](https://loglensai.com/reviews). You get an email, open the link in it and press "Publish". Your address is not published. |
++| **Without a GitHub account** | [Write it on loglensai.com](https://loglensai.com/reviews). You get an email, open the link in it and press "Confirm review". Your review is private until moderation and your address is not published. |
+ | **With a GitHub account** | [Fill in the form here](https://github.com/LoglensAI/LogLens-AI/issues/new?template=review.yml). |
+ 
+ Say what you used it for, what it found, what it missed and what got in the way. Bad reviews help as much as good ones.
+ 
+ ## The rules, for you and for us
+ 
+-1. **Public from the start.** Every review is an issue in this repository. Nobody at LogLens can hold it back before you see it here.
++1. **Verified and moderated.** Website reviews remain private until approved; native GitHub submissions are public issues immediately. Approved website reviews are synchronized to this repository.
+ 2. **A person reads it, then it is shown.** It gets the label `published` and appears on the review page and on the website. The rating plays no part.
+-3. **Four reasons to leave one out:** advertising or nonsense, not about using LogLens, private data, insults. The review page names the reason, and the original stays. If the original holds private data or insults, we remove those words from it.
+-4. **We do not change your words.** GitHub keeps the history of every issue, so everybody can see an edit.
+-5. **You may change it, we read it again.** When you edit a published review, it leaves the page until somebody has read the new text.
++3. **Four reasons to leave one out:** advertising or nonsense, not about using LogLens, private data, insults. Moderation reasons are recorded. Private submissions do not become public solely to explain rejection.
++4. **We do not change your words for publication.** GitHub may retain prior revisions; changing or removing a published review does not erase cached copies.
++5. **You may change it, we read it again.** When you edit a native GitHub published review, it leaves the page until somebody has read the new text. Website changes are requested through the contact address.
+ 6. **One review for each person.** On the website, that means one for each email address.
+ 7. **Nobody is paid.** We give no money, discount or gift for a review, and people who work on LogLens do not write any.
+-8. **We answer in public,** under the review.
++8. **We answer in public,** under the review or on the website.
+ 
+ ## What the checks can and cannot tell you
+ 
+--- a/scripts/public_pages.sh
++++ b/scripts/public_pages.sh
+@@ -71,7 +71,7 @@
+   echo
+   echo "---"
+   echo
+-  echo "Every review is public from the start. A person reads it before it appears here, and the rating plays no part in that. If one is left out, the reason is written here. We do not pay for reviews and do not change their words: [how reviews work]($web/blob/main/REVIEWS.md). A workflow writes this page."
++  echo "Native GitHub reviews are public when submitted. Website reviews are private until moderation, then synchronized here. Good and bad ratings are treated equally. We do not pay for reviews and do not change their words: [how reviews work]($web/blob/main/REVIEWS.md). A workflow writes this page."
+ } >"$work/reviews.md"
+ save reviews-page "Reviews of LogLens" "$work/reviews.md"
+ 

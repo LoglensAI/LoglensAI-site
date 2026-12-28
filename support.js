@@ -1140,11 +1140,11 @@
   }
 
   // src/cdn.ts
-  var REACT_URL = "/vendor/react.production.min.js";
+  var REACT_URL = "/vendor/react.js";
   var REACT_SRI = "sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z";
-  var REACT_DOM_URL = "/vendor/react-dom.production.min.js";
+  var REACT_DOM_URL = "/vendor/react-dom.js";
   var REACT_DOM_SRI = "sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1";
-  var BABEL_URL = "/vendor/babel.min.js";
+  var BABEL_URL = "https://unpkg.com/@babel/standalone@7.29.0/babel.min.js";
   var BABEL_SRI = "sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y";
   function cdnScriptFor(url, sri) {
     const res = window.__resources;
@@ -1433,6 +1433,7 @@
         for (let i = 0; i < raw.length; i++) {
           const child = raw[i];
           const tag = child.tagName;
+          if (doc.documentElement.hasAttribute("data-ll-prerender") && ((tag === "META" && /^(description|robots|twitter:card|twitter:title|twitter:description|twitter:image)$/i.test(child.getAttribute("name") || "")) || (tag === "META" && /^og:/i.test(child.getAttribute("property") || "")) || (tag === "LINK" && child.getAttribute("rel") === "canonical") || (tag === "SCRIPT" && child.getAttribute("type") === "application/ld+json"))) continue;
           const mayBePartial = streaming && !helmetClosed && i === raw.length - 1;
           if (tag === "SCRIPT") {
             if (mayBePartial) continue;
@@ -1619,7 +1620,7 @@
   }
 
   // src/runtime.ts
-  var COMPONENT_DIR = "";
+  var COMPONENT_DIR = ".";
   function createRuntime(doc = document) {
     const registry = createRegistry();
     const pseudoClass = createPseudoSheet(doc);

@@ -3,32 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<meta name="description" content="LogLens AI Apex adds a built-in encrypted log store, persistent memory, dependency awareness and human-approved remediation to the open-source core. One offline licence key.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LogLens AI Apex","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","description":"The paid layer of LogLens AI: built-in log store, memory that survives restarts, dependency awareness, self-healing that proposes and never executes, bill reduction, evidence layer for AI agents, deterministic investigation.","offers":[{"@type":"Offer","name":"LogLens AI Core","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"LogLens AI Apex","priceCurrency":"USD"}],"publisher":{"@id":"https://loglensai.com/#org"}}</script>
+<link rel="stylesheet" href="/release.css">
+<meta name="description" content="Self-hosted LogLens AI Apex: native Go detection, dedicated encrypted log storage, enterprise reliability, governed agentic RAG and approval-based remediation. Explore built capabilities and roadmap.">
+
 </helmet>
 <div style="position:relative; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
 
-  <section data-station="apexHero" aria-labelledby="h-apex" style="position:relative; min-height:100svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(120px, 18vh, 180px) clamp(20px, 5vw, 72px) 56px; display:flex; flex-direction:column; justify-content:space-between; gap:48px;">
+  <section data-station="apexHero" aria-labelledby="h-apex" style="position:relative; min-height:calc(100svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:clamp(120px, 18vh, 180px) clamp(20px, 5vw, 72px) 56px; display:flex; flex-direction:column; justify-content:space-between; gap:48px;">
   <div aria-hidden="true" style="position:absolute; right:clamp(24px, 3.5vw, 96px); top:clamp(120px, 19vh, 230px); z-index:0;"><dc-import name="lens-gyro" size="clamp(150px, 13vw, 250px)" min-vw="1280" speed="0.8" hint-size="0px,0px"></dc-import></div>
     <div style="display:flex; flex-direction:column; gap:24px; max-width:860px;">
-      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI Apex · The paid layer</p>
-      <h1 id="h-apex" style="margin:0; font-weight:500; font-size:clamp(40px, 5.6vw, 96px); line-height:0.98; letter-spacing:-0.035em; text-wrap:balance;">Core finds the incident. Apex remembers it, stores it, and drafts the fix.</h1>
-      <p style="margin:0; max-width:620px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2); text-wrap:pretty;">LogLens AI Apex adds eight capabilities on top of the open-source engine. One licence key unlocks all of them, and it is verified offline. Detection never stops, licensed or not.</p>
+      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">LogLens AI Apex · Premium roadmap</p>
+      <h1 id="h-apex" style="margin:0; font-weight:500; font-size:clamp(40px, 5.6vw, 96px); line-height:0.98; letter-spacing:-0.035em; text-wrap:balance;">Core finds the incident. Apex is built to investigate further.</h1>
+      <p style="margin:0; max-width:620px; font-size:clamp(17px, 1.3vw, 20px); line-height:1.55; color:var(--ink2); text-wrap:pretty;">Apex is the customer-hosted native Go engine and enterprise intelligence roadmap. Core provides single-node detection, incident grouping, heartbeat, alerts and data protection. Apex expands the engine, managed state, investigation, governance and distributed operations; availability and entitlements vary by plan.</p>
       <div style="display:flex; flex-wrap:wrap; gap:12px;">
-        <a href="mailto:paras@loglensai.com?subject=Apex%20design%20partner" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600; font-size:16px;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Become a design partner</a>
+        <a href="#/community/premium/team" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600; font-size:16px;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Become a design partner</a>
         <a href="#/pricing" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600; font-size:16px; background:rgba(var(--scrim),.6);" style-hover="border-color:var(--accent); color:var(--ink);">See pricing</a>
       </div>
     </div>
     <div style="display:flex; flex-direction:column; gap:14px;">
       <div style="display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; font-size:14px; color:var(--ink2);">
         <span style="font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink3);">Status, honestly</span>
-        <span style="display:flex; align-items:center; gap:8px;"><span style="width:9px; height:9px; border-radius:50%; background:var(--accent);"></span>Shipping</span>
-        <span style="display:flex; align-items:center; gap:8px;"><span style="width:9px; height:9px; border-radius:50%; border:1.5px solid var(--accent); background:linear-gradient(90deg, var(--accent) 50%, transparent 50%); box-sizing:border-box;"></span>In testing</span>
+        <span style="display:flex; align-items:center; gap:8px;"><span style="width:9px; height:9px; border-radius:50%; background:var(--accent);"></span>Built component</span>
+        <span style="display:flex; align-items:center; gap:8px;"><span style="width:9px; height:9px; border-radius:50%; border:1.5px solid var(--accent); background:linear-gradient(90deg, var(--accent) 50%, transparent 50%); box-sizing:border-box;"></span>Design / validation</span>
         <span style="display:flex; align-items:center; gap:8px;"><span style="width:9px; height:9px; border-radius:50%; border:1.5px solid var(--ink2); box-sizing:border-box;"></span>Coming — designed and scheduled</span>
       </div>
       <nav aria-label="Apex capabilities" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap:6px;">
@@ -40,7 +41,7 @@
   </section>
 
   <section id="log-store" ref="{{ storeSec }}" data-station="store" aria-labelledby="h-store" style="position:relative; height:{{ storeH }};">
-    <div style="position:{{ stickyPos }}; top:0; min-height:100svh; box-sizing:border-box; display:flex; align-items:center; padding:96px clamp(20px, 5vw, 72px) 40px;">
+    <div style="position:{{ stickyPos }}; top:0; min-height:calc(100svh / var(--z, 1)); box-sizing:border-box; display:flex; align-items:center; padding:96px clamp(20px, 5vw, 72px) 40px;">
       <div style="width:100%; max-width:1440px; margin:0 auto;">
         <div style="max-width:560px; display:flex; flex-direction:column; gap:20px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -51,10 +52,10 @@
           <h2 id="h-store" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">The complete record, on your own disk.</h2>
           <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:16.5px; line-height:1.55; color:var(--ink2);">
             <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Compressed, deduplicated, encrypted per tenant, searchable — part of the one binary. No external database, no extra service.</li>
-            <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Re-ingesting a file it has already processed costs nothing.</li>
-            <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Destroy a tenant's key and their data is unreadable everywhere — backups included.</li>
+            <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Deduplication reduces repeated storage and ingestion work.</li>
+            <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Tenant crypto-erase is planned; verification must include key lifecycle and backup scope.</li>
           </ul>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1px; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--border);">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:1px; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--border);">
             <div style="padding:14px 16px; background:var(--surface); display:flex; flex-direction:column; gap:8px;">
               <span style="font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink3);">BUILT AND MEASURED</span>
               <span style="font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.8;">ingestion<br>durability<br>storage<br>deduplication</span>
@@ -76,14 +77,14 @@
     </div>
   </section>
 
-  <section id="memory" data-station="memory" aria-labelledby="h-mem" style="min-height:120svh; display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
+  <section id="memory" data-station="memory" aria-labelledby="h-mem" style="min-height:calc(120svh / var(--z, 1)); display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
     <div style="max-width:560px; display:flex; flex-direction:column; gap:20px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--accent);">B</span>
         <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Memory that survives restarts</p>
         <span style="display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 10px; border:1px solid var(--border2); border-radius:999px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);"><span style="width:8px; height:8px; border-radius:50%; border:1.5px solid var(--accent); background:linear-gradient(90deg, var(--accent) 50%, transparent 50%); box-sizing:border-box;"></span>IN TESTING</span>
       </div>
-      <h2 id="h-mem" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">No warm-up after a restart.</h2>
+      <h2 id="h-mem" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">Persistent learning across restarts — planned.</h2>
       <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:16.5px; line-height:1.55; color:var(--ink2);">
         <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Everything learned about your environment is saved and versioned.</li>
         <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>It is restored on startup, so detection is sharp from the first line.</li>
@@ -101,7 +102,7 @@
     </div>
   </section>
 
-  <section id="dependencies" ref="{{ depSec }}" data-station="deps" aria-labelledby="h-dep" style="position:relative; min-height:130svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px); display:flex; align-items:center;">
+  <section id="dependencies" ref="{{ depSec }}" data-station="deps" aria-labelledby="h-dep" style="position:relative; min-height:calc(130svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px); display:flex; align-items:center;">
     <div ref="{{ depPad }}" aria-hidden="true" onPointerDown="{{ padDown }}" onPointerMove="{{ padMove }}" onPointerUp="{{ padUp }}" onPointerCancel="{{ padUp }}" onWheel="{{ padWheel }}" style="position:absolute; inset:0; touch-action:pan-y; cursor:grab;"></div>
     <div style="position:relative; max-width:480px; display:flex; flex-direction:column; gap:18px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -137,14 +138,14 @@
     </div>
   </section>
 
-  <section id="self-healing" data-station="selfheal" aria-labelledby="h-heal" style="min-height:120svh; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px); display:flex; flex-direction:column; justify-content:center; gap:32px;">
+  <section id="self-healing" data-station="selfheal" aria-labelledby="h-heal" style="min-height:calc(120svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px); display:flex; flex-direction:column; justify-content:center; gap:32px;">
     <div style="display:flex; flex-direction:column; gap:20px; max-width:720px;">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--accent);">D</span>
         <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">Self-healing that proposes, never executes</p>
         <span style="display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 10px; border:1px solid var(--border2); border-radius:999px; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.12em; color:var(--ink2);"><span style="width:8px; height:8px; border-radius:50%; border:1.5px solid var(--ink2); box-sizing:border-box;"></span>COMING</span>
       </div>
-      <h2 id="h-heal" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">It writes the fix. It waits for you.</h2>
+      <h2 id="h-heal" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">Proposed fixes. Human approval required.</h2>
       <p style="margin:0; font-size:clamp(17px, 1.25vw, 19px); line-height:1.6; color:var(--ink2); text-wrap:pretty;">Apex drafts the remediation — a Jira story written from the incident, or a pull request on GitHub or Bitbucket when the cause is in code. A human reviews and approves. Nothing is ever applied automatically. That restraint is the feature: it is what makes Apex deployable where change control is law.</p>
     </div>
     <ol aria-label="Remediation flow" style="list-style:none; margin:0; padding:36px 0 24px; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap:72px 10px; perspective:1500px; perspective-origin:50% -20%; transform-style:preserve-3d;">
@@ -172,12 +173,12 @@
           <li>· The hypothesis and its confidence</li>
           <li>· A record of who approved or rejected it</li>
         </ul>
-        <a href="#/" style="align-self:flex-start; margin-top:4px; font-weight:600;">Walk through the approval demo on the home page →</a>
+        <a href="#/" style="align-self:flex-start; margin-top:4px; padding:10px 0; font-weight:600;">Walk through the approval demo on the home page →</a>
       </div>
     </div>
   </section>
 
-  <section id="integrations" data-station="integrations" aria-labelledby="h-int" style="min-height:110svh; display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
+  <section id="integrations" data-station="integrations" aria-labelledby="h-int" style="min-height:calc(110svh / var(--z, 1)); display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
     <div style="max-width:560px; display:flex; flex-direction:column; gap:20px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--accent);">E</span>
@@ -186,14 +187,14 @@
       </div>
       <h2 id="h-int" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">Doors you open, one at a time.</h2>
       <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:16.5px; line-height:1.55; color:var(--ink2);">
-        <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Slack and Microsoft Teams: incident notifications with the evidence inline.</li>
+        <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Alerts to Slack, Microsoft Teams, Discord, PagerDuty and email are in the free Core today.</li>
         <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Jira: drafted stories. Bitbucket and GitHub Actions: drafted pull requests and checks.</li>
         <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Every integration is off by default and talks only to endpoints you configure. Air-gapped installs simply leave them closed.</li>
       </ul>
     </div>
   </section>
 
-  <section id="bill-reduction" data-station="vendor" aria-labelledby="h-bill" style="min-height:120svh; display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
+  <section id="bill-reduction" data-station="vendor" aria-labelledby="h-bill" style="min-height:calc(120svh / var(--z, 1)); display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
     <div style="max-width:560px; display:flex; flex-direction:column; gap:20px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--accent);">F</span>
@@ -203,15 +204,14 @@
       <h2 id="h-bill" style="margin:0; font-weight:500; font-size:clamp(32px, 3.8vw, 60px); line-height:1.03; letter-spacing:-0.03em; text-wrap:balance;">Keep your vendor. Send it less.</h2>
       <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:16.5px; line-height:1.55; color:var(--ink2);">
         <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Apex sits in front of Datadog, Splunk, Grafana or Elastic and forwards a fraction of the volume.</li>
-        <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>The complete record stays in the local store, so nothing is lost by sending less.</li>
+        <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>The retained record is designed to stay in the local store when sending less.</li>
         <li style="display:flex; gap:12px;"><span aria-hidden="true" style="flex:none; margin-top:9px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>An independent audit shows what was sent, what was held back, and why.</li>
       </ul>
-      <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink3); border:1px dashed var(--border2); border-radius:8px; padding:10px 12px;">[Reduction figure: published only once measured on real workloads]</p>
       <a href="#/audit" style="align-self:flex-start; display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Get a free log-cost audit</a>
     </div>
   </section>
 
-  <section id="evidence-layer" data-station="evidence" aria-labelledby="h-ev" style="min-height:120svh; display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
+  <section id="evidence-layer" data-station="evidence" aria-labelledby="h-ev" style="min-height:calc(120svh / var(--z, 1)); display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
     <div style="width:100%; max-width:600px; display:flex; flex-direction:column; gap:20px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--accent);">G</span>
@@ -237,7 +237,7 @@
     </div>
   </section>
 
-  <section id="investigation" data-station="investigation" aria-labelledby="h-inv" style="min-height:120svh; display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
+  <section id="investigation" data-station="investigation" aria-labelledby="h-inv" style="min-height:calc(120svh / var(--z, 1)); display:flex; align-items:center; box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px);">
     <div style="width:100%; max-width:600px; display:flex; flex-direction:column; gap:20px; padding:28px; margin:-28px; border-radius:16px; background:radial-gradient(120% 100% at 0% 50%, rgba(var(--scrim),.94) 50%, rgba(var(--scrim),0) 100%);">
       <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
         <span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--accent);">H</span>
@@ -262,15 +262,16 @@
 
   <section data-station="outro" aria-labelledby="h-key" style="box-sizing:border-box; max-width:1440px; margin:0 auto; padding:120px clamp(20px, 5vw, 72px) 140px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:24px;">
     <dc-import name="lens-gyro" size="clamp(150px, 15vw, 230px)" hint-size="190px,190px"></dc-import>
-    <h2 id="h-key" style="margin:0; font-weight:500; font-size:clamp(34px, 4.6vw, 76px); line-height:1.02; letter-spacing:-0.035em; text-wrap:balance; max-width:18ch;">One key. Verified offline. Everything unlocked.</h2>
+    <h2 id="h-key" style="margin:0; font-weight:500; font-size:clamp(34px, 4.6vw, 76px); line-height:1.02; letter-spacing:-0.035em; text-wrap:balance; max-width:18ch;">One key. Offline licensing. Plans for every team.</h2>
     <p style="margin:0; max-width:580px; font-size:clamp(17px, 1.25vw, 19px); line-height:1.6; color:var(--ink2);">Apex is in testing with design partners. If you run logs somewhere a SaaS tool can't reach, we would like to build it with you.</p>
     <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
-      <a href="mailto:paras@loglensai.com?subject=Apex%20design%20partner" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600; font-size:16px;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Become a design partner</a>
-      <a href="#/open-source" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600; font-size:16px;" style-hover="border-color:var(--accent); color:var(--ink);">Start with Core, free</a>
+      <a href="#/community/premium/team" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600; font-size:16px;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Become a design partner</a>
+      <a href="#/core" style="display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600; font-size:16px;" style-hover="border-color:var(--accent); color:var(--ink);">Start with Core, free</a>
       <a href="#/about" style="display:inline-flex; align-items:center; min-height:52px; padding:0 18px; color:var(--ink2); font-weight:600;" style-hover="color:var(--ink);">Who builds this →</a>
     </div>
   </section>
 </div>
+<section class="ll-section "><h2>The Apex roadmap — one self-hosted platform</h2><p>Built identifies engine components or milestones, not general availability. Planned features are proposed for the Premium product, with staged validation before release. All tiers run on customer-owned machines or cloud; optional external model calls are policy-governed.</p><div class="ll-feature-grid"><article class="ll-feature"><p class="ll-kicker">Engine layer · built / validation</p><h3>Native Go detection engine (lensd)</h3><p>Deterministic, auditable detection with stable template IDs, CTOIE causal and temporal correlation, incident lifecycle tracking, masking, rate analysis, replay and baselines. The LLM is never on the detection-critical path.</p></article><article class="ll-feature"><p class="ll-kicker">Built · LE01–LE10</p><h3>Customer-owned log store</h3><p>Compressed, encrypted per tenant, deduplicated storage: WAL → segments → index. Search by text, template and values, with retention, legal hold, integrity checks and an audit log. Optional S3-compatible storage (LE13), backup and restore are planned.</p></article><article class="ll-feature"><p class="ll-kicker">Mixed · ST01–ST06 planned</p><h3>Persistent state and advanced detection</h3><p>Server-side configuration, durable learned state, history and restart recovery are planned. Most advanced detectors are built: silence, crashes and restarts, degrading values, broken or missing sequence steps. Meaning vectors and AI drift integration are not yet wired in.</p></article><article class="ll-feature"><p class="ll-kicker">Critical · roadmap expansion</p><h3>Incident intelligence and multi-signal correlation</h3><p>Group alerts into incidents; correlate logs, metrics, traces and deploy events across hosts and services; dependency maps, blast radius, recurrence, impact and investigation ranked by supporting and contradicting evidence. Core already provides basic grouping and timeline analysis.</p></article><article class="ll-feature"><p class="ll-kicker">Critical · roadmap</p><h3>Distributed reliability</h3><p>Distributed high availability, automatic failover, independent watchdogs and cross-node recovery; centralized multi-cluster management and enterprise dashboards. Core retains basic heartbeat, watchdog and reliable alert delivery.</p></article><article class="ll-feature"><p class="ll-kicker">High · roadmap</p><h3>Agentic RAG and specialized incident model</h3><p>Keyword and semantic retrieval over customer knowledge packs; rerank with deployment proximity, blast radius and recurrence. Proposed public knowledge inventory: 39,556 records (CVEs, error taxonomies, runbooks). Environment history and context budgets. Optional local LLM for explanations and suggested fixes, off by default; specialized model is planned.</p></article><article class="ll-feature"><p class="ll-kicker">High · roadmap</p><h3>Governed AI and evidence</h3><p>Versioned redaction policy as code, signed queryable egress audit, data-class rules, per-team/incident token budgets, local-first policy-driven model routing and tenant crypto-erase with verifiable key lifecycle and backup scope. Enforce citations and provenance or block unsupported answers; citations do not guarantee factual accuracy.</p></article><article class="ll-feature"><p class="ll-kicker">High · roadmap</p><h3>Model-neutral integration</h3><p>MCP server for Claude, Cursor, Copilot and customer agents; Ollama local models; optional OpenAI, Anthropic and Azure providers through the safety layer; API/SDK and signed offline context bundles for air-gapped environments. No logs sent externally by default.</p></article><article class="ll-feature"><p class="ll-kicker">High · roadmap</p><h3>Approval-based remediation</h3><p>Draft Jira stories or GitHub/Bitbucket pull requests with evidence and proposed changes. Human approval is required; never autonomously execute changes. Continuous learning includes automatic checks, rollback and learning reports.</p></article><article class="ll-feature"><p class="ll-kicker">High · roadmap</p><h3>Cost and egress controls</h3><p>Forward selected logs to Datadog or Splunk while retaining the full record locally subject to retention policy; savings and forwarding audit. No per-GB LogLens subscription charge is proposed; infrastructure and external provider costs remain yours.</p></article><article class="ll-feature"><p class="ll-kicker">High · roadmap</p><h3>Enterprise platform, licensing and identity</h3><p>Users, roles, teams, projects, multi-tenancy, API keys, MFA, SSO (LDAP/AD, OIDC), tamper-evident audits, offline licensing, signed installers and updates. Integrations: Slack, Teams, Jira, Bitbucket, GitHub Actions, email relay, syslog and webhook; OTLP, syslog, journald and Kubernetes inputs. Planned automated licence issuance, renewal and revocation, encryption policy management, key lifecycle and digital signing, certificate renewal and restoration workflows, and audit evidence for customer governance. No legal certification is promised.</p></article><article class="ll-feature"><p class="ll-kicker">Medium · roadmap</p><h3>Predictive operations</h3><p>Capacity forecasting and predictive incident detection; estimates based on measured trends and uncertainty. No promise to predict every incident.</p></article></div><p><strong>Licence expiry:</strong> detection never stops; premium functionality is designed to become read-only, with read/export preserved.</p><a class="ll-cta" href="/benchmarks">Measured engine benchmarks</a><a class="ll-cta" href="/pricing">Compare proposed plans</a></section>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 const clamp = (v) => Math.max(0, Math.min(1, v));
@@ -285,8 +286,8 @@ const DEP = {
   edges: [['gateway', 'auth'], ['gateway', 'checkout'], ['gateway', 'cart'], ['gateway', 'search'], ['checkout', 'payments'], ['checkout', 'inventory'], ['checkout', 'cart'], ['cart', 'redis'], ['cart', 'inventory'], ['payments', 'postgres'], ['payments', 'queue'], ['inventory', 'postgres'], ['search', 'redis'], ['auth', 'redis'], ['auth', 'postgres'], ['queue', 'notify']],
 };
 const CHAPTERS = [
-  ['A', 'Log store', 'log-store', 't'], ['B', 'Memory', 'memory', 't'], ['C', 'Dependencies', 'dependencies', 'c'], ['D', 'Self-healing', 'self-healing', 'c'],
-  ['E', 'Integrations', 'integrations', 'c'], ['F', 'Bill reduction', 'bill-reduction', 't'], ['G', 'Evidence layer', 'evidence-layer', 't'], ['H', 'Investigation', 'investigation', 't'],
+  ['A', 'Log store', 'log-store', 't'], ['B', 'Memory', 'memory', 'c'], ['C', 'Dependencies', 'dependencies', 'c'], ['D', 'Self-healing', 'self-healing', 'c'],
+  ['E', 'Integrations', 'integrations', 'c'], ['F', 'Bill reduction', 'bill-reduction', 'c'], ['G', 'Evidence layer', 'evidence-layer', 'c'], ['H', 'Investigation', 'investigation', 'c'],
 ];
 
 class Component extends DCLogic {
@@ -296,7 +297,7 @@ class Component extends DCLogic {
   ptrs = new Map(); storeP = 0;
   state = { step: false, mem: 6, hl: null, states: {}, log: [], failed: null, depOn: false };
   componentDidMount() {
-    this.onResize = () => this.setState({ step: innerWidth < 768 || innerHeight < 600 || innerWidth >= 3200 }, () => this.tick());
+    this.onResize = () => this.setState({ step: innerWidth < 768 || innerHeight < 600 || (innerWidth >= 3200 && innerHeight >= 1800) }, () => this.tick());
     this.onScroll = () => this.tick();
     addEventListener('resize', this.onResize); addEventListener('scroll', this.onScroll, { passive: true });
     this.onResize();
@@ -336,7 +337,7 @@ class Component extends DCLogic {
     const pts = w.graphProject('deps');
     pts.forEach((pt, i) => {
       const el = this.nodeRefs[i].current; if (!el) return;
-      el.style.transform = pt.visible ? `translate(${(pt.x + 10).toFixed(1)}px,${(pt.y - 22).toFixed(1)}px)` : 'translate(-999px,-999px)';
+      el.style.transform = pt.visible ? `translate(${(pt.x / (window.__llZoom || 1) + 10).toFixed(1)}px,${(pt.y / (window.__llZoom || 1) - 22).toFixed(1)}px)` : 'translate(-999px,-999px)';
       el.style.opacity = pt.z > 0.995 ? 0.4 : 1;
     });
   }

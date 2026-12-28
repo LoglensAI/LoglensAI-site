@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="/support.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
@@ -16,8 +16,8 @@
     <div style="max-width:780px; margin:0 auto; padding:clamp(20px, 3vw, 48px); border-radius:24px; background:rgba(var(--scrim),.95); border:1px solid var(--border); display:flex; flex-direction:column; gap:28px;">
       <nav aria-label="Breadcrumb" style="font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap;"><a href="#/" style="color:var(--ink3);">Home</a><span>/</span><a href="#/about" style="color:var(--ink3);">About</a><span>/</span><span style="color:var(--ink2);">Paras Rajput</span></nav>
       <header style="display:flex; flex-wrap:wrap; align-items:center; gap:24px;">
-        <img src="/assets/paras-rajput.jpg" alt="Paras Rajput, founder of LogLens AI" width="140" height="140" style="width:140px; height:140px; border-radius:50%; object-fit:cover; object-position:50% 28%; box-shadow:0 0 0 1px var(--border2), 0 0 0 8px rgba(77,163,255,.06), 0 0 0 9px rgba(77,163,255,.4);">
-        <div style="display:flex; flex-direction:column; gap:8px; min-width:240px; flex:1;">
+        <img src="assets/paras-rajput.jpg" alt="Paras Rajput, founder of LogLens AI" width="140" height="140" style="width:140px; height:140px; border-radius:50%; object-fit:cover; object-position:50% 28%; box-shadow:0 0 0 1px var(--border2), 0 0 0 8px rgba(77,163,255,.06), 0 0 0 9px rgba(77,163,255,.4);">
+        <div style="display:flex; flex-direction:column; gap:8px; min-width:min(100%, 240px); flex:1;">
           <h1 id="h-pr" style="margin:0; font-weight:500; font-size:clamp(36px, 4.6vw, 64px); line-height:1; letter-spacing:-0.035em;">Paras Rajput</h1>
           <p style="margin:0; font-size:18px; color:var(--ink2);">Founder of LogLens AI · AI &amp; DevOps Forward Deployed Engineer</p>
         </div>
@@ -28,9 +28,7 @@
         <h2 style="margin:0; font-size:clamp(24px, 2.2vw, 32px); font-weight:600; letter-spacing:-0.015em;">Professional history</h2>
         <p style="margin:0; font-size:17.5px; line-height:1.72;">His work has spanned DevOps and SRE, AI infrastructure and MLOps, cybersecurity and ethical hacking, cloud and distributed systems, Python and backend engineering, LLM deployment and serving, retrieval-augmented generation, software architecture and automation.</p>
         <ol style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; border-top:1px solid var(--border);">
-          <li style="display:grid; grid-template-columns:120px 1fr; gap:16px; padding:14px 0; border-bottom:1px solid var(--border);"><span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink3);">2026 –</span><span style="font-size:16px; line-height:1.5;"><strong style="font-weight:600;">Founder, LogLens AI.</strong> Building self-hosted, deterministic log intelligence for air-gapped and regulated environments.</span></li>
-          <li style="display:grid; grid-template-columns:120px 1fr; gap:16px; padding:14px 0; border-bottom:1px solid var(--border);"><span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink3);">[years]</span><span style="font-size:16px; line-height:1.5; color:var(--ink2);">[Role, organisation and scope — to be supplied]</span></li>
-          <li style="display:grid; grid-template-columns:120px 1fr; gap:16px; padding:14px 0; border-bottom:1px solid var(--border);"><span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink3);">[years]</span><span style="font-size:16px; line-height:1.5; color:var(--ink2);">[Role, organisation and scope — to be supplied]</span></li>
+          <li style="display:grid; grid-template-columns:clamp(58px, 24vw, 120px) minmax(0, 1fr); gap:16px; padding:14px 0; border-bottom:1px solid var(--border);"><span style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink3);">2026 –</span><span style="font-size:16px; line-height:1.5;"><strong style="font-weight:600;">Founder, LogLens AI.</strong> Building self-hosted, deterministic log intelligence for air-gapped and regulated environments.</span></li>
         </ol>
       </section>
 
@@ -38,7 +36,7 @@
         <h2 style="margin:0; font-size:clamp(24px, 2.2vw, 32px); font-weight:600; letter-spacing:-0.015em;">How LogLens AI started</h2>
         <p style="margin:0; font-size:17.5px; line-height:1.72;">Forward deployed engineering means shipping software into someone else's infrastructure. The engineer, not the customer, adapts — to restricted networks, to data that cannot leave, to change-control boards, to environments with no internet at all. It is the hardest place to run software, and the place where tooling assumptions break first.</p>
         <p style="margin:0; font-size:17.5px; line-height:1.72;">Observability broke most visibly. When a deployment failed, the evidence was in the logs, but the platforms that could read them expected the logs to be shipped to a cloud, expected a network connection to verify a licence, and produced findings that could not be reproduced or explained to an auditor. The practical result was engineers grepping files and muting alert channels that fired hundreds of times for one fault.</p>
-        <p style="margin:0; font-size:17.5px; line-height:1.72;">LogLens AI began as the tool Paras wanted on those deployments: open source at its core, entirely local, deterministic, and honest about what it does and does not do. The paid layer, Apex, extends it with a built-in log store, persistent memory and remediation that is drafted for a human to approve — never applied on its own.</p>
+        <p style="margin:0; font-size:17.5px; line-height:1.72;">LogLens AI began as the tool Paras wanted on those deployments: entirely local, deterministic, and honest about what it does and does not do. The paid layer, Apex, extends it with a built-in log store, persistent memory and remediation that is drafted for a human to approve — never applied on its own.</p>
       </section>
 
       <section style="display:flex; flex-direction:column; gap:16px;">
@@ -63,10 +61,10 @@
         <h2 style="margin:0; font-size:20px; font-weight:600;">Contact</h2>
         <p style="margin:0; font-size:16px; line-height:1.6; color:var(--ink2);">For design partnerships, press or engineering conversations.</p>
         <div style="display:flex; flex-wrap:wrap; gap:8px 22px; font-family:'JetBrains Mono', monospace; font-size:14px;">
-          <a href="mailto:paras@loglensai.com">paras@loglensai.com</a>
-          <a href="https://www.linkedin.com/in/paras-rajput-a4295823b">LinkedIn</a>
-          <a href="https://github.com/ParasRajput810">GitHub</a>
-          <a href="https://parasrajput.netlify.app/">Portfolio</a>
+          <a href="mailto:paras@loglensai.com" style="padding:8px 0;">paras@loglensai.com</a>
+          <a href="https://www.linkedin.com/in/paras-rajput-a4295823b" style="padding:8px 0;">LinkedIn</a>
+          <a href="https://github.com/ParasRajput810" style="padding:8px 0;">GitHub</a>
+          <a href="https://parasrajput.netlify.app/" style="padding:8px 0;">Portfolio</a>
         </div>
       </section>
     </div>
@@ -76,7 +74,7 @@
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   state = { writing: [] };
-  componentDidMount() { import('/lessons.js').then((m) => this.setState({ writing: m.CATALOGUE.filter((c) => c.ready) })); }
+  componentDidMount() { import('./lessons.js').catch(() => import(new URL('./lessons.js', document.baseURI).href)).then((m) => this.setState({ writing: m.CATALOGUE.filter((c) => c.ready) })); }
   renderVals() { return { writing: this.state.writing.map((w) => ({ href: '#/academy/' + w.slug, title: w.title, mins: w.mins })) }; }
 }
 </script>

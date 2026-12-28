@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="en" data-ll-prerender><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/"><title>GitHub: &quot;GH001: Large files detected&quot; — explanation and fixes | LogLens AI</title><meta name="description" content="A file over 100 MB is in one of your commits. It is not enough to delete it now, because it is still in the history."><meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="https://loglensai.com/errors/github-gh001-large-files-detected"><link rel="icon" href="/assets/logo-ring-64.png"><link rel="stylesheet" href="/release.css"><meta property="og:type" content="website"><meta property="og:site_name" content="LogLens AI"><meta property="og:title" content="GitHub: &quot;GH001: Large files detected&quot; — explanation and fixes | LogLens AI"><meta property="og:description" content="A file over 100 MB is in one of your commits. It is not enough to delete it now, because it is still in the history."><meta property="og:url" content="https://loglensai.com/errors/github-gh001-large-files-detected"><meta property="og:image" content="https://loglensai.com/og/home.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GitHub: &quot;GH001: Large files detected&quot; — explanation and fixes | LogLens AI"><meta name="twitter:description" content="A file over 100 MB is in one of your commits. It is not enough to delete it now, because it is still in the history."><meta name="twitter:image" content="https://loglensai.com/og/home.png"><script type="application/ld+json" id="ll-route-jsonld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://loglensai.com/#org","name":"LogLens AI","url":"https://loglensai.com/","logo":"https://loglensai.com/assets/logo-ring-256.png","sameAs":["https://github.com/LoglensAI/LogLens-AI","https://pypi.org/project/loglensai/","https://hub.docker.com/r/loglensai/loglens"]},{"@type":"TechArticle","@id":"https://loglensai.com/errors/github-gh001-large-files-detected#page","name":"GitHub: \"GH001: Large files detected\" — explanation and fixes | LogLens AI","description":"A file over 100 MB is in one of your commits. It is not enough to delete it now, because it is still in the history.","url":"https://loglensai.com/errors/github-gh001-large-files-detected","publisher":{"@id":"https://loglensai.com/#org"},"headline":"GitHub: \"GH001: Large files detected\" — explanation and fixes | LogLens AI"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://loglensai.com/"},{"@type":"ListItem","position":2,"name":"LogLens AI error reference","item":"https://loglensai.com/errors"},{"@type":"ListItem","position":3,"name":"GitHub: \"GH001: Large files detected\"","item":"https://loglensai.com/errors/github-gh001-large-files-detected"}]}]}</script><script src="/support.js" defer></script><script src="/seo-enhance.js" defer></script></head><body style="margin:0"><div id="ll-static" class="ll-static"><header class="ll-static-nav"><a href="/"><img src="/assets/logo-ring-64.png" alt=""> LogLens AI</a><a href="/core">Core</a><a href="/apex">Apex</a><a href="/benchmarks">Benchmarks</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/learn">Learn</a><a href="/releases">Releases</a><a href="/reviews">Reviews</a><a href="/community">Community</a></header><main id="ll-static-main"><article class="ll-section"><h1>GitHub: &quot;GH001: Large files detected&quot;</h1><p>A file over 100 MB is in one of your commits. It is not enough to delete it now, because it is still in the history.</p><p>Severity: Medium · Git and CI</p><pre><code>remote: error: File data/model.bin is 215.40 MB; this exceeds GitHub&#39;s file size limit of 100.00 MB</code></pre><h2>Likely causes</h2><ul><li>A model, a video, a database or a build was committed</li><li>.gitignore was missing</li></ul><h2>How to investigate</h2><p>Find the largest files in the history</p><pre><code>git rev-list --objects --all | git cat-file --batch-check=&#39;%(objectsize) %(rest)&#39; | sort -n | tail -5</code></pre><h2>Possible fixes</h2><p>Validate the diagnosis and use approved change procedures before executing corrective commands.</p><p>If it is only in the last commit</p><pre><code>git rm --cached data/model.bin &amp;&amp; git commit --amend --no-edit</code></pre><p>If it is older, take it out of the whole history. This changes all commits, so make a copy first</p><pre><code>git filter-repo --path data/model.bin --invert-paths</code></pre><p>For files that must be large, use Git LFS</p><pre><code>git lfs track &quot;*.bin&quot;</code></pre><h2>Investigate with LogLens</h2><p>L</p><pre><code>o</code></pre><a href="/errors">All error explainers</a></article></main><footer><a href="/how-it-works">How it works</a><a href="/compare">Compare</a><a href="/academy">Academy</a><a href="/errors">Error reference</a><a href="/audit">Cost audit</a><a href="/about">About</a><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a><a href="/legal/licence">Licence</a><a href="https://github.com/LoglensAI/LogLens-AI">GitHub</a></footer></div>
+<x-dc>
+<helmet>
+<meta name="description" content="LogLens AI is self-hosted log intelligence: deterministic anomaly detection and incident investigation on your own machines. Free core, fully offline.">
+<link rel="canonical" href="https://loglensai.com/">
+<link rel="icon" href="assets/logo-ring-64.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LogLens AI">
+<meta property="og:title" content="LogLens AI — Self-hosted log anomaly detection">
+<meta property="og:description" content="Thousands of log lines in. A handful of incidents out. Deterministic detection that runs on your own machines.">
+<meta property="og:url" content="https://loglensai.com/">
+<meta property="og:image" content="https://loglensai.com/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://loglensai.com/#org","name":"LogLens AI","alternateName":["LogLensAI","LogLens"],"url":"https://loglensai.com/","logo":"https://loglensai.com/assets/logo-ring-256.png","foundingDate":"2026","founder":{"@id":"https://loglensai.com/about/paras-rajput#person"},"sameAs":["https://pypi.org/project/loglensai/","https://hub.docker.com/r/loglensai/loglens"]},{"@type":"Person","@id":"https://loglensai.com/about/paras-rajput#person","name":"Paras Rajput","jobTitle":"Founder & Forward Deployed Engineer","worksFor":{"@id":"https://loglensai.com/#org"},"sameAs":["https://www.linkedin.com/in/paras-rajput-a4295823b","https://github.com/ParasRajput810"]},{"@type":"SoftwareApplication","name":"LogLens AI","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows","description":"Self-hosted log intelligence and incident investigation. Deterministic anomaly detection that runs fully offline.","offers":[{"@type":"Offer","name":"LogLens AI Core","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"LogLens AI Apex","priceCurrency":"USD","description":"Paid tier. Price on the pricing page."}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://loglensai.com/"}]}]}</script>
+<style>
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/HankenGrotesk-400.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/HankenGrotesk-500.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/HankenGrotesk-600.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/HankenGrotesk-700.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/JetBrainsMono-400.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/JetBrainsMono-500.woff2) format('woff2')}
+:root{--bg:#0B0D12;--surface:#12151C;--surface2:#181C25;--border:#262C38;--border2:#3a4456;--ink:#E8ECF4;--ink2:#A9B1C3;--ink3:#8A93A6;--accent:#4DA3FF;--accent-hi:#78b8ff;--on-accent:#06101f;--ai:#A78BFA;--scrim:11,13,18;--scene-filter:none;--focus-w:2px;--crit:#FF5C6C;--high:#FF8A3D;--med:#F2C14E;--low:#4CC3C9;--info:#8A93A6;color-scheme:dark}
+:root[data-theme="light"]{--bg:#F3F5F9;--surface:#FFFFFF;--surface2:#EBEEF4;--border:#D3D9E3;--border2:#b9c2d0;--ink:#0D121C;--ink2:#465064;--ink3:#5b6474;--accent:#1C69D5;--accent-hi:#1557b3;--on-accent:#ffffff;--ai:#6D4FD8;--scrim:243,245,249;--scene-filter:invert(1) hue-rotate(180deg);--crit:#D62839;--high:#C25A12;--med:#9A7400;--low:#13838A;--info:#5b6474;color-scheme:light}
+:root[data-tv="1"]{--focus-w:4px}
+html,body{overflow-x:clip}
+html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--accent-hi)}
+:focus-visible{outline:var(--focus-w) solid var(--accent);outline-offset:3px;border-radius:6px}
+:root[data-tv="1"] :focus-visible{box-shadow:0 0 0 10px rgba(77,163,255,.35)}
+::selection{background:var(--accent);color:var(--on-accent)}
+[data-tilt]{will-change:transform}
+[data-tilt]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(140,190,255,.16),transparent 45%);opacity:var(--glare,0);transition:opacity .35s}
+img,video,svg,canvas{max-width:100%}
+input,textarea,select{max-width:100%;min-width:0;box-sizing:border-box}
+label{min-width:0}
+h1,h2,h3,p,li,dt,dd,summary,label,button,a{overflow-wrap:break-word}
+nav[aria-label="Breadcrumb"] a{padding:6px 0;margin:-6px 0}
+[data-ll="brand"],[data-ll="start"]{white-space:nowrap}
+[data-ll="dim"]{position:absolute;inset:0}
+/* Tablets and phones: the header gets a solid ground, and the moving lines step back behind the text. */
+@media (max-width:1279px),(max-height:560px){[data-ll="head"]{background:rgba(var(--scrim),.95)!important;border-bottom:1px solid var(--border)}}
+@media (max-width:1023px),(max-height:560px){[data-ll="dim"]{background:rgba(var(--scrim),.66)}}
+/* The full-screen command map of the docs needs the scene at full strength. */
+:root:has([aria-label="3D command map"]){overflow:hidden}
+:root:has([aria-label="3D command map"]) [data-ll="dim"]{background:transparent}
+:root:has([aria-label="3D command map"]) :is(main main,[role="toolbar"],[aria-label="Documentation map"],footer){visibility:hidden}
+@media (max-height:560px){[data-ll="head"]{padding-top:5px!important;padding-bottom:5px!important}[data-ll="menu"]{padding-top:72px!important}}
+@media (max-width:479px){[data-ll="head"]{padding:8px 14px!important;gap:10px!important}[data-ll="start"]{padding:0 14px!important}footer{padding-bottom:76px}}
+@media (max-width:389px){[data-ll="start"]{display:none!important}}
+@media (max-width:339px){h1{font-size:clamp(25px,11.4vw,38px)!important}}
+@media (max-width:269px){[data-ll="word"]{display:none}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative; min-height:100vh; background:var(--bg); color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif; font-size:16px;">
+  <a href="#main" style="position:fixed; left:-9999px; top:12px; z-index:80; background:var(--accent); color:var(--on-accent); padding:12px 18px; border-radius:8px; font-weight:600;" style-focus="left:16px;">Skip to content</a>
+
+  <div aria-hidden="true" style="position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; display:{{ sceneDisplay }};">
+    <div style="position:absolute; inset:0; filter:var(--scene-filter); background:radial-gradient(60% 50% at 50% 66%, #13233d 0%, #0B0D12 70%);">
+      <div style="position:absolute; left:50%; top:64%; width:30vmin; height:30vmin; transform:translate(-50%,-50%); border-radius:50%; border:1px solid #4DA3FF66; box-shadow:0 0 80px #4DA3FF22 inset;"></div>
+      <canvas ref="{{ canvasRef }}" style="position:absolute; inset:0; width:100%; height:100%; display:block; opacity:{{ canvasOpacity }}; transition:opacity 1.4s ease;"></canvas>
+    </div>
+    <div style="position:absolute; inset:0; background:radial-gradient(130% 90% at 50% 60%, rgba(var(--scrim),0) 50%, rgba(var(--scrim),.8) 100%);"></div>
+    <div data-ll="dim"></div>
+    <div ref="{{ lb0 }}" style="position:absolute; left:0; top:0; opacity:0; transition:opacity .6s ease;">
+      <div style="position:absolute; left:-5px; top:-5px; width:10px; height:10px; border-radius:50%; border:1.5px solid var(--ink);"></div>
+      <div style="position:absolute; left:0; bottom:6px; width:1px; height:54px; background:linear-gradient(transparent, var(--ink2));"></div>
+      <div style="position:absolute; left:10px; bottom:46px; white-space:nowrap; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink); line-height:1.6;">01 · Raw logs<br><span style="color:var(--ink2); text-transform:none; letter-spacing:0;">Every service, every format</span></div>
+    </div>
+    <div ref="{{ lb1 }}" style="position:absolute; left:0; top:0; opacity:0; transition:opacity .6s ease;">
+      <div style="position:absolute; left:-5px; top:-5px; width:10px; height:10px; border-radius:50%; border:1.5px solid var(--accent);"></div>
+      <div style="position:absolute; left:0; bottom:6px; width:1px; height:54px; background:linear-gradient(transparent, var(--accent));"></div>
+      <div style="position:absolute; left:10px; bottom:46px; white-space:nowrap; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); line-height:1.6;">02 · The lens<br><span style="color:var(--ink2); text-transform:none; letter-spacing:0;">Templates mined, anomalies detected, deterministically</span></div>
+    </div>
+    <div ref="{{ lb2 }}" style="position:absolute; left:0; top:0; opacity:0; transition:opacity .6s ease;">
+      <div style="position:absolute; left:-5px; top:-5px; width:10px; height:10px; border-radius:50%; border:1.5px solid var(--ink);"></div>
+      <div style="position:absolute; left:0; bottom:6px; width:1px; height:54px; background:linear-gradient(transparent, var(--ink2));"></div>
+      <div style="position:absolute; left:10px; bottom:46px; white-space:nowrap; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink); line-height:1.6;">03 · Incidents<br><span style="color:var(--ink2); text-transform:none; letter-spacing:0;">A handful, each explained</span></div>
+    </div>
+    <div ref="{{ lb3 }}" style="position:absolute; left:0; top:0; opacity:0; transition:opacity .6s ease;">
+      <div style="position:absolute; left:-5px; top:-5px; width:10px; height:10px; border-radius:50%; border:1.5px solid var(--accent);"></div>
+      <div style="position:absolute; left:0; bottom:6px; width:1px; height:54px; background:linear-gradient(transparent, var(--accent));"></div>
+      <div style="position:absolute; left:10px; bottom:46px; white-space:nowrap; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); line-height:1.6;">LogLens AI<br><span style="color:var(--ink2); text-transform:none; letter-spacing:0;">Decides what to forward</span></div>
+    </div>
+    <div ref="{{ lb4 }}" style="position:absolute; left:0; top:0; opacity:0; transition:opacity .6s ease;">
+      <div style="position:absolute; left:-5px; top:-5px; width:10px; height:10px; border-radius:50%; border:1.5px solid var(--ink);"></div>
+      <div style="position:absolute; left:0; bottom:6px; width:1px; height:54px; background:linear-gradient(transparent, var(--ink2));"></div>
+      <div style="position:absolute; left:10px; bottom:46px; white-space:nowrap; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink); line-height:1.6;">Your existing vendor<br><span style="color:var(--ink2); text-transform:none; letter-spacing:0;">Kept. Sent less.</span></div>
+    </div>
+  </div>
+  <p style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Background scene: thousands of thin luminous log lines flow through dark space into a large optical lens of thin concentric rings and emerge as a few bright incident points coloured by severity. A faint enclosure surrounds everything; nothing crosses it. The camera moves through this scene as you scroll.</p>
+
+  <div style="position:relative; z-index:1; zoom:{{ zoom }}; padding:{{ safe }};">
+    <header data-ll="head" style="position:fixed; top:0; left:0; right:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:14px clamp(16px, 4vw, 56px); background:linear-gradient(rgba(var(--scrim),.95), rgba(var(--scrim),0));">
+      <a href="#/" data-ll="brand" aria-label="LogLens AI home" style="display:flex; align-items:center; gap:10px; color:var(--ink); font-weight:600; font-size:17px; letter-spacing:-0.01em; min-height:44px;">
+        <span style="position:relative; width:28px; height:28px; display:block;"><img src="assets/logo-ring-64.png" alt="" width="28" height="28" style="display:block; filter:var(--scene-filter);"></span>
+        <span data-ll="word">LogLens AI</span>
+      </a>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="Primary" style="display:flex; gap:4px; font-size:14.5px;">
+          <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+            <a href="{{ n.href }}" aria-current="{{ n.current }}" style="display:inline-flex; align-items:center; min-height:40px; padding:0 12px; border-radius:999px; color:var(--ink2);" style-hover="color:var(--ink); background:rgba(127,140,170,.12);">{{ n.label }}</a>
+          </sc-for>
+        </nav>
+      </sc-if>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" onClick="{{ toggleTheme }}" aria-label="{{ themeLabel }}" title="{{ themeLabel }}" style="width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:rgba(var(--scrim),.6); display:grid; place-items:center; cursor:pointer; padding:0;" style-hover="border-color:var(--accent);">
+          <span aria-hidden="true" style="width:16px; height:16px; border-radius:50%; border:1.5px solid var(--ink); background:linear-gradient(90deg, var(--ink) 50%, transparent 50%);"></span>
+        </button>
+        <a href="#/core" data-ll="start" style="display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px; background:var(--ink); color:var(--bg); font-weight:600; font-size:14px;" style-hover="color:var(--bg); opacity:.9;">Start free</a>
+        <sc-if value="{{ narrowNav }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ toggleMenu }}" aria-expanded="{{ menuOpen }}" aria-controls="mobile-menu" style="min-width:44px; height:44px; border-radius:999px; border:1px solid var(--border); background:rgba(var(--scrim),.6); color:var(--ink); font:500 14px 'Hanken Grotesk', sans-serif; padding:0 14px; cursor:pointer;">{{ menuLabel }}</button>
+        </sc-if>
+      </div>
+    </header>
+
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <nav id="mobile-menu" data-ll="menu" aria-label="Primary" style="position:fixed; inset:0; z-index:35; background:var(--bg); padding:96px clamp(20px, 6vw, 48px) 40px; display:flex; flex-direction:column; gap:4px; overflow:auto;">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+          <a href="{{ n.href }}" onClick="{{ closeMenu }}" aria-current="{{ n.current }}" style="display:flex; align-items:center; justify-content:space-between; min-height:56px; border-bottom:1px solid var(--border); color:var(--ink); font-size:24px; font-weight:500; letter-spacing:-0.02em;">{{ n.label }}<span aria-hidden="true" style="width:10px; height:10px; border-radius:50%; border:1.5px solid var(--accent);"></span></a>
+        </sc-for>
+        <a href="#/core" onClick="{{ closeMenu }}" style="flex:none; display:flex; align-items:center; justify-content:center; min-height:54px; margin-top:20px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:17px; font-weight:600;">Start free</a>
+      </nav>
+    </sc-if>
+
+    <main id="main" tabindex="-1" style="position:relative; opacity:{{ mainOpacity }}; transition:opacity .25s ease; outline:none;">
+      <sc-if value="{{ p.home }}" hint-placeholder-val="{{ true }}"><dc-import name="page-home" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.apex }}" hint-placeholder-val="{{ false }}"><dc-import name="page-apex" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.how }}" hint-placeholder-val="{{ false }}"><dc-import name="page-how" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.oss }}" hint-placeholder-val="{{ false }}"><dc-import name="page-core" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.compare }}" hint-placeholder-val="{{ false }}"><dc-import name="page-compare" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.vendor }}" hint-placeholder-val="{{ false }}"><dc-import name="page-compare-vendor" slug="{{ slug }}" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.benchmarks }}" hint-placeholder-val="{{ false }}"><dc-import name="page-benchmarks" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.pricing }}" hint-placeholder-val="{{ false }}"><dc-import name="page-pricing" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.academy }}" hint-placeholder-val="{{ false }}"><dc-import name="page-academy" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.lesson }}" hint-placeholder-val="{{ false }}"><dc-import name="page-lesson" slug="{{ slug }}" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.docs }}" hint-placeholder-val="{{ false }}"><dc-import name="page-docs" path="{{ routePath }}" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.about }}" hint-placeholder-val="{{ false }}"><dc-import name="page-about" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.founder }}" hint-placeholder-val="{{ false }}"><dc-import name="page-founder" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.reviews }}" hint-placeholder-val="{{ false }}"><dc-import name="page-reviews" path="{{ routePath }}" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.audit }}" hint-placeholder-val="{{ false }}"><dc-import name="page-audit" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.errors }}" hint-placeholder-val="{{ false }}"><dc-import name="page-errors" slug="{{ slug }}" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.releases }}" hint-placeholder-val="{{ false }}"><dc-import name="page-releases" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.learn }}" hint-placeholder-val="{{ false }}"><dc-import name="page-learn" path="{{ routePath }}" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.community }}" hint-placeholder-val="{{ false }}"><dc-import name="page-community" path="{{ routePath }}" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.legal }}" hint-placeholder-val="{{ false }}"><dc-import name="page-legal" path="{{ routePath }}" hint-size="100%,100vh"></dc-import></sc-if>
+      <sc-if value="{{ p.pending }}" hint-placeholder-val="{{ false }}">
+        <section data-station="outro" style="min-height:calc(100svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:160px clamp(20px, 5vw, 72px) 96px; display:flex; flex-direction:column; justify-content:center; gap:20px;">
+          <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">{{ routePath }} · being built</p>
+          <h1 style="margin:0; font-weight:500; font-size:clamp(40px, 6vw, 96px); line-height:1; letter-spacing:-0.035em; max-width:14ch;">{{ routeName }}</h1>
+          <p style="margin:0; max-width:560px; font-size:18px; line-height:1.6; color:var(--ink2);">This part of the LogLens AI site is in progress. Meanwhile, the free Core is ready today.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="#/core" style="display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600;" style-hover="background:var(--accent-hi); color:var(--on-accent);">Start free</a>
+            <a href="#/" style="display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Back to home</a>
+          </div>
+        </section>
+      </sc-if>
+      <sc-if value="{{ p.missing }}" hint-placeholder-val="{{ false }}">
+        <section data-station="outro" style="min-height:calc(100svh / var(--z, 1)); box-sizing:border-box; max-width:1440px; margin:0 auto; padding:160px clamp(20px, 5vw, 72px) 96px; display:flex; flex-direction:column; justify-content:center; gap:20px;">
+          <p style="margin:0; font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);">404 · {{ routePath }}</p>
+          <h1 style="margin:0; font-weight:500; font-size:clamp(40px, 6vw, 96px); line-height:1; letter-spacing:-0.035em; max-width:14ch;">Nothing at this location.</h1>
+          <p style="margin:0; max-width:560px; font-size:18px; line-height:1.6; color:var(--ink2);">The camera found empty space. Head back to the lens.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;"><a href="#/" style="display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;" style-hover="border-color:var(--accent); color:var(--ink);">Back to home</a></div>
+        </section>
+      </sc-if>
+    </main>
+
+    <footer style="position:relative; border-top:1px solid var(--border); background:rgba(var(--scrim),.92);">
+      <div style="max-width:1440px; margin:0 auto; box-sizing:border-box; padding:64px clamp(20px, 5vw, 72px) 40px; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap:40px 28px;">
+        <div style="display:flex; flex-direction:column; gap:14px; min-width:0;">
+          <a href="#/" style="display:flex; align-items:center; gap:10px; color:var(--ink); font-weight:600; font-size:17px;"><img src="assets/logo-ring-64.png" alt="" width="26" height="26" style="filter:var(--scene-filter);">LogLens AI</a>
+          <p style="margin:0; font-size:14.5px; line-height:1.6; color:var(--ink2); max-width:300px;">LogLens AI is the self-hosted log intelligence platform at loglensai.com. Detection is deterministic. The AI is optional.</p>
+        </div>
+        <nav aria-label="Product" style="display:flex; flex-direction:column; gap:2px; font-size:14.5px;">
+          <p style="margin:0 0 8px; font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink3);">Product</p>
+          <a href="#/apex" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Apex</a>
+          <a href="#/core" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Core (free)</a>
+          <a href="#/how-it-works" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">How it works</a>
+          <a href="#/pricing" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Pricing</a>
+          <a href="#/compare" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Compare</a>
+          <a href="#/releases" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Releases</a>
+        </nav>
+        <nav aria-label="Learn" style="display:flex; flex-direction:column; gap:2px; font-size:14.5px;">
+          <p style="margin:0 0 8px; font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink3);">Learn</p>
+          <a href="#/learn" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Learn LogLens</a>
+          <a href="#/academy" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Academy</a>
+          <a href="#/docs" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Docs</a>
+          <a href="#/errors" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Error explainers</a>
+          <a href="#/audit" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Free log-cost audit</a>
+        </nav>
+        <nav aria-label="Company" style="display:flex; flex-direction:column; gap:2px; font-size:14.5px;">
+          <p style="margin:0 0 8px; font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink3);">Company</p>
+          <a href="#/about" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">About</a>
+          <a href="#/about/paras-rajput" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Paras Rajput, founder</a>
+          <a href="#/reviews" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Reviews</a>
+          <a href="mailto:paras@loglensai.com" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">paras@loglensai.com</a>
+        </nav>
+        <nav aria-label="Community" style="display:flex; flex-direction:column; gap:2px; font-size:14.5px;">
+          <p style="margin:0 0 8px; font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink3);">Community</p>
+          <a href="https://github.com/LoglensAI/LogLens-AI" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">GitHub</a>
+          <a href="#/community/issue" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Report a problem</a>
+          <a href="#/community/suggestion" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Suggest something</a>
+          <a href="#/community/contribution" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Contribute</a>
+        </nav>
+        <nav aria-label="Legal" style="display:flex; flex-direction:column; gap:2px; font-size:14.5px;">
+          <p style="margin:0 0 8px; font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink3);">Legal</p>
+          <a href="#/legal/privacy" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Privacy</a>
+          <a href="#/legal/terms" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Terms of use</a>
+          <a href="#/legal/licence" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Core licence</a>
+          <a href="#/legal/premium" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Premium agreement</a>
+          <a href="#/legal/security" style="color:var(--ink2); min-height:36px; display:flex; align-items:center;" style-hover="color:var(--ink);">Security</a>
+        </nav>
+      </div>
+      <div style="max-width:1440px; margin:0 auto; box-sizing:border-box; padding:20px clamp(20px, 5vw, 72px) 28px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 24px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink3);">
+        <span>© 2026 LogLens AI · Core is free to use, source-available</span>
+        <span>Third-party names are used for compatibility only and belong to their owners.</span>
+        <span aria-live="polite">3D render tier: {{ tier }}</span>
+      </div>
+    </footer>
+  </div>
+
+  <sc-if value="{{ ask }}" hint-placeholder-val="{{ false }}">
+    <div role="region" aria-label="Visitor statistics" style="position:fixed; left:16px; right:16px; bottom:16px; z-index:50; max-width:560px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; padding:16px 18px; border-radius:16px; border:1px solid var(--border2); background:var(--surface); box-shadow:0 20px 60px rgba(0,0,0,.45);">
+      <p style="margin:0; flex:1 1 280px; font-size:15px; line-height:1.5;">May we count your visit with Google Analytics? It sets cookies. <a href="#/legal/privacy">Privacy policy</a></p>
+      <div style="display:flex; gap:8px;"><button type="button" onClick="{{ refuse }}" style="min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--border2); background:transparent; color:var(--ink); font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">No</button><button type="button" onClick="{{ allow }}" style="min-height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--border2); background:transparent; color:var(--ink); font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;">Allow</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showBar }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; left:0; right:0; bottom:0; z-index:45; display:flex; gap:10px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:rgba(var(--scrim),.96); border-top:1px solid var(--border);">
+      <a href="#/core" style="flex:1; display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:999px; background:var(--accent); color:var(--on-accent); font-weight:600;">Start free</a>
+      <a href="#/apex" style="flex:1; display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:999px; border:1px solid var(--border2); color:var(--ink); font-weight:600;">See Apex</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;tier&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;full&quot;,&quot;reduced&quot;,&quot;static&quot;],&quot;default&quot;:&quot;auto&quot;,&quot;tsType&quot;:&quot;'auto'|'full'|'reduced'|'static'&quot;,&quot;section&quot;:&quot;3D world&quot;}}">
+class Component extends DCLogic {
+  canvasRef = React.createRef();
+  rootRef = React.createRef();
+  lb = [0, 1, 2, 3, 4].map(() => React.createRef());
+  LABELS = [
+    { a: [0, 24, 70], st: 'heroSide' }, { a: [0, 17.5, 0], st: 'heroSide' }, { a: [3, 10, -42], st: 'heroSide' },
+    { a: [82, 6, 30], st: 'vendor' }, { a: [236, 16, 30], st: 'vendor' },
+  ];
+  ROUTES = {
+    '/': ['Home', 'LogLens AI — Self-hosted log anomaly detection'],
+    '/apex': ['Apex', 'LogLens AI Apex — log store, memory, self-healing'],
+    '/core': ['Core', 'LogLens AI Core — free, self-hosted log anomaly detection'],
+    '/open-source': ['Core', 'LogLens AI Core — free, self-hosted log anomaly detection'],
+    '/releases': ['Releases', 'LogLens AI releases — new features and patches'],
+    '/learn': ['Learn LogLens', 'Learn LogLens AI — video tutorials for every command'],
+    '/community': ['Community', 'LogLens AI community — reviews, suggestions and problems, in public'],
+    '/legal': ['Legal', 'Privacy policy — LogLens AI'],
+    '/how-it-works': ['How it works', 'How LogLens AI works — self-hosted architecture'],
+    '/compare': ['Compare', 'Compare LogLens AI — keep your vendor, send it less'],
+    '/compare/datadog': ['LogLens AI and Datadog', 'Self-hosted Datadog alternative? LogLens AI in front'],
+    '/benchmarks': ['Benchmarks', 'LogLens AI benchmarks — Core accuracy, throughput and Apex Go engine'],
+    '/pricing': ['Pricing', 'LogLens AI pricing — Core, Apex, Enterprise'],
+    '/academy': ['Academy', 'LogLens AI Academy — learn log analysis'],
+    '/docs': ['Docs', 'LogLens AI documentation'],
+    '/about': ['About', 'About LogLens AI — built by a forward deployed engineer'],
+    '/about/paras-rajput': ['Paras Rajput', 'Paras Rajput — Founder of LogLens AI'],
+    '/reviews': ['Reviews', 'LogLens AI reviews'],
+    '/audit': ['Free log-cost audit', 'Free observability cost audit — LogLens AI'],
+    '/errors': ['Error explainers', 'Log error explainers — LogLens AI'],
+  };
+  NAV = [['Apex', '/apex'], ['Core', '/core'], ['How it works', '/how-it-works'], ['Learn', '/learn'], ['Docs', '/docs'], ['Releases', '/releases'], ['Compare', '/compare'], ['Benchmarks', '/benchmarks'], ['Pricing', '/pricing'], ['Community', '/community'], ['About', '/about']];
+  readRoute() {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (h && h.startsWith('/')) return h.replace(/\/$/, '') || '/';
+    const p = location.pathname.replace(/\.dc\.html$|\/index\.html$/, '');
+    return p && !/LogLens|\.html/i.test(p) ? p.replace(/\/$/, '') || '/' : '/';
+  }
+  state = { route: this.readRoute(), theme: 'dark', tier: 'loading', vw: typeof innerWidth === 'number' ? innerWidth : 1280, tv: false, menu: false, fading: false, showBar: false };
+
+  componentDidMount() {
+    let theme = 'dark';
+    try { theme = localStorage.getItem('ll-theme') || 'dark'; } catch (e) {}
+    this.applyTheme(theme);
+    this.onResize = () => {
+      // Large monitors get everything larger, never more than their height allows, so an ultra-wide screen is not a television.
+      const tv = (innerWidth >= 3200 && innerHeight >= 1800) || /[?&]tv=1/.test(location.search);
+      const fit = Math.min(innerWidth / 1920, innerHeight / 1060), z = tv ? Math.max(2, Math.round(fit * 20) / 20) : fit >= 1.12 ? Math.round(fit * 20) / 20 : 1;
+      document.documentElement.dataset.tv = tv ? '1' : '0'; document.documentElement.style.setProperty('--z', z); window.__llZoom = z;
+      this.setState({ vw: innerWidth / z, tv, z });
+    };
+    this.onResize();
+    addEventListener('resize', this.onResize);
+    this.onScroll = () => {
+      const w = this.world;
+      const narrow = innerWidth < 480;
+      const bar = narrow && scrollY > innerHeight * 0.8 && this.pageOf(this.state.route) !== 'docs';
+      if (bar !== this.state.showBar) this.setState({ showBar: bar });
+      if (!w) return;
+      w.setDepth(scrollY / innerHeight);
+      const mid = innerHeight / 2;
+      for (const s of document.querySelectorAll('[data-station]')) {
+        const r = s.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) { w.goTo(s.dataset.station); break; }
+      }
+    };
+    addEventListener('scroll', this.onScroll, { passive: true });
+    this.onHash = () => {
+      if (this.clean && location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
+      const r = this.readRoute();
+      if (r === this.state.route) return;
+      this.setState({ fading: true, menu: false });
+      setTimeout(() => {
+        this.setState({ route: r, fading: false }, () => {
+          this.setTitle();
+          scrollTo(0, 0);
+          setTimeout(() => this.entrance && this.entrance(), 60);
+          setTimeout(this.onScroll, 80);
+          setTimeout(this.onScroll, 700);
+        });
+      }, 220);
+    };
+    addEventListener('hashchange', this.onHash);
+    // Production (loglensai.com): clean URLs via history API; '#/x' links become '/x'.
+    this.clean = !location.pathname.endsWith('.dc.html');
+    if (this.clean) {
+      if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
+      this.onClick = (e) => {
+        const a = e.target.closest && e.target.closest('a[href^="#"], a[href^="/"]:not([href^="//"])');
+        if (a && a.getAttribute('href').startsWith('#') && !a.getAttribute('href').startsWith('#/')) { const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) { e.preventDefault(); t.focus(); t.scrollIntoView(); } return; }
+        if (!a || a.getAttribute('href').startsWith('/films/') || a.getAttribute('href').startsWith('/assets/') || a.getAttribute('href').startsWith('/api/') || a.target === '_blank' || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault(); history.pushState(null, '', a.getAttribute('href').replace(/^#/, '')); this.onHash();
+      };
+      document.addEventListener('click', this.onClick);
+      addEventListener('popstate', this.onHash);
+    }
+    this.onFocusMode = (e) => { const f = !!e.detail; this.setState({ focus: f }); if (this.world) this.world.setPaused(f); };
+    addEventListener('ll-focus', this.onFocusMode);
+    // Pages can confine the 3D scene to a rectangle (e.g. the docs map stage).
+    this.onClip = (e) => { const el = this.canvasRef.current && this.canvasRef.current.parentElement; if (el) el.style.clipPath = e.detail || ''; };
+    addEventListener('ll-clip', this.onClip);
+    this.onConsent = (e) => { this.setState({ ask: false }); if (e.detail) this.analytics(); };
+    addEventListener('ll-consent', this.onConsent);
+    if (/(^|\.)loglensai\.com$/.test(location.hostname)) { let c = null; try { c = localStorage.getItem('ll-consent'); } catch (e) {} if (c === 'yes') this.analytics(); else if (!c) this.setState({ ask: true }); }
+    this.setupFx();
+    this.onKey = (e) => { if (e.key === 'Escape' && this.state.menu) { this.setState({ menu: false }); return; } this.spatialNav(e); };
+    addEventListener('keydown', this.onKey);
+    this.setTitle();
+    import('./lessons.js').catch(() => import(new URL('./lessons.js', document.baseURI).href)).then((m) => { m.CATALOGUE.forEach((c) => { this.LESSON_TITLES[c.slug] = c.title; }); this.setTitle(); }).catch(() => {});
+    this.boot();
+  }
+  // Google Analytics starts only after the visitor has allowed it.
+  analytics() {
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date()); window.gtag('config', 'G-2N41S5SC5L');
+    const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-2N41S5SC5L'; document.head.appendChild(s);
+  }
+  answer(yes) { try { localStorage.setItem('ll-consent', yes ? 'yes' : 'no'); } catch (e) {} dispatchEvent(new CustomEvent('ll-consent', { detail: yes })); }
+  componentDidUpdate() {
+    document.documentElement.style.overflowY = this.state.menu && this.state.vw < 1280 ? 'hidden' : '';
+    if (this._route !== this.state.route) { this._route = this.state.route; this.setTitle(); }
+    const tier = this.props.tier ?? 'auto';
+    if (this._tier !== undefined && this._tier !== tier) { this._tier = tier; this.teardown(); this.boot(); }
+    this._tier = tier;
+  }
+  componentWillUnmount() {
+    this.teardown();
+    removeEventListener('resize', this.onResize); removeEventListener('scroll', this.onScroll);
+    removeEventListener('hashchange', this.onHash); removeEventListener('keydown', this.onKey);
+    if (this.onClick) { document.removeEventListener('click', this.onClick); removeEventListener('popstate', this.onHash); }
+    removeEventListener('ll-focus', this.onFocusMode); removeEventListener('ll-consent', this.onConsent);
+    removeEventListener('ll-clip', this.onClip);
+    if (this.fxOff) this.fxOff();
+  }
+  // 3D interaction layer: [data-tilt] cards tilt toward the pointer with a moving glare;
+  // [data-rise] elements below the fold fold up into place as they enter. Off for reduced motion.
+  setupFx() {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const reset = (el) => {
+      el.style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)';
+      el.style.transform = el.dataset.baseT || '';
+      el.style.setProperty('--glare', '0');
+    };
+    const move = (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen' && e.pressure > 0 || reduce.matches || this.state.tv) return;
+      const el = e.target.closest ? e.target.closest('[data-tilt]') : null;
+      if (this._tiltEl && this._tiltEl !== el) reset(this._tiltEl);
+      this._tiltEl = el; if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 980) return;
+      if (el.dataset.baseT === undefined) { el.dataset.baseT = el.style.transform || ''; if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; }
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      const amt = (+el.dataset.tilt || 9) / Math.max(1, r.width / 460);
+      el.style.transition = 'transform .14s ease-out';
+      el.style.transform = `perspective(1100px) ${el.dataset.baseT} rotateX(${(-y * amt).toFixed(2)}deg) rotateY(${(x * amt).toFixed(2)}deg) translateZ(6px)`;
+      el.style.setProperty('--gx', ((x + 0.5) * 100).toFixed(1) + '%');
+      el.style.setProperty('--gy', ((y + 0.5) * 100).toFixed(1) + '%');
+      el.style.setProperty('--glare', '1');
+    };
+    const leave = () => { if (this._tiltEl) { reset(this._tiltEl); this._tiltEl = null; } };
+    document.addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', leave);
+    const io = new IntersectionObserver((es) => es.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const el = en.target; io.unobserve(el);
+      el.style.transition = 'translate .9s cubic-bezier(.2,.7,.2,1), rotate .9s cubic-bezier(.2,.7,.2,1), opacity .7s ease';
+      el.style.translate = '0 0'; el.style.rotate = 'x 0deg'; el.style.opacity = '';
+    }), { threshold: 0.12 });
+    const scan = () => {
+      if (reduce.matches) return;
+      document.querySelectorAll('[data-rise]:not([data-risen])').forEach((el, i) => {
+        el.dataset.risen = '1';
+        if (el.getBoundingClientRect().top < innerHeight) return; // never hide what is already on screen
+        el.style.transformOrigin = '50% 100%';
+        el.style.translate = '0 48px'; el.style.rotate = 'x 16deg'; el.style.opacity = '0';
+        io.observe(el);
+      });
+    };
+    // Ambient 3D: every visible card sways slowly and leans with its scroll position.
+    const vis = new Set();
+    const vio = new IntersectionObserver((es) => es.forEach((en) => (en.isIntersecting ? vis.add(en.target) : vis.delete(en.target))), { rootMargin: '60px' });
+    const watch = () => document.querySelectorAll('[data-tilt]:not([data-amb])').forEach((el) => { el.dataset.amb = '1'; el._ph = Math.random() * 6.283; vio.observe(el); });
+    let raf = 0;
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop);
+      if (document.hidden || reduce.matches || this.state.tv) return;
+      const t = now / 1000, H = innerHeight;
+      vis.forEach((el) => {
+        if (el === this._tiltEl || !el.isConnected) { if (!el.isConnected) vis.delete(el); return; }
+        const r = el.getBoundingClientRect(); if (r.width > 980) return;
+        if (el.dataset.baseT === undefined) el.dataset.baseT = el.style.transform || '';
+        const c = Math.max(-0.7, Math.min(0.7, (r.top + r.height / 2) / H - 0.5));
+        const rx = -c * 16 + Math.sin(t * 0.8 + el._ph) * 1.6, ry = Math.cos(t * 0.55 + el._ph) * 2.6;
+        const z = Math.max(0, 1 - Math.abs(c) * 2) * 10;
+        el.style.transform = `perspective(1100px) ${el.dataset.baseT} rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${z.toFixed(1)}px)`;
+      });
+    };
+    raf = requestAnimationFrame(loop);
+    // Entrance: the heading block of each page folds up out of depth on every arrival.
+    this.entrance = () => {
+      if (reduce.matches) return;
+      setTimeout(() => {
+        const h1 = document.querySelector('main h1'); if (!h1) return;
+        const grp = [h1.previousElementSibling, h1, ...[...h1.parentElement.children].slice([...h1.parentElement.children].indexOf(h1) + 1, [...h1.parentElement.children].indexOf(h1) + 4)].filter(Boolean);
+        grp.forEach((el, i) => {
+          if (el.getBoundingClientRect().top > innerHeight) return;
+          el.style.transformOrigin = '50% 100%';
+          el.animate([{ opacity: 0, translate: '0 46px', rotate: 'x 62deg', filter: 'blur(8px)' }, { opacity: 1, translate: '0 0', rotate: 'x 0deg', filter: 'blur(0px)' }], { duration: 1000, delay: 80 + i * 110, easing: 'cubic-bezier(.16,.84,.24,1)', fill: 'backwards' });
+        });
+        // cards already on screen get a staggered depth arrival too
+        [...document.querySelectorAll('main [data-tilt], main [data-rise]')].filter((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).slice(0, 12).forEach((el, i) => {
+          el.animate([{ opacity: 0, translate: '0 60px', rotate: 'x 24deg' }, { opacity: 1, translate: '0 0', rotate: 'x 0deg' }], { duration: 1100, delay: 260 + i * 70, easing: 'cubic-bezier(.16,.84,.24,1)', fill: 'backwards' });
+        });
+      }, 140);
+    };
+    const scanAll = () => { scan(); watch(); document.querySelectorAll('main h2:not([data-risen])').forEach((el) => { el.dataset.risen = '1'; if (reduce.matches || el.getBoundingClientRect().top < innerHeight) return; el.style.transformOrigin = '0 100%'; el.style.translate = '0 34px'; el.style.rotate = 'x 50deg'; el.style.opacity = '0'; io.observe(el); }); };
+    let t = 0;
+    const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(scanAll, 120); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    scanAll();
+    this.entrance();
+    this.fxOff = () => { cancelAnimationFrame(raf); vio.disconnect(); document.removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', leave); io.disconnect(); mo.disconnect(); };
+  }
+  pageOf(route) {
+    const s = route.split('/').filter(Boolean);
+    if (!s.length) return 'home';
+    const m = { apex: 'apex', 'how-it-works': 'how', core: 'oss', 'open-source': 'oss', releases: 'releases', pricing: 'pricing', benchmarks: 'benchmarks', docs: 'docs', reviews: 'reviews', audit: 'audit', errors: 'errors' };
+    if (s[0] === 'compare') return s[1] ? 'vendor' : 'compare';
+    if (s[0] === 'academy') return s[1] ? 'lesson' : 'academy';
+    if (s[0] === 'about') return s[1] === 'paras-rajput' ? 'founder' : s[1] ? 'missing' : 'about';
+    if (s[0] === 'docs') return 'docs';
+    if (s[0] === 'videos') return 'learn';
+    if (['learn', 'community', 'legal'].includes(s[0])) return s.length > (s[0] === 'community' ? 3 : 2) ? 'missing' : s[0];
+    if (route === '/reviews/confirm') return 'reviews';
+    if (s.length > 1 && s[0] !== 'errors') return 'missing';
+    return m[s[0]] || 'missing';
+  }
+  BUILT = new Set(['home', 'apex', 'how', 'oss', 'pricing', 'benchmarks', 'compare', 'vendor', 'academy', 'lesson', 'about', 'founder', 'reviews', 'audit', 'docs', 'errors', 'releases', 'learn', 'community', 'legal']);
+  pageFlags(route) { const k = this.pageOf(route); if (k === 'missing') return { missing: true }; return this.BUILT.has(k) ? { [k]: true } : { pending: true }; }
+  slugOf(route) { return route.split('/').filter(Boolean)[1] || ''; }
+  titleOf(route) {
+    if (this.ROUTES[route]) return this.ROUTES[route][1];
+    const s = this.slugOf(route), pg = this.pageOf(route);
+    const nice = s.replace(/-/g, ' ');
+    if (pg === 'lesson') return (this.LESSON_TITLES[s] || nice) + ' — LogLens AI Academy';
+    if (pg === 'vendor') return 'LogLens AI vs ' + nice + ' — keep it, send it less';
+    if (route === '/reviews/confirm') return 'Publish your review — LogLens AI';
+    if (pg === 'community') return this.ROUTES['/community'][1];
+    if (pg === 'errors') return nice + ' — log error explained · LogLens AI';
+    return 'LogLens AI';
+  }
+  LESSON_TITLES = { 'observability-bill-grows-faster-than-traffic': 'Why your observability bill outgrows your traffic', 'monitoring-in-the-ai-era': 'Monitoring and its future in the AI era' };
+  setTitle() {
+    if (document.documentElement.hasAttribute("data-ll-prerender")) return;
+    if (['docs', 'learn', 'legal', 'errors'].includes(this.pageOf(this.state.route))) return; // these set their own titles
+    const t = this.titleOf(this.state.route);
+    const apply = () => { if (document.title !== t) document.title = t; };
+    apply(); requestAnimationFrame(apply); setTimeout(apply, 300);
+  }
+  applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('ll-theme', t); } catch (e) {}
+    if (this.state.theme !== t) this.setState({ theme: t });
+  }
+  boot() {
+    import('./world.js').catch(() => import(new URL('./world.js', document.baseURI).href)).then((m) => {
+      const c = this.canvasRef.current;
+      if (!c) return;
+      const w = m.createWorld(c, { tier: this.props.tier ?? 'auto', station: this.state.route === '/' ? 'heroSide' : 'outro' });
+      this.world = w; window.__llWorld = w;
+      if (!w) { this.setState({ tier: 'css fallback' }); return; }
+      if (this.state.focus) w.setPaused(true);
+      window.dispatchEvent(new CustomEvent('ll-world', { detail: w }));
+      this.setState({ tier: w.tier + (w.still ? ' (still)' : '') });
+      setTimeout(() => this.setState({ canvasOn: true }), 30);
+      this.offFrame = w.onFrame(() => {
+        const big = innerWidth >= 1100 && innerHeight >= 680;
+        // A caption of the scene shows only where no text of the page is.
+        const now = performance.now();
+        if (big && !(now - this._rAt < 350)) { this._rAt = now; this._busy = [...document.querySelectorAll('main h1,main h2,main h3,main p,main a,main button,main ul')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.bottom > 0 && r.top < innerHeight); }
+        this.LABELS.forEach((L, i) => {
+          const el = this.lb[i].current; if (!el) return;
+          const p = w.project(L.a);
+          el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)';
+          const t = el.lastElementChild, x0 = p.x, x1 = p.x + 14 + (t ? t.offsetWidth : 0), y0 = p.y - 92, y1 = p.y + 8;
+          const free = big && !(this._busy || []).some((r) => r.left < x1 && r.right > x0 && r.top < y1 && r.bottom > y0);
+          el.style.opacity = free && p.visible && w.station === L.st ? '1' : '0';
+        });
+      });
+      this.onScroll();
+      setTimeout(this.onScroll, 800);
+    }).catch((e) => { console.warn('3D world unavailable', e); this.setState({ tier: 'css fallback' }); });
+  }
+  teardown() { if (this.offFrame) this.offFrame(); if (this.world) this.world.dispose(); this.world = null; window.__llWorld = null; }
+  spatialNav(e) {
+    if (!this.state.tv) return;
+    const D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (!D) return;
+    const t = e.target;
+    if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.getAttribute('role') === 'slider')) return;
+    const items = [...document.querySelectorAll('a[href],button:not([disabled]),input,textarea,select,[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+    const a = document.activeElement;
+    if (!a || !items.includes(a)) { e.preventDefault(); items[0] && items[0].focus(); return; }
+    const c = a.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    let best = null, bs = Infinity;
+    items.forEach((el) => {
+      if (el === a) return;
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2 - cx, y = r.top + r.height / 2 - cy;
+      const along = x * D[0] + y * D[1]; if (along <= 4) return;
+      const s = along + Math.abs(x * D[1] - y * D[0]) * 2.5;
+      if (s < bs) { bs = s; best = el; }
+    });
+    if (best) {
+      e.preventDefault(); best.focus({ preventScroll: true });
+      const r = best.getBoundingClientRect();
+      if (r.top < innerHeight * 0.12 || r.bottom > innerHeight * 0.88) scrollBy({ top: r.top - innerHeight / 2, behavior: 'smooth' });
+    }
+  }
+  renderVals() {
+    const { route, vw, tv, menu, theme } = this.state;
+    const meta = this.ROUTES[route] || [route.split('/').filter(Boolean).slice(-1)[0].replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()), ''];
+    const top = '/' + (route.split('/')[1] || '');
+    return {
+      rootRef: this.rootRef, canvasRef: this.canvasRef,
+      lb0: this.lb[0], lb1: this.lb[1], lb2: this.lb[2], lb3: this.lb[3], lb4: this.lb[4],
+      nav: this.NAV.map(([label, path]) => ({ label, href: path, current: top === path ? 'page' : undefined })),
+      wide: vw >= 1280, narrowNav: vw < 1280, menuOpen: menu && vw < 1280, menuLabel: menu ? 'Close' : 'Menu',
+      toggleMenu: () => this.setState({ menu: !menu }), closeMenu: () => this.setState({ menu: false }),
+      toggleTheme: () => this.applyTheme(theme === 'dark' ? 'light' : 'dark'),
+      themeLabel: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      p: this.pageFlags(route), slug: this.slugOf(route),
+      routeName: meta[0], routePath: route,
+      mainOpacity: this.state.fading ? 0 : 1,
+      tier: this.state.tier, showBar: this.state.showBar, canvasOpacity: this.state.canvasOn ? 1 : 0, sceneDisplay: this.state.focus ? 'none' : 'block',
+      ask: !!this.state.ask, allow: () => this.answer(true), refuse: () => this.answer(false),
+      zoom: this.state.z || 1, safe: tv ? '2.5vh 2.5vw' : '0',
+    };
+  }
+}
+</script>
+</body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div ref="{{ rootRef }}" style="display:flex; flex-direction:column; gap:18px; color:var(--ink); font-family:'Hanken Grotesk', system-ui, sans-serif;">
+  <sc-if value="{{ manyGroups }}" hint-placeholder-val="{{ false }}">
+    <div role="group" aria-label="Kinds of flags" style="display:flex; flex-wrap:wrap; gap:4px 20px; border-bottom:1px solid var(--border);">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+        <button type="button" onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="min-height:44px; padding:0; border:0; border-bottom:2px solid {{ g.line }}; margin-bottom:-1px; background:transparent; color:{{ g.ink }}; font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="color:var(--ink);">{{ g.name }}</button>
+      </sc-for>
+    </div>
+  </sc-if>
+  <div role="group" aria-label="Flags" style="display:flex; flex-wrap:wrap; gap:8px;">
+    <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+      <button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="min-height:44px; padding:0 14px; border-radius:10px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.ink }}; font:500 14px {{ c.font }}; cursor:pointer;">{{ c.name }}</button>
+    </sc-for>
+  </div>
+
+  <p aria-live="polite" style="margin:0; min-height:3em; font-size:18px; line-height:1.5; max-width:62ch; text-wrap:pretty;">{{ say }}</p>
+
+  <figure style="margin:0; border-radius:14px; border:1px solid var(--border2); background:#07090d; color:#E8ECF4; overflow:hidden;">
+    <div style="display:flex; align-items:center; gap:12px; padding:8px 8px 8px 16px; border-bottom:1px solid #262C38;">
+      <code style="flex:1; min-width:0; font-family:'JetBrains Mono', monospace; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere;"><span aria-hidden="true" style="color:#4DA3FF; user-select:none;">$ </span><sc-for list="{{ cmdParts }}" as="p" hint-placeholder-count="1"><span style="color:{{ p.ink }};">{{ p.t }}</span></sc-for></code>
+      <button type="button" onClick="{{ copy }}" aria-label="Copy the command" style="flex:none; min-height:44px; min-width:74px; border-radius:9px; border:1px solid #3a4456; background:transparent; color:#E8ECF4; font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:#4DA3FF;">{{ copyLabel }}</button>
+    </div>
+    <sc-if value="{{ hasOut }}" hint-placeholder-val="{{ true }}">
+      <pre tabindex="0" aria-label="Expected output" style="margin:0; padding:14px 0; max-height:{{ maxH }}; overflow:auto; font-family:'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace; font-size:13px; line-height:1.65;"><div style="width:max-content; min-width:100%;"><sc-for list="{{ lines }}" as="l" hint-placeholder-count="6"><div style="padding:0 16px; min-height:1.65em; white-space:pre; color:{{ l.ink }}; background:{{ l.bg }}; box-shadow:{{ l.bar }};">{{ l.t }}</div></sc-for></div></pre>
+      <sc-if value="{{ canExpand }}" hint-placeholder-val="{{ false }}">
+        <div style="border-top:1px solid #262C38; padding:4px 16px;"><button type="button" onClick="{{ toggleFull }}" aria-expanded="{{ fullAria }}" style="min-height:44px; padding:0; border:0; background:transparent; color:#78b8ff; font:600 14px 'Hanken Grotesk', sans-serif; cursor:pointer;">{{ fullLabel }}</button></div>
+      </sc-if>
+    </sc-if>
+    <sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}">
+      <p style="margin:0; padding:16px; font-size:15px; line-height:1.55; color:#A9B1C3;">{{ note }}</p>
+    </sc-if>
+  </figure>
+
+  <sc-if value="{{ many }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+      <button type="button" onClick="{{ prev }}" style="min-height:48px; padding:0 18px; border-radius:999px; border:1px solid var(--border2); background:transparent; color:var(--ink); font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="border-color:var(--accent);">Previous</button>
+      <span style="font-size:14px; color:var(--ink2); font-variant-numeric:tabular-nums;">{{ pos }}</span>
+      <button type="button" onClick="{{ next }}" style="min-height:48px; padding:0 22px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:600 15px 'Hanken Grotesk', sans-serif; cursor:pointer;" style-hover="background:var(--accent-hi);">{{ nextLabel }}</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:760,&quot;height&quot;:640},&quot;cmd&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;analyze&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+// One flag at a time: a plain sentence, the command, and the few output lines that matter.
+class Component extends DCLogic {
+  rootRef = React.createRef();
+  state = { D: null, i: 0, full: false, copied: false };
+  componentDidMount() {
+    import('./docs-demos.js').catch(() => import(new URL('./docs-demos.js', document.baseURI).href)).then((m) => this.setState({ D: m.DEMOS }));
+  }
+  componentDidUpdate() { const c = this.props.cmd || 'analyze'; if (this._c !== undefined && this._c !== c) { this._c = c; this.setState({ i: 0, full: false }); } this._c = c; }
+  componentWillUnmount() { clearTimeout(this.t); }
+  go(i) { this.setState({ i, full: false, copied: false }); }
+  renderVals() {
+    const { D, full, copied } = this.state;
+    const all = (D && D[this.props.cmd || 'analyze']) || [];
+    if (!all.length) return { rootRef: this.rootRef, groups: [], chips: [], lines: [], cmdParts: [], say: '', hasOut: false, hasNote: false, many: false, manyGroups: false, copyLabel: 'Copy' };
+    const i = Math.min(this.state.i, all.length - 1), d = all[i];
+    const names = [...new Set(all.map((x) => x.g || ''))], cur = d.g || '';
+    const hot = new Set(d.h || []), out = d.o || [], [a, b] = d.w || [0, 0];
+    const from = full ? 0 : a, to = full ? out.length : b;
+    const flag = /^--/.test(d.f) ? d.f : '';
+    const at = flag ? d.cmd.lastIndexOf(flag) : -1;
+    const end = at < 0 ? -1 : at + flag.length;
+    const lines = out.slice(from, to).map((t, k) => { const h = hot.has(from + k); return { t: t || ' ', ink: h ? '#FFFFFF' : '#99A3B8', bg: h ? 'rgba(77,163,255,.16)' : 'transparent', bar: h ? 'inset 3px 0 0 #4DA3FF' : 'none' }; });
+    if (full && d.more) lines.push({ t: '… and ' + d.more + ' more lines', ink: '#99A3B8', bg: 'transparent', bar: 'none' });
+    const nx = all[(i + 1) % all.length];
+    return {
+      rootRef: this.rootRef, say: d.say, lines,
+      manyGroups: names.length > 1, many: all.length > 1,
+      groups: names.map((n) => ({ name: n, on: n === cur ? 'true' : 'false', line: n === cur ? 'var(--accent)' : 'transparent', ink: n === cur ? 'var(--ink)' : 'var(--ink2)', pick: () => this.go(all.findIndex((x) => (x.g || '') === n)) })),
+      chips: all.map((x, k) => ({ x, k })).filter((o) => (o.x.g || '') === cur).map(({ x, k }) => { const on = k === i; return { name: x.f, on: on ? 'true' : 'false', font: x.f === 'Basic' ? "'Hanken Grotesk', sans-serif" : "'JetBrains Mono', monospace", bd: on ? 'var(--accent)' : 'var(--border2)', bg: on ? 'var(--accent)' : 'transparent', ink: on ? 'var(--on-accent)' : 'var(--ink)', pick: () => this.go(k) }; }),
+      cmdParts: at < 0 ? [{ t: d.cmd, ink: '#E8ECF4' }] : [{ t: d.cmd.slice(0, at), ink: '#E8ECF4' }, { t: d.cmd.slice(at, end), ink: '#78b8ff' }, { t: d.cmd.slice(end), ink: '#E8ECF4' }],
+      hasOut: !!d.o, hasNote: !d.o, note: d.note || '',
+      canExpand: out.length > b - a, toggleFull: () => this.setState({ full: !full }), fullAria: full ? 'true' : 'false', fullLabel: full ? 'Show the short version' : 'Show full output', maxH: full ? '70vh' : 'none',
+      copyLabel: copied ? 'Copied' : 'Copy',
+      copy: () => { const ok = () => { this.setState({ copied: true }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ copied: false }), 1500); }; try { navigator.clipboard.writeText(d.cmd).then(ok, () => {}); } catch (e) {} },
+      pos: (i + 1) + ' of ' + all.length, prev: () => this.go((i - 1 + all.length) % all.length), next: () => this.go((i + 1) % all.length),
+      nextLabel: i + 1 === all.length ? 'Start again' : 'Next: ' + nx.f,
+    };
+  }
+}
+</script>
+</body>
+</html>
