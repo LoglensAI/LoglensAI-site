@@ -14,7 +14,9 @@
     "build:seo": "node scripts/build-seo.mjs",
     "test:reviews": "node scripts/test-reviews.cjs",
     "test:site": "python3 scripts/validate-site.py",
-    "test:review-db": "node scripts/test-review-db.cjs"
+    "test:review-db": "node scripts/test-review-db.cjs",
+    "test:review-pagination": "node scripts/test-review-pagination.cjs",
+    "test:review-recovery": "node scripts/test-review-recovery.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4"

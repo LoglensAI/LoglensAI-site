@@ -62,7 +62,7 @@ export function watchReviews(onRows,onError=()=>{}){
 const repo='https://github.com/LoglensAI/LogLens-AI/issues/';
 export function viewReview(r){
  const who=[r.display_name,r.role,r.company].filter(Boolean).join(' · ');
- const check=r.source==='website'?(r.email_verified===true?'Email confirmed':'Website submission · email not verified'):r.github_handle?'GitHub account':'Imported repository review';
+ const check=r.source==='website'?(r.email_verified===true?'Email confirmed':r.email_verified===false?'Website submission · email not verified':'Website submission · email verification unknown'):r.github_handle?'GitHub account':'Imported repository review';
  const info=[r.product_version&&r.product_version!=='Not specified'?'Version '+r.product_version:'',r.usage!=='not-specified'?r.usage:''].filter(Boolean).join(' · ');
  return {id:r.id,rating:r.rating,text:r.review_text,who,check,date:String(r.published_at||'').slice(0,10),details:info,reply:r.public_reply||'',url:Number.isSafeInteger(Number(r.github_issue))&&Number(r.github_issue)>0?repo+Number(r.github_issue):'',link:'View on GitHub'};
 }

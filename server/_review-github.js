@@ -80,7 +80,7 @@ function parseNative(i){
 async function importIssue(i,{deleted=false,edited=false}={}){
  if(!Number.isSafeInteger(i.number)||i.number<=0||i.pull_request)return false;
  const l=labels(i);if(/<!-- loglens-review:/.test(i.body||''))return false;
- const candidate=!deleted&&l.includes('review')?parseNative(i):null;
+ const candidate=!deleted&&String(i.state||'').toLowerCase()!=='closed'&&l.includes('review')?parseNative(i):null;
  let status=!candidate||l.some(x=>hidden.has(x))?'rejected':l.includes('published')&&!edited?'approved':'pending';
  return DB.rpc('ll_review_import',{p_issue:i.number,p_updated:i.updated_at||new Date().toISOString(),p_review:candidate,p_status:status});
 }

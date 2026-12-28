@@ -20,7 +20,7 @@ module.exports=async(req,res)=>{
    if(submitted.result==='rate')return out(429,{error:'rate'});
    if(!['published','unchanged'].includes(submitted.result))throw Error('Unexpected review result');
  }catch(error){
-   console.error('review submission failed',JSON.stringify({stage,status:Number.isInteger(error?.status)?error.status:undefined}));return out(502,{error:'service'});
+   console.error('review submission failed',JSON.stringify({stage,status:Number.isInteger(error?.status)?error.status:undefined,code:typeof error?.code==='string'&&/^[A-Z0-9_]{1,20}$/.test(error.code)?error.code:undefined}));return out(502,{error:'service'});
  }
  // The public projection is already committed. GitHub delivery is retryable and must not undo publication.
  if(submitted.result==='published')try{await GH.sync(submitted.id);}catch{console.error('GitHub review sync failed');}

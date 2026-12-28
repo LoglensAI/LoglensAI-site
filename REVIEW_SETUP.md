@@ -1,11 +1,11 @@
 # LogLens AI review management — deployment checklist
 
-This ZIP replaces the prior website ZIP. It preserves the existing interactive site and adds the Supabase-backed review platform and a live release publication check. It does not create any testimonial or sample in production.
+This guide covers the Supabase-backed review platform and recovery of existing installations. No sample testimonials are created in production.
 
 ## 1. Run the database migration (required before deploying)
 
 Open https://supabase.com/dashboard/project/qmfuorzdtmwsltpdpqpv/sql/new.
-For a fresh database, run `supabase/001_reviews.sql` first. For an existing database, do not repeat that initial migration. Run the complete `supabase/002_reviews_direct_publish.sql` in the SQL editor. The second migration removes the email-verification publication constraint, preserves all previous reviews and puts previously unconfirmed records in Pending for approval without email verification. The migration is transactional and rerunnable. It creates the private records, rate limits, audit, and approved public projection; it does not modify existing auth users. If an existing table has an incompatible schema, stop and review the error rather than deleting data.
+For a fresh database, run `supabase/001_reviews.sql` first. For an existing database, do not repeat that initial migration. Run the complete `supabase/003_reviews_repair.sql` in the SQL editor (do not select only a fragment). This replaces the need to run 002 separately. It works both before and after 002, removes the email-verification publication constraint, repairs the public projection, grants, trigger and Realtime publication, and refreshes PostgREST schema metadata. It preserves all original reviews and puts previously unconfirmed records in Pending for approval without email verification. The migration is transactional and rerunnable. It creates the private records, rate limits, audit, and approved public projection; it does not modify existing auth users. If an existing table has an incompatible schema, stop and review the error rather than deleting data.
 
 Confirm `ll_review_records`, `ll_review_public`, `ll_review_rate`, and `ll_review_audit` exist. RLS is enabled on all four. The public projection alone grants ordinary roles SELECT. Only approved rows are put into that projection, and the Supabase Realtime publication is restricted to that table for this feature. No raw reviewer email, verification token, IP address or SMTP credential is stored in these tables. The token is randomly generated; only its hash is stored. Keyed hashes are used for deduplication and rate control.
 
@@ -16,8 +16,8 @@ In the website project's Settings → Environment Variables, ensure these values
 | Variable | Value |
 |---|---|
 | SUPABASE_URL | https://qmfuorzdtmwsltpdpqpv.supabase.co |
-| SUPABASE_PUBLISHABLE_KEY | Supabase public publishable key |
-| SUPABASE_SECRET_KEY | Supabase server-only secret key |
+| SUPABASE_PUBLISHABLE_KEY | Supabase public publishable key (`sb_publishable_…`, or legacy anon JWT) |
+| SUPABASE_SECRET_KEY | Supabase server-only secret key (`sb_secret_…`, or legacy service_role JWT) |
 | SMTP_HOST | smtp-relay.brevo.com |
 | SMTP_PORT | 587 (STARTTLS) |
 | SMTP_USER | Brevo SMTP login |
@@ -60,14 +60,7 @@ The previous instruction to disable the GitHub App webhook was correct for the p
 5. After deploying, check the recent webhook deliveries; ping should return 200. Redeliver failed issue deliveries after fixing any errors.
 6. In the dashboard click **Import / reconcile GitHub** for existing approved and pending repository-native reviews. This also repairs differences after a failed incoming delivery. No duplicate website mirrors are imported.
 
-The older optional `repository-patch/review-board-policy.patch` describes the superseded email-confirmation workflow. Do not apply it unchanged. Update the repository review policy and generated issue #51 wording to reflect direct website publication, optional email confirmation (legacy only), and post-publication moderation. Any native GitHub reviews still require their published label to appear in the listing. For reference, repository patches can be checked from the separate LogLens-AI repository:
-
-```bash
-git apply --check /absolute/path/to/review-board-policy.patch
-git apply /absolute/path/to/review-board-policy.patch
-```
-
-Then review/commit/push yourself and run the existing Reviews workflow. It already regenerates issue #51 and lists only approved reviews without aggregate rating or total count. Do not unlock that generated board; a website visitor can submit without GitHub, or a GitHub user can use the existing issue form. Native GitHub issue submissions are publicly visible immediately, even if not approved for the official review listings.
+Apply the review policy and board synchronization changes in the companion LogLens-AI documentation patch. Run the existing Reviews workflow after pushing that repository yourself. The generated board lists eligible reviews without an aggregate rating or total count; it remains locked, while both submission routes are accessible. Native GitHub issue submissions are immediately public as issues, even if not approved for the official listings.
 
 ## 5. Local regression and deployment
 
@@ -77,6 +70,8 @@ npm run build:seo
 npm run test:site
 npm run test:review-db
 npm run test:reviews
+npm run test:review-pagination
+npm run test:review-recovery
 npm audit --omit=dev --audit-level=moderate
 python3 scripts/preview.py
 ```
@@ -99,7 +94,29 @@ Production after verifying SQL, variables and preview:
 npx vercel --prod
 ```
 
-## 6. Live smoke checklist (not performed on your account)
+## 6. Verify the production review feed
+
+After running 003 and redeploying the website, request the JSON endpoint directly:
+
+```bash
+curl -i 'https://www.loglensai.com/api/reviews-public?page=0'
+```
+
+Expected: HTTP 200, a JSON `reviews` array with at most five approved rows, `hasMore`, `page` and public Realtime configuration. An empty array means no eligible reviews, not a transport failure. A 503 with `setup` means the production URL or public key is missing or invalid. A 502 with `service` requires inspecting the Vercel function's `review listing failed` log for its sanitized stage, HTTP status and database error code. A `legacy-projection` log followed by HTTP 200 means older schema compatibility worked. Do not log API keys, tokens, email addresses or full upstream error bodies.
+
+Check the retained private records in the Supabase SQL editor:
+
+```sql
+SELECT r.id, r.display_name, r.status, r.verified_at,
+       (p.id IS NOT NULL) AS publicly_visible
+FROM public.ll_review_records r
+LEFT JOIN public.ll_review_public p ON p.id = r.id
+ORDER BY r.created_at DESC;
+```
+
+Approved rows should have a projection; legacy private/pending records require a one-time decision in the admin dashboard (no email verification). Do not approve duplicate or fictional submissions. If the public array is empty, reconcile native GitHub issues using the admin dashboard.
+
+## 7. Live smoke checklist (not performed on your account)
 - On a separate test deployment and database, complete real Turnstile and submit a clearly identified test. Verify that the review is public immediately, without any email or administrator action. Verify removal, duplicate prevention and five-review pagination.
 - For production smoke testing, use genuine consenting feedback only. Disclose any founder/contributor affiliation; do not publish fictitious endorsements. Verify the site and repository issue #51, and retry GitHub synchronization if needed.
 - Previous private submissions can be approved in Pending without email confirmation; do not automatically publish historical tests or duplicates.

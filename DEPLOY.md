@@ -12,6 +12,8 @@ This is the existing LogLens AI 3D website, with generated, direct-route static 
    npm run test:site
    npm run test:reviews
    npm run test:review-db
+   npm run test:review-pagination
+   npm run test:review-recovery
    npm audit --omit=dev --audit-level=moderate
    ```
    The HTML is already generated in the ZIP. The SEO rebuild regenerates it from the shared content files and detects restored film files. The offline validation script uses Python 3 and its standard library.
@@ -46,7 +48,7 @@ Their original poster and captions remain. The shelf displays the poster plus tr
 
 ## Review platform installation and configuration
 
-Follow **REVIEW_SETUP.md** for the required Supabase SQL migration, environment variables, administrator login, signed GitHub webhook, test workflow and optional repository policy patch. These replace the previous GitHub-first review service. New valid website submissions appear automatically without email confirmation; previous private/native GitHub reviews can be approved separately. Only published reviews are listed, and no total count or aggregate rating is shown. The raw reviewer email is not retained in the Supabase review tables.
+Follow **REVIEW_SETUP.md** for the required Supabase `003_reviews_repair.sql` migration, environment variables, administrator login, signed GitHub webhook, test workflow and companion repository policy patch. These replace the previous GitHub-first review service. New valid website submissions appear automatically without email confirmation; previous private/native GitHub reviews can be approved separately. Only published reviews are listed, and no total count or aggregate rating is shown. The raw reviewer email is not retained in the Supabase review tables.
 
 ## Content ownership and maintenance
 
