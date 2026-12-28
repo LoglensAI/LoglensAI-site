@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),Module=require('node:module');
 const {PGlite}=require('@electric-sql/pglite');
+delete process.env.BREVO_API_KEY;
 const mail=[];let failMail=false,failGitHub=false,issues=[],ghPosts=0,adminUser;
 const load=Module._load;
 Module._load=function(name,...args){if(name==='nodemailer')return {createTransport:opts=>({sendMail:async m=>{assert.equal(opts.requireTLS,true);if(failMail)throw Error('mock SMTP');mail.push(m);}})};return load.call(this,name,...args);};
@@ -69,6 +70,31 @@ const base={rating:2,categories:{setup:3,detection:2},text:'I evaluated staging 
  await test('mark test never publishes',async()=>{const test={...base,email:'test@example.invalid'};await request(submit,test,{ip:'192.0.2.2'});const t=mail.at(-1).text.match(/#t=([\w-]+)/)[1];await request(confirm,{token:t},{ip:'192.0.2.2'});const r=await adm(null,{method:'GET'});const rec=r.body.reviews.find(x=>x.source==='website');assert.equal((await adm({action:'test',id:rec.id,reason:'QA only'})).statusCode,200);assert.equal((await adm({action:'approve',id:rec.id})).statusCode,409);assert.equal((await getpub()).body.reviews.length,0);});
  await test('config endpoint exposes only sitekey; release status does not claim unpublished 1.0',async()=>{const c=await request(config,null,{method:'GET'});assert.deepEqual(c.body,{turnstileSiteKey:'sitekey-mock'});const r=await request(release,null,{method:'GET'});assert.equal(r.body.verifiedTarget,false);assert.equal(r.body.pypi,'0.13.1');});
  await test('missing SMTP fails closed and no mail sent',async()=>{delete process.env.SMTP_PASS;const before=mail.length;assert.equal((await request(submit,{...base,email:'new@example.invalid'})).statusCode,503);assert.equal(mail.length,before);});
+ await test('Brevo HTTPS works without SMTP credentials; verified review flow and notification',async()=>{
+  const original=global.fetch, requests=[];process.env.BREVO_API_KEY='mock-brevo-api-key';
+  process.env.MAIL_FROM='LogLens AI <verified@example.invalid>';process.env.MAIL_TO='admin@example.invalid';
+  global.fetch=async(url,opts)=>{if(String(url)==='https://api.brevo.com/v3/smtp/email'){
+   assert.equal(opts.method,'POST');assert.equal(opts.redirect,'error');assert.equal(opts.headers['api-key'],'mock-brevo-api-key');
+   const payload=JSON.parse(opts.body);assert.deepEqual(payload.sender,{email:'verified@example.invalid',name:'LogLens AI'});
+   assert.deepEqual(payload.replyTo,{email:'admin@example.invalid'});requests.push(payload);return response({messageId:'mock'},201);
+  }return original(url,opts);};
+  try{const result=await request(submit,{...base,email:'https-review@example.invalid'},{ip:'192.0.2.30'});assert.equal(result.statusCode,200);
+   assert.equal(requests.length,1);assert.equal(requests[0].to[0].email,'https-review@example.invalid');assert(!JSON.stringify(requests[0]).includes(base.text));
+   const t=requests[0].textContent.match(/#t=([\w-]+)/)[1];assert.equal((await request(confirm,{token:t},{ip:'192.0.2.30'})).statusCode,200);
+   assert.equal(requests.length,2);assert.equal(requests[1].to[0].email,'admin@example.invalid');
+  }finally{global.fetch=original;}
+ });
+ await test('Brevo rejected requests remain private and use safe diagnostics, no SMTP fallback',async()=>{
+  const original=global.fetch, originalLog=console.error, logs=[];let calls=0;const before=mail.length;
+  global.fetch=async(url,opts)=>{if(String(url)==='https://api.brevo.com/v3/smtp/email'){calls++;return response({message:'private recipient mock-brevo-api-key'},401);}return original(url,opts);};
+  console.error=(...args)=>logs.push(args.join(' '));
+  try{const r=await request(submit,{...base,email:'rejected-https@example.invalid'},{ip:'192.0.2.31'});assert.equal(r.statusCode,502);assert.deepEqual(r.body,{error:'service'});
+   assert.equal(calls,1);assert.equal(mail.length,before);assert(logs.some(x=>x.includes('brevo-https')&&x.includes('BREVO_HTTP')&&x.includes('401')));
+   assert(!logs.join(' ').includes('mock-brevo-api-key'));assert(!logs.join(' ').includes('rejected-https@example.invalid'));
+   assert.deepEqual(require('../server/_mail').mailFailure({code:'SECRET',message:'private',responseCode:535}),{smtpStatus:535});
+   assert.equal((await db.query("select count(*)::int as n from public.ll_review_public")).rows[0].n,0);
+  }finally{global.fetch=original;console.error=originalLog;delete process.env.BREVO_API_KEY;}
+ });
  await test('logout clears session cookie',async()=>{const r=await adm({action:'logout'});assert.match(r.headers['Set-Cookie'],/Max-Age=0/);});
  await db.close();console.log(n+' API checks passed with actual local SQL, mocked Supabase transport/Auth, SMTP, Turnstile and GitHub. No live requests.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

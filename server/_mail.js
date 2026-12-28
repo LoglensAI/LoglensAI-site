@@ -1,4 +1,5 @@
-// Shared SMTP relay for Vercel serverless functions. Credentials come ONLY from environment variables:
+// Mail relay for Vercel serverless functions. Review mail can use BREVO_API_KEY over HTTPS.
+// SMTP remains the default for legacy review deployments and the audit form. Credentials come ONLY from environment variables:
 // SMTP_HOST (smtp-relay.brevo.com), SMTP_PORT (587), SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO (paras@loglensai.com)
 const nodemailer = require('nodemailer');
 
@@ -54,8 +55,53 @@ async function send({ subject, rows, replyTo }) {
   await transport().sendMail({ from: FROM(), to: TO(), replyTo, subject, text, html });
 }
 
+// Parse a single configured sender/reply-to, without supporting address lists.
+function mailbox(value) {
+  const raw = String(value || '').trim();
+  const match = /^([^<>]+)<([^<>]+)>$/.exec(raw);
+  const email = (match ? match[2] : raw).trim();
+  if (!validEmail(email)) throw Object.assign(new Error('Invalid mail configuration'), { code: 'MAIL_CONFIG' });
+  const name = match ? match[1].trim() : '';
+  return name ? { email, name } : { email };
+}
+
+function reviewMailReady() {
+  return Boolean(process.env.BREVO_API_KEY || (process.env.SMTP_USER && process.env.SMTP_PASS));
+}
+
+// Restrict diagnostics to known machine codes and numeric statuses. Never log provider messages,
+// response bodies, addresses, user input, credentials, URLs, or verification tokens.
+function mailFailure(error) {
+  const allowed = new Set(['MAIL_CONFIG','EAUTH','ECONNECTION','ETIMEDOUT','ESOCKET','ETLS','EENVELOPE','EMESSAGE','EDNS','ECONNREFUSED','ECONNRESET','ENOTFOUND','EAI_AGAIN','UND_ERR_CONNECT_TIMEOUT','UND_ERR_SOCKET','ABORT_ERR','BREVO_HTTP','BREVO_NETWORK']);
+  const out = {};
+  if (allowed.has(error?.code)) out.code = error.code;
+  if (allowed.has(error?.cause?.code)) out.causeCode = error.cause.code;
+  if (Number.isInteger(error?.status) && error.status >= 100 && error.status <= 599) out.status = error.status;
+  if (Number.isInteger(error?.responseCode) && error.responseCode >= 100 && error.responseCode <= 599) out.smtpStatus = error.responseCode;
+  if (['TimeoutError','AbortError'].includes(error?.name)) out.type = error.name;
+  return out;
+}
+
+async function sendBrevo({ to, subject, text, html }) {
+  const payload = { sender: mailbox(FROM()), to: [mailbox(to)], replyTo: mailbox(TO()), subject, textContent: text };
+  if (html) payload.htmlContent = html;
+  let response;
+  try {
+    response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(12000),
+      headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    throw Object.assign(new Error('Brevo network error', { cause: error }), { code: 'BREVO_NETWORK' });
+  }
+  if (!response.ok) throw Object.assign(new Error('Brevo rejected request'), { code: 'BREVO_HTTP', status: response.status });
+}
+
 // To a visitor. Only fixed texts of ours, never words that somebody typed in, so that nobody can use it to send spam.
 async function sendTo({ to, subject, text, html }) {
+  // Deliberately no cross-transport retry: a timeout can occur after the provider accepted mail.
+  if (process.env.BREVO_API_KEY) return sendBrevo({ to, subject, text, html });
   await transport().sendMail({ from: FROM(), to, replyTo: TO(), subject, text, html });
 }
 
@@ -77,4 +123,4 @@ function validEmail(e) {
   return labels.length > 1 && labels.every(label => label.length > 0 && label.length <= 63 && /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label));
 }
 
-module.exports = { send, sendTo, guard, rateLimited, clientIp, readJson, clip, esc, validEmail };
+module.exports = { send, sendTo, guard, rateLimited, clientIp, readJson, clip, esc, validEmail, reviewMailReady, mailFailure };
