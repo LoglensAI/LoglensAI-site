@@ -144,6 +144,13 @@
             <section id="{{ b.domId }}" style="display:flex; flex-direction:column; gap:10px; scroll-margin-top:160px;">
               <h2 style="margin:0; font-size:21px; font-weight:600;">{{ b.h }}</h2>
               <p style="margin:0; font-size:16.5px; line-height:1.65; color:var(--ink);">{{ b.p }}</p>
+              <sc-if value="{{ b.hasLinks }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                  <sc-for list="{{ b.links }}" as="item" hint-placeholder-count="2">
+                    <a href="{{ item.href }}" style="display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; box-sizing:border-box; border:1px solid var(--border2); border-radius:9px; color:var(--accent); font-weight:600;">{{ item.label }}</a>
+                  </sc-for>
+                </div>
+              </sc-if>
               <sc-if value="{{ b.hasCode }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start; border-radius:12px; border:1px solid var(--border2); background:#07090d;">
                   <pre tabindex="0" style="flex:1 1 230px; min-width:0; box-sizing:border-box; margin:0; padding:14px 16px; font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.7; color:#E8ECF4; overflow-x:auto; white-space:pre;">{{ b.code }}</pre>
@@ -651,7 +658,7 @@ class Component extends DCLogic {
     // hub
     const cmdCount = D.COMMANDS.length;
     const starts = [
-      { kicker: 'START', chip: 'LIVE', title: 'Install', sub: 'pip, pipx, Docker — and offline.', href: '#/docs/install', style: 'solid' },
+      { kicker: 'START', chip: 'LIVE', title: 'Install', sub: 'Windows, macOS, Linux · signed APT, Python & Docker.', href: '#/docs/install', style: 'solid' },
       { kicker: '60 SECONDS', chip: 'LIVE', title: 'Quickstart', sub: 'From install to first incident.', href: '#/docs/quickstart', style: 'solid' },
       { kicker: '58 VIDEOS', chip: 'NEW', title: 'Learn LogLens', sub: 'Every command at work, in half a minute.', href: '#/learn', style: 'solid' },
       { kicker: 'REAL OUTPUT', chip: 'LIVE', title: 'See every command run', sub: 'One flag at a time, with what to look for.', href: '#/docs/demos', style: 'solid' },
@@ -686,7 +693,7 @@ class Component extends DCLogic {
       try { navigator.clipboard.writeText(clean); } catch (e) {}
       this.setState({ copied: key }); clearTimeout(this.ct); this.ct = setTimeout(() => this.setState({ copied: '' }), 1400);
     };
-    const page = { ...pg, blocks: pg.blocks.map((b, i) => ({ ...b, domId: 'blk-' + i, hasCode: !!b.code, copy: copyFn('b' + i, b.code), copyAria: 'Copy: ' + b.code.split('\n')[0],
+    const page = { ...pg, blocks: pg.blocks.map((b, i) => ({ ...b, domId: 'blk-' + i, hasCode: !!b.code, hasLinks: !!b.links?.length, links: (b.links || []).map(([href, label]) => ({ href, label })), copy: copyFn('b' + i, b.code || ''), copyAria: 'Copy: ' + (b.code || '').split('\n')[0],
       copyLabel: st.copied === 'b' + i ? 'Copied' : 'Copy', copyBorder: st.copied === 'b' + i ? '#4DA3FF' : '#3a4456', ringScale: st.copied === 'b' + i ? 1.3 : 0.5, ringOp: st.copied === 'b' + i ? 0.9 : 0 })) };
 
     // cli hubs
